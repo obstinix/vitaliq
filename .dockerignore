@@ -1,0 +1,11 @@
+.git
+.github
+.env*
+!.env.example
+vendor
+build
+tests
+docs
+tools
+storage/*/*
+!storage/*/.gitkeep

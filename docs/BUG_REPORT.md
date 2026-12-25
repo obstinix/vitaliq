@@ -23,6 +23,9 @@ Defects found while building and testing Vitaliq on 10 Oct 2026. Every entry was
 | DEF-016 | Wide tables and screen-reader labels widened phone pages (up to 702 px) | Interface | Major | Browser measurement at 375 px, 2 Nov 2026 | Resolved: panels contain and scroll their tables |
 | DEF-017 | Trend chart's 7-day average dipped on the last day | Surveillance | Minor | Visual review, 1 Nov 2026 | Resolved: series and fit end yesterday, because today is still filling |
 | DEF-018 | Migration 0007 failed on MariaDB: CHECK on a column with an ON DELETE SET NULL foreign key | Database | Major | First migration run, 1 Nov 2026 | Resolved: the two-person rule is enforced in `LaboratoryService::verifyItem()`; the partly created empty tables were dropped before re-running |
+| DEF-019 | Sample labels and printed reports with a QR code returned a server error | Start-up | Critical | Browser review, 26 Dec 2026 | Resolved: `src/bootstrap.php` loads `vendor/`; `BootstrapTest` starts a separate process, because PHPUnit loads the packages itself |
+| DEF-020 | The daily chart was blank on the statistics page and the dashboard, and the monthly chart after it did not draw | Charts | Major | Browser review, 26 Dec 2026 | Resolved: removed a call missing from the D3 subset and read colours from `body`; `charts.test.mjs` compares the two files |
+| DEF-021 | Side-by-side panels sat at different heights; on phones, order numbers ran into dates | Layout | Minor | Browser review, 26 Dec 2026 | Resolved in `app.css` and `vitaliq.css` |
 
 There are no open product defects.
 

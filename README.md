@@ -2,7 +2,9 @@
 
 **Health data, made meaningful.**
 
-Vitaliq is a digital healthcare and public-health platform. It started as a COVID-19 testing site and a college Software Testing and Quality Assurance (STQA) mini-project, and is built and tested as a production-minded PHP application.
+Vitaliq is a healthcare and public-health platform written in PHP and MariaDB. A person asks for a test, a phlebotomist collects the sample, a laboratory records and releases the result, and the patient follows each step.
+
+[Demo video (35 seconds)](https://github.com/obstinix/vitaliq/releases/download/v1.0.0/vitaliq-demo.mp4)
 
 It has four working areas:
 
@@ -27,7 +29,6 @@ Around these it adds notifications, security controls and integration APIs.
 - [Testing](#testing)
 - [Security notes](#security-notes)
 - [Limitations](#limitations)
-- [Project status](#project-status)
 - [Documentation](#documentation)
 
 ## Objectives
@@ -76,7 +77,7 @@ Mobile layout of the request form: [docs/screenshots/mobile-request-form.png](do
 | Motion | GSAP 3.15 with ScrollTrigger, on public pages only and disabled for `prefers-reduced-motion` |
 | Charts | A 78 KB D3 v7 subset, loaded only on chart pages |
 | Fonts | Junicode (display, subset), Geist and Geist Mono. All SIL OFL 1.1 and self-hosted. |
-| Tests | PHPUnit 12 (331 tests), PHPStan level 6, and a Node `node:test` client/server consistency test |
+| Tests | PHPUnit 12 (332 tests), PHPStan level 6, and Node tests for the browser rules and charts |
 
 Reasons for each choice, and why jQuery, Velocity.js, PixiJS, Three.js and Snap.svg were not used, are in [docs/TECH_STACK_DECISIONS.md](docs/TECH_STACK_DECISIONS.md).
 
@@ -103,11 +104,27 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DATABAS
 
 ## Getting started
 
+### With Docker
+
+This builds the site and a database, and loads synthetic demo data:
+
+```bash
+printf 'APP_KEY=%s\nDB_PASS=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 12)" > .env.docker
+```
+
+```bash
+docker compose --env-file .env.docker up --build
+```
+
+Open <http://localhost:8080>. The demo sign-ins are printed once in the output. The port is bound to your own machine only.
+
+### Without Docker
+
 Requirements:
 
 - PHP 8.2.35+, 8.3.36+, 8.4.27+ or 8.5.12+ (earlier releases are vulnerable to CVE-2026-109618/109619; `php bin/check-runtime.php` checks this) with the `pdo_mysql`, `mbstring` and `openssl` extensions. Passwords use Argon2id when PHP provides it, as the tested build did, and fall back to bcrypt otherwise.
 - MariaDB 10.6+ or MySQL 8
-- Composer and Node 18+, needed only for the tests
+- Composer. Node 18+ is needed only for the browser-rule tests.
 
 Full step-by-step setup (including XAMPP and troubleshooting) is in [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md).
 
@@ -117,6 +134,10 @@ git clone https://github.com/obstinix/vitaliq.git
 
 ```bash
 cd vitaliq
+```
+
+```bash
+composer install --no-dev
 ```
 
 ```bash
@@ -180,7 +201,7 @@ vendor/bin/phpunit
 ```
 
 ```bash
-node --test tests/js/rules.test.mjs
+node --test tests/js/*.test.mjs
 ```
 
 ```bash
@@ -203,8 +224,8 @@ php bin/qa.php cover build/junit.xml
 
 Latest recorded results are in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md):
 
-- PHPUnit (2 Nov 2026): 331 tests, 1746 assertions, all passing. PHPStan level 6: no errors.
-- Node consistency test: 3 of 3 passing.
+- PHPUnit: 332 tests, all passing. PHPStan level 6: no errors.
+- Node: 4 of 4 passing.
 - Regex suite: 115 of 115 passing after one real defect (DEF-004) was found and fixed.
 - All 151 catalogue cases executed.
 - Lighthouse accessibility: 100 on every audited page.
@@ -232,20 +253,14 @@ What was verified, and how, is in [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHE
 - **Limited clinical reference data.** The medicine interaction list is a small documented sample, not a licensed database. Laboratory reference ranges are editable defaults that each laboratory must verify.
 - **Translations are partial.** Hindi and Marathi cover the shell, navigation, patient overview, preferences and public header, and need a native-speaker review.
 - **FHIR is a read-only subset** and is not certified.
-- **Local only.** Vitaliq has not been deployed. Statistics are platform data (synthetic in the demo) plus a dated WHO snapshot, not a live feed.
+- **Not hosted.** There is no public instance: it needs a PHP host and a database, and static hosts such as Vercel or GitHub Pages cannot run it. Behind a proxy that ends HTTPS, set `SESSION_SECURE_COOKIE=true`. Statistics are platform data (synthetic in the demo) plus a dated WHO snapshot, not a live feed.
 - **ASCII email addresses only.** Internationalised email addresses are rejected; this is documented in the rule tester.
 - Further known gaps are listed in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md#known-limitations).
-
-## Project status
-
-The platform transformation (60 features, milestones 0-10) is complete and verified locally on Windows 11 with PHP 8.4.27 and MariaDB 11.4.13. Integrations that need outside credentials are marked in [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md). A security audit on 23 Oct 2026 is in [docs/SECURITY_AUDIT_2026-10-23.md](docs/SECURITY_AUDIT_2026-10-23.md). It is not deployed to any public host.
 
 ## Documentation
 
 | Document | Purpose |
 | --- | --- |
-| [PROJECT_AUDIT](docs/PROJECT_AUDIT.md) | Starting state of the repository and machine |
-| [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md) | Architecture and phases |
 | [REQUIREMENTS_TRACEABILITY](docs/REQUIREMENTS_TRACEABILITY.md) | Each requirement mapped to code and evidence |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Layers, request lifecycle, workflows |
 | [DATABASE](docs/DATABASE.md) | Tables, relationships, constraints |
@@ -255,10 +270,9 @@ The platform transformation (60 features, milestones 0-10) is complete and verif
 | [TEST_PLAN](docs/TEST_PLAN.md), [TEST_CASES](docs/TEST_CASES.md), [TEST_EXECUTION_REPORT](docs/TEST_EXECUTION_REPORT.md), [BUG_REPORT](docs/BUG_REPORT.md) | STQA deliverables |
 | [SECURITY_CHECKLIST](docs/SECURITY_CHECKLIST.md) | Controls and verification |
 | [SECURITY_AUDIT_2026-10-23](docs/SECURITY_AUDIT_2026-10-23.md) | PHP CVE patching, dependency audit, fixes and verification |
-| [PLATFORM_ROADMAP](docs/PLATFORM_ROADMAP.md), [FEATURE_STATUS](docs/FEATURE_STATUS.md) | Platform transformation milestones and per-feature status |
+| [FEATURE_STATUS](docs/FEATURE_STATUS.md) | Every feature with its routes and tests |
 | [PLATFORM_GUIDE](docs/PLATFORM_GUIDE.md) | Roles, features, configuration, scheduled jobs and integrations |
 | [SURVEILLANCE_METHODS](docs/SURVEILLANCE_METHODS.md) | How the public-health figures are computed |
-| [WORK_LOG](docs/WORK_LOG.md) | Implementation log |
 
 ## Licence
 

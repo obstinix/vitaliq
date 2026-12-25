@@ -1,5 +1,15 @@
 # Test execution report
 
+## Browser review (26 Dec 2026)
+
+Every screen reachable by link was opened as a guest and as each of the six roles, at 1280, 820 and 375 px, with axe-core. The one-request workflow (submit, assign, collect, process, record, release, track) was run through the real pages.
+
+| Check | Result |
+| --- | --- |
+| PHPUnit, PHPStan level 6, Node | 332, no errors, 4 of 4 |
+| Server errors, script errors, page overflow | None after the fixes for DEF-019 to DEF-021 |
+| axe-core (WCAG 2.1 A and AA, best practice) | None, except that the printed sample label has no page heading |
+
 ## Platform transformation (1–2 Nov 2026)
 
 Environment: Windows 11 x64 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · PHPUnit 12.5.38 · PHPStan 2 (level 6).

@@ -1,12 +1,12 @@
 # Technology decisions
 
-The brief listed several candidate libraries. Each was judged against a concrete use in Vitaliq; nothing was added just because it appeared on the list.
+Several candidate libraries were considered. Each was judged against a concrete use in Vitaliq; nothing was added just because it appeared on the list.
 
 ## Selected
 
 | Choice | Why | Where | Cost and maintenance |
 | --- | --- | --- | --- |
-| **PHP 8.2+, no framework** | The brief requires PHP/MySQL. A small kernel (about 1,300 lines in `src/Core`) is easier to read and examine for an STQA project than a framework, and needs no Composer packages at runtime, so it runs on a stock XAMPP install. | Everywhere | We maintain the router, sessions and CSRF ourselves; each is unit- or functionally tested. |
+| **PHP 8.2+, no framework** | The project is built on PHP and MySQL. A small kernel (about 1,300 lines in `src/Core`) is easier to read and examine for an STQA project than a framework, and needs no Composer packages at runtime, so it runs on a stock XAMPP install. | Everywhere | We maintain the router, sessions and CSRF ourselves; each is unit- or functionally tested. |
 | **MariaDB/MySQL through PDO** | Required stack. Native prepared statements (`ATTR_EMULATE_PREPARES=false`), strict SQL mode, transactions. | `src/Core/Database.php`, services | None beyond the database server |
 | **PHPUnit 12** (dev only) | Standard PHP test runner; JUnit output feeds the STQA lab | `tests/` | Composer dev dependency |
 | **GSAP 3.15 + ScrollTrigger** | Staged hero entrance, the status-rail draw-in, count-up figures and scroll reveals, with a timeline API and `prefers-reduced-motion` handling done once. Free to use under GSAP's standard licence. | Public layout only (`views/partials/scripts.php`, `initMotion()` in `app.js`) | 73 KB + 45 KB minified, loaded with `defer` on public pages only. Signed-in pages use CSS transitions instead. |

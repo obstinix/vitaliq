@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8080:80"]
+    environment:
+      APP_ENV: production
+      APP_URL: http://localhost:8080
+      APP_KEY: ${APP_KEY:?Set APP_KEY to 64 hex characters}
+      DB_HOST: db
+      DB_NAME: vitaliq
+      DB_USER: vitaliq
+      DB_PASS: ${DB_PASS:?Set DB_PASS}
+      MAIL_DRIVER: none
+      DEMO_DATA: "1"
+    volumes: ["storage:/app/storage"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/health') === false ? 1 : 0);"]
+      interval: 5s
+      retries: 40
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: vitaliq
+      MARIADB_USER: vitaliq
+      MARIADB_PASSWORD: ${DB_PASS}
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+volumes:
+  storage:
+  db:

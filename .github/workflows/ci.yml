@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: vitaliq_test
+          MARIADB_USER: vitaliq
+          MARIADB_PASSWORD: ci
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_USER: vitaliq
+      DB_PASS: ci
+      TEST_DB_NAME: vitaliq_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, mbstring, intl, sodium, zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit
+      - run: php bin/lint.php
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: vendor/bin/phpunit --fail-on-skipped
+      - run: node --test tests/js/*.test.mjs
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack with demo data
+        run: |
+          echo "APP_KEY=$(openssl rand -hex 32)" > .env.docker
+          echo "DB_PASS=$(openssl rand -hex 12)" >> .env.docker
+          docker compose --env-file .env.docker up -d --build --wait --wait-timeout 240
+      - name: Check pages, assets and blocked files
+        run: |
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$1"; }
+          curl -fsS http://localhost:8080/api/health
+          for u in / /statistics /test/new /login /assets/css/app.css; do [ "$(code $u)" = 200 ] || { echo "$u: $(code $u)"; exit 1; }; done
+          for u in /.env /router.php /../src/bootstrap.php; do case "$(code $u)" in 403|404) ;; *) echo "$u is served"; exit 1;; esac; done
+      - if: failure()
+        run: docker compose --env-file .env.docker logs

@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Every requirement from the original brief, mapped to its implementation and to the evidence that it works. Test names refer to PHPUnit classes under `tests/`; `TC-…` codes are catalogue cases with recorded executions ([TEST_CASES.md](TEST_CASES.md)). Status reflects what was verified, not just what was written.
+Every requirement, mapped to its implementation and to the evidence that it works. Test names refer to PHPUnit classes under `tests/`; `TC-…` codes are catalogue cases with recorded executions ([TEST_CASES.md](TEST_CASES.md)). Status reflects what was verified, not just what was written.
 
 ## 5.1 Public COVID-19 information website
 
