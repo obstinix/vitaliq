@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /*
  * Shared bootstrap for the web front controller, CLI scripts and tests.
- * Vitaliq has no runtime Composer dependencies, so classes are loaded by
- * this small PSR-4 style autoloader.
+ * Vitaliq classes are loaded by this small PSR-4 style autoloader. The two
+ * Composer packages (QR codes and the optional assistant) come from vendor/.
  */
 
 if (!defined('VQ_ROOT')) {
@@ -23,6 +23,10 @@ spl_autoload_register(static function (string $class): void {
         require $file;
     }
 });
+
+if (is_file(VQ_ROOT . '/vendor/autoload.php')) {
+    require_once VQ_ROOT . '/vendor/autoload.php';
+}
 
 require_once VQ_ROOT . '/src/Support/helpers.php';
 

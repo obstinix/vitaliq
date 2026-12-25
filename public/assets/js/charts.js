@@ -6,7 +6,7 @@
 
 const d3 = window.d3;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
 
 function readData(id) {
   const el = document.getElementById(id);
@@ -78,7 +78,7 @@ function drawDaily(container, data) {
 
   const series = [['submitted', green, 2.25, null], ['released', coral, 2, '5 4']];
   series.forEach(([key, color, w, dash]) => {
-    const line = d3.line().x((d) => x(d.date)).y((d) => y(d[key])).curve(d3.curveLinear);
+    const line = d3.line().x((d) => x(d.date)).y((d) => y(d[key]));
     const path = svg.append('path').datum(rows)
       .attr('d', line).attr('fill', 'none').attr('stroke', color).attr('stroke-width', w)
       .attr('stroke-linecap', 'round');
