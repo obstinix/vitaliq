@@ -4,7 +4,7 @@
 
 Vitaliq is a healthcare and public-health platform written in PHP and MariaDB. A person asks for a test, a phlebotomist collects the sample, a laboratory records and releases the result, and the patient follows each step.
 
-[Demo video (35 seconds)](https://github.com/obstinix/vitaliq/releases/download/v1.0.0/vitaliq-demo.mp4)
+[Demo video (35 seconds)](https://github.com/obstinix/vitaliq/releases/download/v2.0.1/vitaliq-demo.mp4)
 
 It has four working areas:
 
