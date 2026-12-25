@@ -10,7 +10,7 @@
   <div class="table-wrap">
     <table class="table table--stack">
       <caption>The two test types compared</caption>
-      <thead><tr><th scope="col">&nbsp;</th><th scope="col">RT-PCR (molecular, NAAT)</th><th scope="col">Rapid antigen</th></tr></thead>
+      <thead><tr><td></td><th scope="col">RT-PCR (molecular, NAAT)</th><th scope="col">Rapid antigen</th></tr></thead>
       <tbody>
         <tr><th scope="row">What it detects</th><td data-label="RT-PCR">The virus’s genetic material</td><td data-label="Antigen">Proteins from the virus</td></tr>
         <tr><th scope="row">Sensitivity</th><td data-label="RT-PCR">Highest; CDC calls it the “gold standard”</td><td data-label="Antigen">Lower, especially without symptoms</td></tr>

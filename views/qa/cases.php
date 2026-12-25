@@ -12,7 +12,7 @@ $f = $filters;
   <a class="btn btn--primary" href="<?= e(url('/qa/cases/new')) ?>">Add test case</a>
 </div>
 
-<form class="filter-bar" method="get" action="<?= e(url('/qa/cases')) ?>" role="search">
+<form class="filter-bar" method="get" action="<?= e(url('/qa/cases')) ?>" role="search" aria-label="Filter cases">
   <div class="field">
     <label for="c-q">Code or title</label>
     <input class="input" id="c-q" name="q" maxlength="80" value="<?= e($f['q']) ?>">

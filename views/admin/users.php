@@ -16,7 +16,7 @@
   </div>
 <?php endif; ?>
 
-<form class="filter-bar" method="get" action="<?= e(url('/admin/users')) ?>" role="search">
+<form class="filter-bar" method="get" action="<?= e(url('/admin/users')) ?>" role="search" aria-label="Filter users">
   <div class="field">
     <label for="u-q">Name or email</label>
     <input class="input" id="u-q" name="q" maxlength="80" value="<?= e($search) ?>">

@@ -7,7 +7,7 @@
   <a class="btn btn--primary" href="<?= e(url('/admin/phlebotomists/new')) ?>">Add phlebotomist</a>
 </div>
 
-<form class="filter-bar" method="get" action="<?= e(url('/admin/phlebotomists')) ?>" role="search">
+<form class="filter-bar" method="get" action="<?= e(url('/admin/phlebotomists')) ?>" role="search" aria-label="Filter phlebotomists">
   <div class="field">
     <label for="p-q">Name, code or city</label>
     <input class="input" id="p-q" name="q" maxlength="80" value="<?= e($search) ?>">

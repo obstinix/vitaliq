@@ -7,7 +7,7 @@ $total = array_sum(array_map('count', $groups));
     <p><?php if ($limited): ?>Too many searches in a minute. Please wait a moment.<?php elseif (mb_strlen(trim($q)) < 2): ?>Type at least two characters in the search box above.<?php else: ?><?= $total ?> <?= $total === 1 ? 'match' : 'matches' ?> for “<?= e($q) ?>” in what your role can open.<?php endif; ?></p>
   </div>
 </div>
-<form class="cluster mb-0" method="get" action="<?= e(url('/search')) ?>" role="search">
+<form class="cluster mb-0" method="get" action="<?= e(url('/search')) ?>" role="search" aria-label="Search records">
   <label class="visually-hidden" for="sq">Search</label>
   <input class="input" id="sq" name="q" type="search" value="<?= e($q) ?>" maxlength="80">
   <button class="btn btn--secondary" type="submit">Search</button>

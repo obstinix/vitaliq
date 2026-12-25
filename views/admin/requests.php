@@ -20,7 +20,7 @@ $query = ['status' => $tab, 'reference' => $filters['reference'], 'name' => $fil
   <a href="<?= e(url('/admin/requests', ['status' => 'all'])) ?>"<?= $tab === 'all' ? ' aria-current="page"' : '' ?>>All <span class="count"><?= (int) array_sum($counts) ?></span></a>
 </nav>
 
-<form class="filter-bar" method="get" action="<?= e(url('/admin/requests')) ?>" role="search">
+<form class="filter-bar" method="get" action="<?= e(url('/admin/requests')) ?>" role="search" aria-label="Filter requests">
   <input type="hidden" name="status" value="<?= e($tab) ?>">
   <div class="field">
     <label for="q-reference">Reference</label>

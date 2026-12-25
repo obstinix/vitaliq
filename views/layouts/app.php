@@ -54,7 +54,7 @@ $a11y = (int) ($user['accessibility_mode'] ?? 0) === 1;
       <span class="visually-hidden"><?= e(t('Menu')) ?></span>
     </button>
     <?php if ($hasSearch): ?>
-      <form class="vq-search" method="get" action="<?= e(url('/search')) ?>" role="search">
+      <form class="vq-search" method="get" action="<?= e(url('/search')) ?>" role="search" aria-label="Whole system">
         <?= Navigation::icon('search') ?>
         <label class="visually-hidden" for="vq-q"><?= e(t('Search')) ?></label>
         <input id="vq-q" name="q" type="search" maxlength="80" placeholder="<?= e(t('Search patients, references, samples')) ?>" value="<?= e($searchQuery ?? '') ?>">

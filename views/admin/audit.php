@@ -5,7 +5,7 @@
     <p>Security and administrative events, newest first. Network addresses are stored only as keyed hashes.</p>
   </div>
 </div>
-<form class="filter-bar" method="get" action="<?= e(url('/admin/audit')) ?>" role="search">
+<form class="filter-bar" method="get" action="<?= e(url('/admin/audit')) ?>" role="search" aria-label="Filter events">
   <div class="field">
     <label for="a-action">Action starts with</label>
     <input class="input input--mono" id="a-action" name="action" maxlength="60" placeholder="request." value="<?= e($action) ?>">
@@ -15,7 +15,7 @@
 <?php if ($list['rows'] === []): ?>
   <div class="empty"><h2>No events</h2><p>Audit events appear as people use the system.</p></div>
 <?php else: ?>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Audit events">
     <table class="table table--stack">
       <thead><tr><th scope="col">When</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Details</th></tr></thead>
       <tbody>

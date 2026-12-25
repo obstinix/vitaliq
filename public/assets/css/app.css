@@ -130,6 +130,7 @@
 /* -------------------------------------------------------------- panels */
 .layout-app .panel { background: var(--sheet); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--card-pad); }
 .layout-app .panel + .panel { margin-top: var(--gap); }
+.layout-app .vq-grid > .panel + .panel { margin-top: 0; }
 .layout-app .panel__head { margin-bottom: 12px; align-items: center; }
 .layout-app .panel__head h2 { font-size: var(--fs-section); font-weight: 600; }
 .layout-app .panel__head .meta { color: var(--faint); font-size: var(--fs-small); }
@@ -221,6 +222,7 @@
 .layout-app .input, .layout-app select.input, .layout-app textarea.input {
   min-height: 2.375rem; padding: 7px 12px; border-color: var(--control); border-radius: var(--radius-control); font-size: var(--fs-body); color: var(--text);
 }
+.layout-app select.input { padding-right: 2.25rem; }
 .layout-app .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(27 111 115 / .18); }
 .layout-app .input[aria-invalid="true"] { border-color: var(--negative); box-shadow: 0 0 0 1px var(--negative); }
 .layout-app .field > label, .layout-app .field-label { font-size: var(--fs-body); font-weight: 500; }
@@ -297,8 +299,9 @@
 .layout-app .hbar__value { font-family: var(--font-ui); font-size: var(--fs-body); }
 
 /* Calendar month grid */
+.cal__row { display: contents; }
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
-.cal > div { min-height: 5.5rem; padding: 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--fs-small); min-width: 0; }
+.cal__row > div { min-height: 5.5rem; padding: 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--fs-small); min-width: 0; }
 .cal .dow { min-height: 0; padding: 6px; color: var(--muted); background: none; }
 .cal .out { color: var(--faint); background: var(--raised); }
 .cal .weekend { background: #fafbfc; }
@@ -311,7 +314,7 @@
 .tilemap { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
 .tilemap a, .tilemap span { display: grid; place-items: center; aspect-ratio: 1.2; border-radius: 4px; font-size: 0.6875rem; font-weight: 500; text-decoration: none; color: var(--text); background: var(--raised); }
 .tilemap [data-level="1"] { background: #d7eaeb; } .tilemap [data-level="2"] { background: #a9d1d3; }
-.tilemap [data-level="3"] { background: #5fa4a8; color: #fff; } .tilemap [data-level="4"] { background: #1b6f73; color: #fff; }
+.tilemap [data-level="3"] { background: #5fa4a8; color: #10201f; } .tilemap [data-level="4"] { background: #1b6f73; color: #fff; }
 
 /* ---------------------------------------------------------------- phone */
 @media (max-width: 63.99rem) {
@@ -414,3 +417,9 @@
 /* Wide tables scroll inside their panel on narrow screens instead of widening the page. */
 .layout-app .panel, .layout-app .table-wrap { position: relative; min-width: 0; overflow-x: auto; }
 .layout-app .vq-sheet { overflow-x: clip; }
+
+@media (max-width: 63.99rem) { .layout-app .table--stack td.num { text-align: left; } }
+@media (max-width: 40rem) {
+  .rows > li { flex-wrap: wrap; }
+  .rows .grow { flex-basis: 10rem; }
+}

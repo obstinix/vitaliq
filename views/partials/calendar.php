@@ -15,13 +15,16 @@ $query = $query ?? [];
       <a class="btn btn--secondary btn--small" href="<?= e(url($base, $query + ['month' => $grid['next']])) ?>" aria-label="Next month">Next</a>
     </div>
   </div>
-  <div class="cal" role="grid" aria-labelledby="cal-title">
+  <div class="cal" role="table" aria-labelledby="cal-title">
+    <div class="cal__row" role="row">
     <?php foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $dow): ?>
       <div class="dow" role="columnheader"><?= e($dow) ?></div>
     <?php endforeach; ?>
+    </div>
     <?php foreach ($grid['weeks'] as $week): ?>
+      <div class="cal__row" role="row">
       <?php foreach ($week as $day): ?>
-        <div role="gridcell" class="<?= $day['in'] ? '' : 'out' ?><?= $day['weekend'] && $day['in'] ? ' weekend' : '' ?><?= $day['today'] ? ' today' : '' ?>"<?= $day['today'] ? ' aria-current="date"' : '' ?>>
+        <div role="cell" class="<?= $day['in'] ? '' : 'out' ?><?= $day['weekend'] && $day['in'] ? ' weekend' : '' ?><?= $day['today'] ? ' today' : '' ?>"<?= $day['today'] ? ' aria-current="date"' : '' ?>>
           <span class="day-n"><?= (int) substr($day['date'], 8, 2) ?></span>
           <?php foreach (array_slice($day['events'], 0, 3) as $ev): ?>
             <a class="ev<?= in_array($ev['status'], ['cancelled', 'missed'], true) ? ' ev--cancelled' : '' ?>" href="<?= e(!empty($linkDay) ? url($link, ['day' => substr((string) $ev['starts_at'], 0, 10)]) : url($link . (int) $ev['id'])) ?>" title="<?= e(AppointmentService::KINDS[$ev['kind']] . ', ' . $ev['full_name']) ?>">
@@ -31,6 +34,7 @@ $query = $query ?? [];
           <?php if (count($day['events']) > 3): ?><span class="sub">+<?= count($day['events']) - 3 ?> more</span><?php endif; ?>
         </div>
       <?php endforeach; ?>
+      </div>
     <?php endforeach; ?>
   </div>
 </section>
