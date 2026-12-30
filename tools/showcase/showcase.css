@@ -1,0 +1,31 @@
+/* Only the showcase's own parts. Everything else is the application's stylesheets, unchanged. */
+.ch .showcase-note { margin-top: 0.25rem; opacity: 0.92; }
+.shot-note { margin-top: var(--s-3); font-size: 0.875rem; color: var(--ink-2); }
+.after--labs .shot-note { margin: calc(var(--s-5) * -1) 0 var(--s-6); color: rgb(243 247 243 / 0.82); }
+@media (min-width: 64rem) { .care__note { grid-column: 2; margin-top: calc(var(--s-6) * -1); } }
+.drawer__note { margin: 1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--rule); font-size: 0.875rem; color: var(--soft, var(--ink-2)); }
+@media (max-width: 47.49rem) { .drawer__go { grid-template-columns: 1fr; } }
+@media (min-width: 64rem) { .footer-grid--showcase { grid-template-columns: 2.2fr 1fr 1fr; } }
+
+/* The tour: four lit stages side by side, each in the light of its chapter. */
+.tour { overflow: clip; }
+.tour__head { display: grid; gap: var(--s-4) var(--s-8); align-items: end; }
+@media (min-width: 64rem) { .tour__head { grid-template-columns: 7fr 5fr; } .tour__head .lede { margin: 0; } }
+.tour__stops { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: var(--s-6); }
+.tour__stops[hidden] { display: none; }
+.tour__stops button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--ink-2); font: 500 1rem var(--font-ui); cursor: pointer; }
+.tour__stops button::before { content: ""; width: 10px; height: 22px; border: 1.5px solid currentColor; border-top-width: 3px; border-radius: 2px 2px 6px 6px; background: linear-gradient(var(--amber), var(--amber)) bottom / 100% 0 no-repeat; transition: background-size 0.45s var(--ease-out); }
+.tour__stops button:hover { color: var(--ink); }
+.tour__stops button[aria-current] { color: var(--ink); }
+.tour__stops button[aria-current]::before { background-size: 100% 70%; }
+.tour__strip { --edge: max(var(--gutter), calc((100% - var(--max)) / 2)); display: flex; gap: clamp(1rem, 2.5vw, 2rem); margin: var(--s-5) 0 0; padding: 0.5rem var(--edge) 1.5rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--ink-2) transparent; }
+.tour__stop { flex: 0 0 min(84vw, 62rem); margin: 0; scroll-snap-align: start; }
+.tour__screen { padding: clamp(1.1rem, 3.4vw, 3rem) clamp(1.1rem, 3.4vw, 3rem) 0; border-radius: 28px; overflow: hidden; background: radial-gradient(70% 70% at 50% 20%, var(--light), transparent), linear-gradient(var(--set) 0 82%, #000 180%); }
+.tour__stop--care { --set: #050c18; --light: #1d4f91; } .tour__stop--labs { --set: #031216; --light: #0b7a86; }
+.tour__stop--intelligence { --set: #06150f; --light: #1c6a54; } .tour__stop--control { --set: #121003; --light: #85711e; }
+.tour__screen img { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 40px 80px -20px rgb(0 0 0 / 0.8); }
+.tour__text { display: grid; gap: 0.25rem 2rem; padding: var(--s-4) 0.25rem 0; }
+.tour__text .env__name { margin: 0; } .tour__text h3 { margin: 0; font-size: var(--step-1); } .tour__text p:last-child { margin: 0; max-width: 34rem; color: var(--ink-2); }
+@media (min-width: 48rem) { .tour__text { grid-template-columns: 14rem 1fr; } .tour__text .env__name { grid-column: 1; } .tour__text h3 { grid-column: 1; } .tour__text p:last-child { grid-column: 2; grid-row: 1 / 3; align-self: center; } }
+.about { padding-top: 0; }
+.demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: var(--s-6); border-radius: 18px; background: #000; }

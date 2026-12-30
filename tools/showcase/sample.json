@@ -1,0 +1,4 @@
+{
+  "about": "Fixed levels for the showcase's map, 0 to 4, copied from the synthetic demo data on 30 December 2026. They are not health statistics.",
+  "levels": { "AS": 4, "TG": 4, "OD": 3, "DL": 1, "UP": 1, "MH": 1, "KA": 1, "KL": 1, "TN": 1 }
+}
