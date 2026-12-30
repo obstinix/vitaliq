@@ -179,4 +179,5 @@ return [
     'Updates and where they came from' => 'अपडेट और उनके स्रोत',
     'Questions from readers' => 'पाठकों के प्रश्न',
     'About tests' => 'जाँचों के बारे में',
+    'Environment' => 'कार्यक्षेत्र',
 ];

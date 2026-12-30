@@ -179,4 +179,5 @@ return [
     'Short answers with sources' => 'स्रोतांसह थोडक्यात उत्तरे',
     'Updates and where they came from' => 'अपडेट आणि त्यांचे स्रोत',
     'Questions from readers' => 'वाचकांचे प्रश्न',
+    'Environment' => 'कार्यक्षेत्र',
 ];

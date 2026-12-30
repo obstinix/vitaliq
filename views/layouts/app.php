@@ -1,4 +1,5 @@
 <?php
+use Vitaliq\Support\Environment;
 use Vitaliq\Support\Icon;
 use Vitaliq\Support\Labels;
 use Vitaliq\Support\Navigation;
@@ -7,6 +8,8 @@ $user = $currentUser;
 $path = $currentPath ?? '/';
 $sections = Navigation::for($user['role'], app()->router, static fn (string $p): bool => app()->can($p), $path);
 $active = Navigation::active($sections, $path);
+$environment = Environment::current($user['role'], $path);
+$environments = Environment::available($user['role'], static fn (string $p): bool => app()->can($p));
 $words = preg_split('/\s+/', trim((string) $user['full_name'])) ?: [];
 $initials = implode('', array_map(static fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice($words, 0, 2)));
 $getRoutes = array_column(array_filter(app()->router->list(), static fn ($r) => $r['method'] === 'GET'), 'pattern');
@@ -28,7 +31,17 @@ $a11y = (int) ($user['accessibility_mode'] ?? 0) === 1;
       <a class="icon-button drawer-close" href="#main" data-drawer-close><?= Icon::menu() ?><span class="visually-hidden"><?= e(t('Close menu')) ?></span></a>
     </div>
     <div class="vq-side__scroll">
-    <p class="vq-scope"><strong><?= e(t(Labels::get(Labels::ROLES, $user['role']))) ?></strong><?= e($scopeLabel ?? t('Vitaliq health network')) ?></p>
+    <?php if (count($environments) > 1): ?>
+      <details class="env-switch" name="environment">
+        <summary><span class="visually-hidden"><?= e(t('Environment')) ?>: </span><strong><?= e(t($environment)) ?></strong><?= icon('chevron-down') ?></summary>
+        <ul>
+          <?php foreach ($environments as $env): ?><li><a href="<?= e(url($env['href'])) ?>"<?= $env['name'] === $environment ? ' aria-current="true"' : '' ?>>Vitaliq <?= e(t($env['name'])) ?></a></li><?php endforeach; ?>
+        </ul>
+      </details>
+    <?php else: ?>
+      <p class="env-name"><?= e(t($environment)) ?></p>
+    <?php endif; ?>
+    <p class="vq-scope"><?= e(t(Labels::get(Labels::ROLES, $user['role']))) ?> · <?= e($scopeLabel ?? t('Vitaliq health network')) ?></p>
     <nav class="vq-nav" aria-label="Section">
       <?php foreach ($sections as $heading => $links): ?>
         <h2><?= e(t($heading)) ?></h2>

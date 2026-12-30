@@ -166,6 +166,13 @@ final class Navigation
         if ($role === 'admin' && str_starts_with($path, '/qa')) {
             $menus = self::MENUS['qa'] + ['Operations' => [['/admin', 'Back to operations', 'exit']]];
         }
+        // An administrator inside another environment sees that environment's menu.
+        foreach (['/lab' => 'lab', '/surveillance' => 'officer'] as $prefix => $menu) {
+            if ($role === 'admin' && ($path === $prefix || str_starts_with($path, $prefix . '/'))) {
+                $menus = array_map(static fn (array $links): array => array_values(array_filter($links, static fn (array $l): bool => str_starts_with($l[0], $prefix))), self::MENUS[$menu])
+                    + ['Control' => [['/admin', 'Back to operations', 'exit']]];
+            }
+        }
         $menus['Account'] = self::ACCOUNT;
 
         $routes = [];
