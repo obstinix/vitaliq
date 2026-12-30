@@ -15,19 +15,25 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t *
 const breathe = () => new Promise((r) => setTimeout(r, 16)); // let the page answer between heavy steps
 const DAY_STAND = new T.Color(0xcdd3ca), NIGHT_STAND = new T.Color(0x0b1211), WHITE = new T.Color(1, 1, 1);
 
-/** A turned solid from [radius, y] points; `shape(point, angle)` may cut detail into it. */
-function turned(points, segments, shape = (p) => p) {
-  const rows = points.length, pos = [], nor = [], idx = [], u = new T.Vector3(), v = new T.Vector3(), e = 1e-3;
+/**
+ * A turned solid from [radius, y] points; `shape(point, angle)` may cut detail
+ * into it. The detail repeats every `period` segments, so only one period is
+ * worked out and the rest are turned copies of it.
+ */
+function turned(points, segments, shape = (p) => p, period = 1) {
+  const rows = points.length, across = segments + 1, pos = new Float32Array(rows * across * 3), nor = new Float32Array(rows * across * 3), idx = [], u = new T.Vector3(), v = new T.Vector3(), e = 1e-3;
   const at = (i, a) => { const [r, y] = shape(points[i], a); return new T.Vector3(r * Math.sin(a), y, r * Math.cos(a)); };
-  for (let i = 0; i < rows; i++) for (let j = 0; j <= segments; j++) {
-    const a = j / segments * Math.PI * 2, p = at(i, a); u.subVectors(at(i, a + e), at(i, a - e));
+  for (let i = 0; i < rows; i++) for (let own = 0; own < period; own++) {
+    const a = own / segments * Math.PI * 2, p = at(i, a); u.subVectors(at(i, a + e), at(i, a - e));
     if (u.lengthSq() < 1e-12) u.set(Math.cos(a), 0, -Math.sin(a));
     v.subVectors(at(Math.min(i + 1, rows - 1), a), at(Math.max(i - 1, 0), a)); u.cross(v).normalize();
-    pos.push(p.x, p.y, p.z); nor.push(u.x, u.y, u.z);
-    if (i < rows - 1 && j < segments) { const k = i * (segments + 1) + j, n = k + segments + 1; idx.push(k, k + 1, n, k + 1, n + 1, n); }
+    for (let j = own; j <= segments; j += period) {
+      const k = (i * across + j) * 3, turn = (j - own) / segments * Math.PI * 2, s = Math.sin(turn), c = Math.cos(turn);
+      pos[k] = p.x * c + p.z * s; pos[k + 1] = p.y; pos[k + 2] = p.z * c - p.x * s; nor[k] = u.x * c + u.z * s; nor[k + 1] = u.y; nor[k + 2] = u.z * c - u.x * s;
+    }
   }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
-  g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); g.setIndex(idx); return g;
+  for (let i = 0; i < rows - 1; i++) for (let j = 0; j < segments; j++) { const k = i * across + j, n = k + across; idx.push(k, k + 1, n, k + 1, n + 1, n); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setIndex(idx); return g;
 }
 function outline(corners) {
   const out = [];
@@ -47,7 +53,7 @@ const capGeometry = (segments) => turned(outline([
 ]), segments, ([r, y], a) => {
   const band = smooth(CAP_Y + 0.33, CAP_Y + 0.50, y) * (1 - smooth(CAP_Y + 1.62, CAP_Y + 1.80, y)), c = Math.cos(a * 44);
   return [r + band * 0.022 * (Math.sign(c) * Math.abs(c) ** 0.6 - 0.2) * (r > 1 ? 1 : 0), y];
-});
+}, segments / 44); // 44 ridges
 const standGeometry = (segments, socketed = true) => {
   const socket = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.acos(-TABLE_Y / 1.045 + 0.05); socket.unshift([1.045 * Math.sin(a), -1.045 * Math.cos(a)]); }
   const foot = [[TABLE_R - 0.14, FLOOR_Y], [TABLE_R - 0.04, FLOOR_Y + 0.06, 0.03], [TABLE_R, TABLE_Y, 0.13]];
@@ -82,9 +88,10 @@ export class FilmScene {
   static async create(host, options = {}) {
     const label = await drawLabel(); await breathe();
     const film = new FilmScene(host, options); await breathe();
-    film.#studio(); await breathe();
-    film.#sample(label); film.#set(); film.#map(); film.#post(); film.resize(); await breathe();
-    await film.renderer.compileAsync(film.scene, film.camera);
+    await film.#studio(); await breathe();
+    film.#sample(label); await breathe();
+    film.#set(); film.#map(); film.#post(); film.resize(); await breathe();
+    await film.renderer.compileAsync(film.scene, film.camera); await film.#prepare([film.quad.material], [film.bloom.materialHighPassFilter, ...film.bloom.separableBlurMaterials, film.bloom.compositeMaterial, film.bloom.blendMaterial]);
     // Draw one frame of each kind of shot now, small and unseen, so nothing is prepared mid-scroll.
     const ratio = film.ratio; film.setQuality(0.25);
     for (const t of [0, 2.4, 3, 4.1, 5, 5.3, 7]) { film.update(0, t, { still: true }); await breathe(); }
@@ -118,12 +125,27 @@ export class FilmScene {
 
   #shader(vertexShader, fragmentShader, extra = {}) { return new T.ShaderMaterial({ uniforms: this.u, vertexShader, fragmentShader, ...extra }); }
 
+  /**
+   * Compiles shaders without holding up the page; drawing with them first would
+   * wait for each in turn. A shader belongs to a kind of geometry as well as a
+   * material: full-screen passes have no normals, so they are asked for bare.
+   */
+  async #prepare(solid, bare) {
+    const bench = new T.Scene(), square = new T.PlaneGeometry(2, 2), plain = new T.PlaneGeometry(2, 2); plain.deleteAttribute('normal');
+    for (const m of solid) bench.add(new T.Mesh(square, m));
+    for (const m of bare) if (m) bench.add(new T.Mesh(plain, m));
+    await this.renderer.compileAsync(bench, this.camera); square.dispose(); plain.dispose();
+  }
+
   /** Reflections for the cap and stands, baked once from the paper set, and the lamps. */
-  #studio() {
+  async #studio() {
     const { renderer } = this, scene = this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(FOV, 1, 4, 420); this.eyeBelow = new T.PerspectiveCamera(FOV, 1, 4, 420); this.eyeBelow.layers.set(1);
     const day = Object.fromEntries(Object.entries({ uBack: new T.Color('#fafaf7'), uHalo: new T.Color(0, 0, 0), uRim: new T.Color('#d9e6dd'), uKeyCol: new T.Color(1, 1, 1), uField: 1, uCursor: 0, uDoor: 0 }).map(([k, value]) => [k, { value }]));
     const dome = new T.Mesh(new T.SphereGeometry(5, 48, 32), new T.ShaderMaterial({ uniforms: day, vertexShader: glsl.envVertex, fragmentShader: glsl.envFragment, side: T.BackSide, depthWrite: false }));
-    const room = new T.Scene(); room.add(dome); const pmrem = new T.PMREMGenerator(renderer); this.env = pmrem.fromScene(room, 0, 0.1, 20); pmrem.dispose(); dome.geometry.dispose(); dome.material.dispose(); scene.environment = this.env.texture;
+    const room = new T.Scene(); room.add(dome); const pmrem = new T.PMREMGenerator(renderer);
+    // The generator makes its own two shaders when it is given a size. The library is pinned, so its inner names are safe to use; without them it only starts slower.
+    pmrem._setSize?.(256); pmrem._allocateTargets?.().dispose(); await this.#prepare([dome.material, new T.MeshBasicMaterial({ side: T.BackSide, depthWrite: false, depthTest: false })], [pmrem._ggxMaterial]);
+    this.env = pmrem.fromScene(room, 0, 0.1, 20); pmrem.dispose(); dome.geometry.dispose(); dome.material.dispose(); scene.environment = this.env.texture;
     const lamp = (colour, power, x, y, z) => { const l = new T.DirectionalLight(colour, power); l.position.set(x, y, z); l.layers.enable(1); scene.add(l); return l; };
     this.key = lamp(0xfffaf2, 1, -6, 9, 9); this.rimA = lamp(0xffffff, 0, -9, 5, -7); this.rimB = lamp(0xffffff, 0, 9, 4, -6);
   }

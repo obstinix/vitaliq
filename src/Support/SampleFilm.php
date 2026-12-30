@@ -25,7 +25,7 @@ final class SampleFilm
             'testing' => ['step' => $status('in_progress'), 'title' => t('Then the laboratory takes over.'), 'text' => t('Laboratory values are compared with reference ranges for the patient’s age and sex.'), 'side' => 'left'],
             'recorded' => ['step' => $status('completed'), 'title' => t('Two people must agree.'), 'text' => t('For laboratory orders, whoever enters a result cannot be the one who verifies it.'), 'side' => 'right'],
             'available' => ['step' => $status('result_available'), 'title' => t('The answer comes back.'), 'text' => t('The patient reads it, and anyone holding the report can check that it is genuine.'), 'side' => 'left'],
-            'map' => ['step' => t('Public health'), 'title' => t('One tube, one point on the map.'), 'text' => t('Health officers see results by state and date, without the name. Taller stands mean a higher share of positive tests.'), 'side' => 'left'],
+            'map' => ['step' => t('Public health'), 'title' => t('One tube, one point on the map.'), 'text' => t('Health officers see results by state and date, without the name. Taller and darker means a higher share of positive tests.'), 'side' => 'left'],
             'begin' => ['step' => t('Begin'), 'title' => t('Start with one sample.'), 'text' => t('Send a request, then watch it move through the stages you have just seen.'), 'side' => 'left'],
         ];
     }

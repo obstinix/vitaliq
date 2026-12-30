@@ -207,7 +207,7 @@ return [
     'The answer comes back.' => 'उत्तर वापस आता है।',
     'The patient reads it, and anyone holding the report can check that it is genuine.' => 'मरीज़ इसे पढ़ता है, और जिसके पास रिपोर्ट है वह जाँच सकता है कि वह असली है।',
     'One tube, one point on the map.' => 'एक ट्यूब, नक्शे पर एक बिंदु।',
-    'Health officers see results by state and date, without the name. Taller stands mean a higher share of positive tests.' => 'स्वास्थ्य अधिकारी परिणाम राज्य और तारीख के अनुसार देखते हैं, नाम के बिना। ऊँचा स्टैंड यानी पॉज़िटिव जाँचों का अधिक हिस्सा।',
+    'Health officers see results by state and date, without the name. Taller and darker means a higher share of positive tests.' => 'स्वास्थ्य अधिकारी परिणाम राज्य और तारीख के अनुसार देखते हैं, नाम के बिना। ऊँचा और गहरा रंग यानी पॉज़िटिव जाँचों का अधिक हिस्सा।',
     'Start with one sample.' => 'एक नमूने से शुरू करें।',
     'Send a request, then watch it move through the stages you have just seen.' => 'अनुरोध भेजें, फिर उसे अभी देखे गए चरणों से गुज़रते देखें।',
     'Demonstration system. It does not collect real samples or issue real results.' => 'यह प्रदर्शन प्रणाली है। यह असली नमूने नहीं लेती और असली परिणाम जारी नहीं करती।',

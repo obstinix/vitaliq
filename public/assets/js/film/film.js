@@ -80,7 +80,7 @@ function paintChapters() {
   if (at === shown) return;
   shown = at;
   rail.forEach((a, n) => (n === at ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
-  tabs?.show({ submitted: 'submitted', assigned: 'submitted', available: 'submitted', collected: 'testing', testing: 'testing', recorded: 'recorded', map: 'map' }[CHAPTERS[at].id]);
+  if (scrollY < top() + length() + innerHeight * 0.5) tabs?.show({ submitted: 'submitted', assigned: 'submitted', available: 'submitted', collected: 'testing', testing: 'testing', recorded: 'recorded', map: 'map' }[CHAPTERS[at].id]);
   if (late) { late.classList.toggle('is-in', at >= last); late.inert = at < last; }
   const { side } = CHAPTERS[at].cam;
   grab.style.setProperty('left', `${innerWidth < 760 ? 50 : 50 + side * 50}%`);
@@ -109,10 +109,10 @@ function frame(_, delta) {
   }
   scene.update(dt, t, { still: calm.matches });
   // Keep it smooth: give up pixels before frames.
-  if (++frames > 20 && delta < 90) { // a single hitch says nothing about the graphics card
-    slow += (delta - slow) * 0.06;
-    if (frames > 80 && slow > 20 && scene.ratio > 0.75) { scene.setQuality(Math.max(0.75, scene.ratio * 0.82)); frames = 0; slow = 0; }
-  }
+  if (++frames <= 20) return;
+  slow += (Math.min(delta, 120) - slow) * 0.06; // capped, because one hitch says nothing about the graphics card
+  if (frames > 80 && slow > 20 && scene.ratio > 0.75) { scene.setQuality(Math.max(0.75, scene.ratio * 0.82)); frames = 0; slow = 0; }
+  else if (frames > 80 && slow > 70) flatten(new Error('this device draws it too slowly'));
 }
 
 /* ------------------------------------------------------------- pointer */
@@ -163,7 +163,17 @@ function flatten(error) {
   if (inside && goal > 0.5) document.getElementById(here).scrollIntoView();
   ScrollTrigger?.refresh();
 }
+/** True when WebGL is drawn by the processor: possible, but far too slow for this scene. */
+async function software() {
+  const name = await new Promise((tell) => { // asked in a worker, because the first answer can take half a second
+    if (!window.Worker || !window.OffscreenCanvas) { tell(''); return; }
+    const probe = new Worker(new URL('./probe.js', import.meta.url)), done = (answer) => { probe.terminate(); tell(answer); };
+    probe.onmessage = (e) => done(e.data); probe.onerror = () => done(''); setTimeout(done, 4000, '');
+  });
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
 async function light() {
+  if (await software()) throw new Error('there is no graphics card to draw it with');
   const { FilmScene } = await import('./scene.js');
   const tiles = JSON.parse($('#film-tiles').textContent);
   const made = await FilmScene.create(host, { phone: innerWidth < 760 || !mouseOnly, tiles });

@@ -13,6 +13,11 @@ $n = 0;
     <div class="grab" data-grab></div>
     <?php foreach ($chapters as $id => $c): ?>
       <section class="ch ch--<?= e($id) ?><?= $c['side'] === 'right' ? ' ch--right' : '' ?>" id="<?= e($id) ?>" data-ch aria-labelledby="ch-<?= e($id) ?>">
+        <?php if ($id === 'map'): // drawn from the data, so it is never out of date ?>
+        <ul class="ch__still ch__tiles" aria-hidden="true"><?php foreach ($tiles as [$code, $row, $column, $level]): ?><li class="r<?= (int) $row ?> c<?= (int) $column ?>" data-level="<?= (int) $level ?>"><?= e($code) ?></li><?php endforeach; ?></ul>
+        <?php else: ?>
+        <picture class="ch__still"><source media="(max-width: 47.49rem)" srcset="<?= e(asset("img/film/$id-tall.webp")) ?>" width="780" height="900"><img src="<?= e(asset("img/film/$id.webp")) ?>" width="1600" height="900" alt="" loading="lazy" decoding="async"></picture>
+        <?php endif; ?>
         <?php if ($n > 0 && $id !== 'begin'): ?><p class="step"><?= e($c['step']) ?></p><?php endif; ?>
         <<?= $n === 0 ? 'h1' : 'h2' ?> id="ch-<?= e($id) ?>"><?= e($c['title']) ?></<?= $n === 0 ? 'h1' : 'h2' ?>>
         <p><?= e($c['text']) ?></p>

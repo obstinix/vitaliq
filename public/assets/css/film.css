@@ -9,7 +9,21 @@
 /* ---------------------------------------------------- as plain sections */
 .film { background: var(--back); color: var(--ink); }
 .set__canvas, .grab, .film-rail, .cue, .glow, .lens { display: none; }
-.ch { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.15rem; min-height: 72vh; padding: 7rem clamp(1.25rem, 8vw, 8rem); background: radial-gradient(70% 90% at 72% 45%, var(--set-halo, transparent), transparent), var(--set, var(--back)); }
+.ch { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.15rem; min-height: 92vh; padding: 7rem clamp(1.25rem, 8vw, 8rem); color: var(--ink); background: radial-gradient(70% 90% at 72% 45%, var(--set-halo, transparent), transparent), var(--set, var(--back)); }
+/* A still of the scene stands behind each section. Hidden and lazy while the film plays, so it is never fetched. */
+.ch__still { position: absolute; inset: 0; overflow: hidden; }
+.ch__still img { width: 100%; height: 100%; object-fit: cover; }
+.ch > :not(.ch__still) { position: relative; }
+.js:not(.flat) .ch .ch__still { display: none; }
+.ch > :is(h1, h2) { max-width: min(33rem, 44vw); }
+.ch--right { padding-left: 56%; }
+.ch ul.ch__tiles { left: auto; right: clamp(1.25rem, 6vw, 6rem); width: min(44vw, 38rem); display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-content: center; }
+.ch__tiles li { display: grid; place-items: center; aspect-ratio: 1; margin: 0; border-radius: 10px; background: var(--paper-3); color: var(--ink); font-size: 0.8125rem; font-weight: 600; }
+.ch__tiles [data-level="1"] { background: var(--data-1); } .ch__tiles [data-level="2"] { background: var(--data-2); } .ch__tiles [data-level="3"] { background: #3f8f6d; color: #fff; } .ch__tiles [data-level="4"] { background: var(--data-4); color: #fff; }
+.ch__tiles .r0 { grid-row: 1; } .ch__tiles .r1 { grid-row: 2; } .ch__tiles .r2 { grid-row: 3; } .ch__tiles .r3 { grid-row: 4; } .ch__tiles .r4 { grid-row: 5; } .ch__tiles .r5 { grid-row: 6; } .ch__tiles .r6 { grid-row: 7; }
+.ch__tiles .c0 { grid-column: 1; } .ch__tiles .c1 { grid-column: 2; } .ch__tiles .c2 { grid-column: 3; } .ch__tiles .c3 { grid-column: 4; } .ch__tiles .c4 { grid-column: 5; } .ch__tiles .c5 { grid-column: 6; } .ch__tiles .c6 { grid-column: 7; } .ch__tiles .c7 { grid-column: 8; }
+.js:not(.flat) .ch--right { padding-left: 0; }
+.js:not(.flat) .ch > :is(h1, h2) { max-width: none; }
 .ch--open { --set: #040b09; --set-halo: #0f3a2d; } .ch--submitted { --set: #05100f; --set-halo: #14493c; --rim: #a5f0d6; }
 .ch--assigned { --set: #050c18; --set-halo: #17427a; --rim: #a4ceff; } .ch--collected { --set: #170806; --set-halo: #8a3013; --rim: #ffc08c; }
 .ch--testing { --set: #031216; --set-halo: #0a6d78; --rim: #8cf4f0; } .ch--recorded { --set: #121003; --set-halo: #7b681a; --rim: #ffeaa0; }
@@ -41,20 +55,26 @@
 .set__canvas canvas { display: block; width: 100%; height: 100%; }
 .js:not(.flat) .grab:not([hidden]) { display: block; position: absolute; inset: 14% auto 6% 71%; width: min(24vw, 300px); translate: -50% 0; cursor: grab; touch-action: pan-y; }
 .grab:active { cursor: grabbing; }
-.js:not(.flat) .ch { position: absolute; inset: 0 auto 0 clamp(1rem, 6.4vw, 6.5rem); width: min(33rem, 44vw); min-height: 0; padding: 0; background: none; pointer-events: none; }
+.js:not(.flat) .ch { position: absolute; inset: 0 auto 0 clamp(1rem, 6.4vw, 6.5rem); width: min(33rem, 44vw); min-height: 0; padding: 0; background: none; pointer-events: none; isolation: isolate; }
 .js:not(.flat) .ch--right { left: auto; right: clamp(1rem, 8vw, 8.5rem); }
 .js:not(.flat) .ch--map { width: min(31rem, 36vw); }
 /* Chapters off stage are transparent, not removed: a screen reader and the Tab key still find them. */
 .js:not(.flat) .ch > * { opacity: 0; }
 .js:not(.flat) .ch--open > * { opacity: var(--a, 1); }
 .js:not(.flat) .ch.is-on > * { opacity: var(--a, 0); transform: translate3d(0, calc(var(--y, 0) * (1 + var(--n, 0) * 0.5)), 0); filter: blur(var(--blur, 0)); }
-.ch > :nth-child(2) { --n: 1; } .ch > :nth-child(3) { --n: 2; } .ch > :nth-child(4) { --n: 3; } .ch > :nth-child(n + 5) { --n: 4; }
+.ch > :nth-child(3) { --n: 1; } .ch > :nth-child(4) { --n: 2; } .ch > :nth-child(5) { --n: 3; } .ch > :nth-child(n + 6) { --n: 4; }
 .js:not(.flat) .ch.is-on :is(a, .report) { pointer-events: auto; }
 .js:not(.flat) .checks li::before { box-shadow: 0 0 14px var(--rim); }
 .js:not(.flat) .cue { display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem; }
 .cue__drop { position: relative; width: 12px; height: 34px; border: 1.5px solid var(--soft); border-radius: 8px; overflow: hidden; }
 .cue__drop::after { content: ""; position: absolute; inset: 0; background: var(--amber); animation: cue 2.6s var(--ease-out) infinite; }
 @keyframes cue { 0% { translate: 0 100%; } 60%, 85% { translate: 0 35%; } 100% { translate: 0 100%; } }
+
+/* The words stand in a soft shade of the set's own colour, so nothing passing behind them can swallow them. */
+.js:not(.flat) .ch::before { content: ""; position: absolute; inset: 4% -12rem; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--back) 72%, transparent) 28%, color-mix(in srgb, var(--back) 54%, transparent) 50%, color-mix(in srgb, var(--back) 22%, transparent) 74%, color-mix(in srgb, var(--back) 6%, transparent) 90%, transparent); opacity: var(--a, 0); }
+.js:not(.flat) .ch--open::before { opacity: var(--a, 1); }
+.js:not(.flat) .page-home .bar .bar-tabs:not(.day) { --glass: color-mix(in srgb, var(--back) 62%, transparent); --soft: rgb(243 247 243 / 0.9); }
+.js:not(.flat) .page-home .bar__end:not(.day) .burger { --glass: color-mix(in srgb, var(--back) 45%, transparent); }
 
 /* Chapter rail: the graduations of a tube */
 .js:not(.flat) .film-rail { display: grid; position: absolute; right: clamp(0.4rem, 1.6vw, 1.4rem); top: 50%; translate: 0 -50%; }
@@ -75,9 +95,16 @@
 
 /* ------------------------------------------------------------- narrower */
 @media (max-width: 47.49rem) {
+  .ch, .ch--right { justify-content: flex-end; min-height: 0; padding: 110vw 1.25rem 3rem; }
+  .ch__still { bottom: auto; aspect-ratio: 780 / 900; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .ch > :is(h1, h2) { max-width: none; }
+  .ch ul.ch__tiles { left: 1.25rem; right: 1.25rem; top: 5rem; width: auto; aspect-ratio: auto; gap: 4px; mask: none; -webkit-mask: none; }
   .js:not(.flat) .film-rail { display: none; }
   .js:not(.flat) :is(.ch, .ch--right, .ch--map) { inset: auto 0 0; width: auto; padding: 5rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); gap: 0.7rem; justify-content: flex-end; }
-  .js:not(.flat) .ch::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--back) 84%, transparent) 30%); opacity: var(--a, 0); }
+  .js:not(.flat) .ch::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--back) 84%, transparent) 30%); opacity: var(--a, 0); }
+  /* The logo has no glass of its own, so the picture darkens towards the top edge. */
+  .js:not(.flat) .page-home .set::after { content: ""; position: absolute; inset: 0 0 auto; height: 7.5rem; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--back) 88%, transparent) 45%, transparent); transition: opacity 0.25s; }
+  .js:not(.flat) .page-home .film.day .set::after { opacity: 0; }
   .js:not(.flat) .ch > * { position: relative; }
   .ch h1, .ch h2 { font-size: clamp(2.2rem, 10.8vw, 3.4rem); } .ch p { font-size: 1.0625rem; }
   .ch:lang(hi) :is(h1, h2), .ch:lang(mr) :is(h1, h2) { font-size: clamp(1.7rem, 8vw, 2.4rem); }
