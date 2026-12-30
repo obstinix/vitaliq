@@ -71,7 +71,7 @@ function drawDaily(container, data) {
     .attr('transform', `translate(${m.left},0)`)
     .call(d3.axisLeft(y).ticks(4).tickFormat((v) => (Number.isInteger(v) ? v : '')).tickSizeOuter(0));
 
-  // Inside the app the one data hue is teal; released results are drawn in grey ink.
+  // Inside the app released results are drawn in grey ink.
   const inApp = document.body.classList.contains('layout-app');
   const green = inApp ? css('--accent') : css('--green');
   const coral = inApp ? css('--muted') : css('--coral');
@@ -125,7 +125,9 @@ function drawMonthly(container, data) {
   const width = Math.max(280, container.clientWidth);
   const height = Math.round(Math.min(320, Math.max(220, width * 0.38)));
   const m = { top: 16, right: 8, bottom: 28, left: 44 };
-  const rows = data.map((d) => ({ month: d.month, cases: +d.new_cases }));
+  const measure = container.dataset.measure || 'new_cases';
+  const unit = measure === 'new_deaths' ? 'deaths' : 'cases';
+  const rows = data.map((d) => ({ month: d.month, cases: +d[measure] }));
   const x = d3.scaleBand().domain(rows.map((d) => d.month)).range([m.left, width - m.right]).padding(0.18);
   const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.cases) || 1]).nice().range([height - m.bottom, m.top]);
 
@@ -147,8 +149,8 @@ function drawMonthly(container, data) {
     .call(d3.axisLeft(y).ticks(4).tickFormat(compact).tickSizeOuter(0));
 
   const peak = rows.reduce((a, b) => (b.cases > a.cases ? b : a), rows[0]);
-  const teal = css('--teal');
-  const coral = css('--coral');
+  const teal = css('--data-3');
+  const coral = css('--data-4');
   const bars = svg.append('g').selectAll('rect').data(rows).join('rect')
     .attr('x', (d) => x(d.month))
     .attr('width', x.bandwidth())
@@ -167,7 +169,7 @@ function drawMonthly(container, data) {
       .attr('class', 'axis')
       .attr('font-family', css('--font-mono'))
       .attr('font-size', 11)
-      .attr('fill', css('--coral-text'))
+      .attr('fill', css('--ink'))
       .text(`Peak: ${d3.timeFormat('%b %Y')(d3.timeParse('%Y-%m')(peak.month))}`);
   }
 
@@ -177,7 +179,7 @@ function drawMonthly(container, data) {
     const scale = container.clientWidth / width;
     showTip(tip, (x(d.month) + x.bandwidth() / 2) * scale, y(d.cases) * scale, [
       d3.timeFormat('%B %Y')(d3.timeParse('%Y-%m')(d.month)),
-      `${fmt.format(d.cases)} cases`,
+      `${fmt.format(d.cases)} ${unit}`,
     ]);
   }).on('pointerleave', () => { tip.hidden = true; });
 }
@@ -189,7 +191,13 @@ function renderAll() {
   document.querySelectorAll('[data-chart]').forEach((container) => {
     const draw = DRAW[container.dataset.chart];
     const data = readData(container.dataset.source);
-    if (draw && data.length) draw(container, data);
+    if (draw && data.length) {
+      draw(container, data);
+      if (!container.dataset.ready) {
+        container.dataset.ready = '1';
+        container.addEventListener('chart:draw', () => draw(container, data));
+      }
+    }
   });
 }
 

@@ -19,7 +19,9 @@ final class PublicController extends Controller
     public function home(Request $request): Response
     {
         return $this->view('public/home', [
-            'title' => 'Health data, made meaningful',
+            'title' => 'Follow every sample, from patient to public health',
+            'who' => $this->whoSeries(),
+            'scripts' => ['charts', 'home'],
             'summary' => $this->app->service(StatsService::class)->publicSummary(),
             'announcements' => $this->app->service(AnnouncementService::class)->published(3),
             'pageClass' => 'page-home',
@@ -72,16 +74,21 @@ final class PublicController extends Controller
     public function statistics(Request $request): Response
     {
         $stats = $this->app->service(StatsService::class);
-        $who = json_decode((string) file_get_contents(VQ_ROOT . '/public/assets/data/who-india-monthly.json'), true);
         return $this->view('public/statistics', [
             'title' => 'Testing statistics',
             'summary' => $stats->publicSummary(),
             'states' => $stats->stateSummary(),
             'series' => $stats->dailySeries(30),
-            'who' => $who,
+            'who' => $this->whoSeries(),
             'smallCell' => self::SMALL_CELL,
             'scripts' => ['charts'],
         ]);
+    }
+
+    /** @return array<string,mixed> India's monthly COVID-19 figures from WHO, with their source and licence */
+    private function whoSeries(): array
+    {
+        return json_decode((string) file_get_contents(VQ_ROOT . '/public/assets/data/who-india-monthly.json'), true, 8, JSON_THROW_ON_ERROR);
     }
 
     public function statisticsJson(Request $request): Response
