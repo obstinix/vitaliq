@@ -123,6 +123,11 @@ There are no open product defects.
 - **Found:** 30 December 2026, by reading the Apache rules. Scripts import each other by plain name, but browsers were told to keep them for seven days. The offline cache had the same fault.
 - **Fix:** browsers check those scripts each time, and the offline cache is renewed when any script or style changes. The header is checked in CI against the container.
 
+### DEF-028: a covered window lost the film for good
+
+- **Found:** 30 December 2026, opening the site in a second browser. Browsers slow down a window that is covered or idle. The film took that for a slow graphics card and changed to stills until the page was reloaded.
+- **Fix:** speed is judged only while someone is scrolling or moving the pointer. `film.spec.js`, "is not given up when the browser slows a page nobody is using".
+
 ### DEF-012 to DEF-014: security audit of 23 Oct 2026
 
 See [SECURITY_AUDIT_2026-10-23.md](SECURITY_AUDIT_2026-10-23.md) for steps, fixes and regression tests (`AbuseLimitsTest`, `RuntimeCheckTest`).

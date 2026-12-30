@@ -32,7 +32,7 @@ Rules that hold it together:
 | Situation | What people get |
 | --- | --- |
 | Reduced motion | One settled picture for each chapter. No drift, blur, cursor light or leaning buttons |
-| No WebGL 2, no graphics card, no JavaScript, or a device too slow even at low resolution | Ordinary sections, each with a still. The map is drawn from the same data as the scene |
+| No WebGL 2, no graphics card, no JavaScript, or a device that is too slow while in use, even at low resolution | Ordinary sections, each with a still. The map is drawn from the same data as the scene |
 | Graphics context lost | Rebuilt up to twice, then sections |
 
 After changing the scene, run `tools/film-stills/render.mjs` to make the stills again.

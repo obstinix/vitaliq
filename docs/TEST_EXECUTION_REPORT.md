@@ -7,7 +7,7 @@ Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chro
 | Check | Result |
 | --- | --- |
 | PHPUnit | 358 tests, 2,342 assertions, all passing |
-| Browser tests, `tests/e2e` | 5 journeys and 6 film and menu tests, at desktop and phone size: 22 of 22 passing. The film tests also pass with software drawing, as in CI |
+| Browser tests, `tests/e2e` | 5 journeys and 7 film and menu tests, at desktop and phone size: 24 of 24 passing. The film tests also pass with software drawing, as in CI |
 | PHPStan level 6, lint, Node, `composer audit` | No errors, no errors, 4 of 4, no advisories |
 | Six lists filled past their old limits (`LongListsTest`) | Every row can be reached, sorted and searched |
 | Reminder job, with appointments booked in a browser | One reminder, once, for the appointment within 24 hours. None for a later one or a cancelled one |
@@ -25,9 +25,9 @@ Frame rate while scrolling through every chapter:
 
 | Graphics | Window | Average | 95th percentile frame |
 | --- | --- | --- | --- |
-| NVIDIA RTX 5070 Laptop | 1440 × 900 | 186 fps | 8.4ms |
-| Intel integrated | 1440 × 900 | 102 fps (73 in the slowest chapter) | 16.6ms |
-| Intel integrated | Phone size | 201 fps | 8.4ms |
+| NVIDIA RTX 5070 Laptop | 1440 × 900 | 187 fps | 8.4ms |
+| Intel integrated | 1440 × 900 | 74 fps (61 in the slowest chapter), at full sharpness | 17.0ms |
+| Intel integrated | Phone size | 200 fps | 8.4ms |
 
 Not covered: any real phone (the phone figures are a small window on a laptop), Safari, Firefox, screen readers used by hand, and a native speaker's review of the Hindi and Marathi.
 
