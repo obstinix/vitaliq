@@ -89,8 +89,7 @@
 .has-cursor .glow { z-index: 2; width: 520px; height: 520px; margin: -260px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rim) 20%, transparent), transparent); mix-blend-mode: screen; }
 .has-cursor:has(.film.day) .glow { mix-blend-mode: multiply; }
 .has-cursor .lens { z-index: 90; width: 38px; height: 38px; margin: -19px; }
-/* No blur: the words under the pointer must stay readable. */
-.lens::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.24); background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.03) 48%); backdrop-filter: saturate(1.5) brightness(1.06); transition: scale 0.5s var(--spring), opacity 0.3s; }
+.lens::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.24); background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.04) 48%); backdrop-filter: blur(3px) saturate(1.6); transition: scale 0.5s var(--spring), opacity 0.3s; }
 :has(.film.day) > body .lens::before { border-color: rgb(20 33 29 / 0.18); }
 .lens.is-link::before { scale: 1.9; opacity: 0.4; backdrop-filter: none; } .lens.is-grab::before { scale: 2.4; opacity: 0.55; backdrop-filter: none; }
 
