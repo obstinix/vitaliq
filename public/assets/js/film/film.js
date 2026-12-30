@@ -17,7 +17,7 @@ const isFlat = () => root.classList.contains('flat');
 const { gsap, ScrollTrigger } = window;
 
 /* ------------------------------------------------------------ position */
-let scene = null, t = 0, goal = 0, speed = 0, lastY = scrollY, inView = true, shown = -1, held = null, slow = 0, frames = 0, lost = 0;
+let scene = null, t = 0, goal = 0, speed = 0, lastY = scrollY, inView = true, shown = -1, held = null, slow = 0, frames = 0, lost = 0, used = 0;
 const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, glow = { ...mouse }, lens = { ...mouse };
 const top = () => film.getBoundingClientRect().top + scrollY;
 const length = () => Math.max(1, film.offsetHeight - innerHeight);
@@ -108,7 +108,11 @@ function frame(_, delta) {
     scene.pointer[0] = calm.matches ? 0 : mouse.x / innerWidth * 2 - 1; scene.pointer[1] = calm.matches ? 0 : mouse.y / innerHeight * 2 - 1;
   }
   scene.update(dt, t, { still: calm.matches });
-  // Keep it smooth: give up pixels before frames.
+  // Keep it smooth: give up pixels before frames. Only judged while someone is using the page,
+  // because browsers slow a covered or idle window down on purpose.
+  if (dy) used = 500; // milliseconds
+  if (used <= 0) return;
+  used -= delta;
   if (++frames <= 20) return;
   slow += (Math.min(delta, 120) - slow) * 0.06; // capped, because one hitch says nothing about the graphics card
   if (frames > 80 && slow > 20 && scene.ratio > 0.75) { scene.setQuality(Math.max(0.75, scene.ratio * 0.82)); frames = 0; slow = 0; }
@@ -119,7 +123,7 @@ function frame(_, delta) {
 const glowEl = $('[data-glow]'), lensEl = $('[data-lens]');
 addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse' && !held) return;
-  mouse.x = e.clientX; mouse.y = e.clientY;
+  mouse.x = e.clientX; mouse.y = e.clientY; used = 500;
   if (mouseOnly && !calm.matches) {
     root.classList.add('has-cursor');
     lensEl.classList.toggle('is-link', !!e.target.closest?.('a, button, select, summary'));

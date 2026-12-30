@@ -68,6 +68,34 @@ test.describe('the film', () => {
     await expect(page).toHaveURL(/\/test\/new$/);
   });
 
+  test('is not given up when the browser slows a page nobody is using', async ({ page }) => {
+    // Makes every frame look slow, as when a window is covered. The paper chapter rests, so real frames stay quick.
+    await page.addInitScript(() => {
+      const now = Date.now; let from = 0;
+      Date.now = () => { const t = now(); return window.slowFrames ? (from ||= t) + (t - from) * 25 : t; };
+    });
+    await page.goto('/');
+    await expect(page.locator('.set__canvas canvas')).toHaveCount(1, { timeout: 90_000 });
+    await seek(page, 6); await settled(page, 6);
+    await page.waitForTimeout(700); // the last scroll is over
+    const frames = (n) => page.evaluate((count) => new Promise((done) => { const next = () => (count-- > 0 ? requestAnimationFrame(next) : done()); next(); }), n);
+    const before = await page.evaluate(() => { window.slowFrames = true; return window.filmState().ratio; });
+    await frames(500);
+    await expect(page.locator('html')).not.toHaveClass(/flat/);
+    expect(await page.evaluate(() => window.filmState().ratio), 'The picture stays as sharp').toBe(before);
+
+    await page.evaluate(() => new Promise((done) => {
+      let i = 0;
+      const next = () => {
+        if (i++ > 900 || document.documentElement.classList.contains('flat')) { done(); return; }
+        window.scrollBy({ top: i % 2 ? 2 : -2, behavior: 'instant' });
+        requestAnimationFrame(next);
+      };
+      next();
+    }));
+    await expect(page.locator('html'), 'A device that is slow while in use does get the stills').toHaveClass(/flat/);
+  });
+
   test('cuts between stills with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
