@@ -57,6 +57,23 @@ test.describe('the film', () => {
     expect(faults).toEqual([]);
   });
 
+  test('shows the opening still until the scene is drawn', async ({ page }) => {
+    let draw;
+    const held = new Promise((release) => { draw = release; });
+    await page.route('**/film/scene.js*', async (route) => { await held; await route.continue(); });
+    await page.goto('/', { waitUntil: 'commit' });
+    const still = page.locator('.set__poster');
+    await expect.poll(() => still.locator('img').evaluate((img) => img.naturalWidth)).toBe(1600);
+    await expect(still).toHaveCSS('opacity', '1');
+    await seek(page, 3); await settled(page, 3);
+    await expect(still, 'It belongs to the opening only').toHaveCSS('opacity', '0');
+    await seek(page, 0); await settled(page, 0);
+    await expect(still).toHaveCSS('opacity', '1');
+    draw();
+    await expect(page.locator('.set__canvas canvas')).toHaveCount(1, { timeout: 90_000 });
+    await expect(still, 'The film has taken over').toHaveCSS('visibility', 'hidden');
+  });
+
   test('can be skipped, and reached by keyboard', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
@@ -120,6 +137,7 @@ test('without WebGL every chapter reads as a section, with its picture', async (
   });
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/flat/);
+  await expect(page.locator('.set__poster')).toBeHidden();
   for (const chapter of await page.locator('[data-ch]').all()) {
     await chapter.scrollIntoViewIfNeeded();
     await expect(chapter.getByRole('heading')).toBeVisible();

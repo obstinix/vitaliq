@@ -8,7 +8,7 @@
 
 /* ---------------------------------------------------- as plain sections */
 .film { background: var(--back); color: var(--ink); }
-.set__canvas, .grab, .film-rail, .cue, .glow, .lens { display: none; }
+.set__poster, .set__canvas, .grab, .film-rail, .cue, .glow, .lens { display: none; }
 .ch { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.15rem; min-height: 92vh; padding: 7rem clamp(1.25rem, 8vw, 8rem); color: var(--ink); background: radial-gradient(70% 90% at 72% 45%, var(--set-halo, transparent), transparent), var(--set, var(--back)); }
 /* A still of the scene stands behind each section. Hidden and lazy while the film plays, so it is never fetched. */
 .ch__still { position: absolute; inset: 0; overflow: hidden; }
@@ -53,6 +53,12 @@
 .js:not(.flat) .set__canvas { display: block; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease-out; }
 .js:not(.flat) .set__canvas.is-live { opacity: 1; }
 .set__canvas canvas { display: block; width: 100%; height: 100%; }
+/* The opening still, under the canvas until that has faded in. It follows the camera's framing: sized by the
+   height, with the tube 71% across (the opening's "side" in story.js), so nothing moves when the film takes over. */
+.js:not(.flat) .set__poster { display: block; position: absolute; top: 0; left: 71%; height: 100%; aspect-ratio: 16 / 9; translate: -71% 0; transition: opacity 0.4s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); }
+.set__poster img { display: block; width: 100%; height: 100%; }
+.js:not(.flat) .set:has(.ch.is-on):not(:has(.ch--open.is-on)) .set__poster { opacity: 0; } /* another chapter came first */
+.js:not(.flat) .set:has(.set__canvas.is-live) .set__poster { visibility: hidden; transition: visibility 0s 1.5s; }
 .js:not(.flat) .grab:not([hidden]) { display: block; position: absolute; inset: 14% auto 6% 71%; width: min(24vw, 300px); translate: -50% 0; cursor: grab; touch-action: pan-y; }
 .grab:active { cursor: grabbing; }
 .js:not(.flat) .ch { position: absolute; inset: 0 auto 0 clamp(1rem, 6.4vw, 6.5rem); width: min(33rem, 44vw); min-height: 0; padding: 0; background: none; pointer-events: none; isolation: isolate; }
@@ -100,6 +106,8 @@
   .ch > :is(h1, h2) { max-width: none; }
   .ch ul.ch__tiles { left: 1.25rem; right: 1.25rem; top: 5rem; width: auto; aspect-ratio: auto; gap: 4px; mask: none; -webkit-mask: none; }
   .js:not(.flat) .film-rail { display: none; }
+  /* scene.js stands 1.62 times further back on a phone and lifts the picture by 17% of the height */
+  .js:not(.flat) .set__poster { top: 33%; left: 50%; height: calc(100% / 1.62); translate: -71% -50%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent), linear-gradient(transparent, #000 6% 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent), linear-gradient(transparent, #000 6% 84%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
   .js:not(.flat) :is(.ch, .ch--right, .ch--map) { inset: auto 0 0; width: auto; padding: 5rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); gap: 0.7rem; justify-content: flex-end; }
   .js:not(.flat) .ch::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--back) 84%, transparent) 30%); opacity: var(--a, 0); }
   /* The logo has no glass of its own, so the picture darkens towards the top edge. */

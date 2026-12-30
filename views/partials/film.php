@@ -9,6 +9,8 @@ $n = 0;
 ?>
 <div class="film" data-film<?= $lang ?>>
   <div class="set" data-set>
+    <?php // Stands in for the opening until the scene is drawn. Not lazy: it is the first thing to see, and only 12 KB. ?>
+    <div class="set__poster"><img src="<?= e(asset('img/film/open.webp')) ?>" width="1600" height="900" alt="" fetchpriority="high"></div>
     <div class="set__canvas" data-canvas></div>
     <div class="grab" data-grab></div>
     <?php foreach ($chapters as $id => $c): ?>
