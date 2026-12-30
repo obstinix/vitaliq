@@ -2,6 +2,14 @@
 
 How each role uses Vitaliq, how to configure it, and what needs outside credentials. Per-feature status and tests are in [FEATURE_STATUS.md](FEATURE_STATUS.md).
 
+## Finding your way around
+
+**Without an account.** The homepage follows one sample from request to result. "Skip the story" is the first link for keyboard users. The Menu button is on every page and holds everything: taking, tracking and verifying a test, health information, statistics, the language, sign-in, and emergency help on 112. "Take a test" and "Sign in" are also in the header, except during the homepage's story, where they appear at the end.
+
+**Signed in.** The product has four environments: Care, Labs, Intelligence and Control. The name of the current one is at the top of the sidebar. If your role can open more than one, that name is a switcher. On a phone or tablet the sidebar opens from the Menu button.
+
+**Lists.** Press a column heading to sort by it, and again to reverse it. Long lists have a search box and pages of 25. The address keeps your search, so you can bookmark or share it with a colleague who has the same access.
+
 ## Roles and home screens
 
 | Role | Home | Works with |
@@ -10,10 +18,10 @@ How each role uses Vitaliq, how to configure it, and what needs outside credenti
 | Phlebotomist | `/staff` | Assigned collections, own shifts |
 | Laboratory staff | `/lab` | Samples and scanning, orders, results and verification, catalogue and ranges, inventory, equipment, workload and turnaround |
 | Public-health officer | `/surveillance` | Overview, map, trends and seasons, demographics, facility comparison, outbreak alerts and rules, imports, data quality, reports |
-| Administrator | `/admin` | Everything above, plus users, roles and permissions, facilities, rota, broadcasts, feedback, audit log and analytics, alert rules, API keys, system health, backups, retention |
+| Administrator | `/admin` | The laboratory, surveillance and STQA screens, plus testing requests, appointments, users, roles and permissions, facilities, rota, broadcasts, feedback, audit log and analytics, alert rules, API keys, system health, backups, retention |
 | QA analyst | `/qa` | The STQA laboratory |
 
-**Navigation follows permissions.** The sidebar shows only screens the person can open: a link appears only when its route exists and the person holds its permission.
+**Navigation follows permissions.** The sidebar and drawer show only screens the person can open: a link appears only when its route exists and the person holds its permission.
 
 **Permissions.** Roles carry default permission bundles (`src/Auth/Permissions.php`). An administrator can change a role's bundle at `/admin/roles`, or adjust one person at `/admin/users/{id}/permissions`. A person's own setting beats the role's.
 
@@ -32,7 +40,7 @@ How each role uses Vitaliq, how to configure it, and what needs outside credenti
 
 | Command | When | Does |
 | --- | --- | --- |
-| `php bin/notify-worker.php` | Every 5 minutes | Appointment reminders for the next 24 hours; sends queued email/SMS/WhatsApp with retries |
+| `php bin/notify-worker.php` | Every 5 minutes | Reminds patients once of each appointment in the next 24 hours, unless it was cancelled; sends queued email/SMS/WhatsApp with retries |
 | `php bin/surveillance-check.php` | Daily | Evaluates outbreak rules for the window ending yesterday |
 | `php bin/backup.php` | Daily | Encrypted backup to `storage/backups`, keeping the newest 14. Copy the files off the server too. |
 | `php bin/retention.php` | Daily | Removes operational records past their retention period (never clinical records) |

@@ -19,12 +19,12 @@ Baseline: `cc514d0` (`v2.0.1`), audited 30 December 2026 with synthetic demo dat
 - PHPUnit: 332 tests, 1,748 assertions, all passing. JavaScript: 4 of 4. PHPStan, lint, runtime check and `composer audit`: clean.
 
 - Forty actions were then carried out in a browser on a copy of the demo database. Examples: a QR card opened and then refused after it was revoked; a document uploaded, downloaded unchanged, refused to another patient and found encrypted on disk; two-step sign-in with a generated code; an import previewed, added and rolled back; an API key used and then refused after it was revoked; the patient overview read offline.
+- The reminder job was run by hand after three appointments were booked in a browser. The patient got one reminder, in the app and as an email in the local outbox, for the appointment within 24 hours. The later and the cancelled ones got none, and a second run sent nothing.
 - Five end-to-end journeys and the film's tests run on desktop and phone sizes, in `tests/e2e`.
 
 ## Not checked
 
 - Nothing was delivered by real email, SMS or WhatsApp, and no video call was joined.
-- Appointment reminders depend on a scheduled job, which was not run.
 - The camera scanner was not tried with a real camera; typed barcodes were.
 - "Remove expired records now" was not pressed. Its test passes.
 
@@ -67,7 +67,7 @@ Baseline: `cc514d0` (`v2.0.1`), audited 30 December 2026 with synthetic demo dat
 | 33 | WhatsApp | `WHATSAPP_DRIVER=twilio` | AccountController | DeliveryService, Channels | notification_deliveries | NotificationChannelsTest::testTwilioSmsAndWhatsAppWithRetries | partial | Needs a Twilio WhatsApp sender; nothing has been sent live. |
 | 34 | Real-time updates (SSE or polling) | `/api/notifications/stream` (SSE), `/api/notifications` (polling fallback) | NotificationController | NotificationService | notifications | NotificationChannelsTest::testEventStreamReportsUnreadAndNewSinceLastId | implemented and verified |  |
 | 35 | Preferences | `/account/preferences` | AccountController | DeliveryService | notification_preferences | NotificationChannelsTest::testNothingLeavesTheAppUntilTheUserOptsIn | implemented and verified |  |
-| 36 | Reminders | `bin/notify-worker.php` | bin/notify-worker.php | DeliveryService, AppointmentService | appointments, notifications | PatientPlatformTest::testAppointmentBookingRulesAndCalendar | implemented but unverified |  |
+| 36 | Reminders | `bin/notify-worker.php` | bin/notify-worker.php | DeliveryService, AppointmentService | appointments, notifications | PatientPlatformTest::testAppointmentBookingRulesAndCalendar | implemented and verified | Needs a scheduler entry on the server |
 | 37 | Broadcast | `/admin/broadcasts` | AdminBroadcastController | BroadcastService | broadcasts, notifications | NotificationChannelsTest::testBroadcastReachesItsAudienceOnly | implemented and verified |  |
 | 38 | EN/HI/MR translations | `/locale`, `/account/preferences` | PublicController, AccountController | Support\Lang | users.locale, lang/*.php | NotificationChannelsTest::testLanguageAndAccessibilityPreferences | partial | Covers the shell, navigation, patient overview and preferences only. |
 | 39 | Granular RBAC | `/admin/roles`, `/admin/users/{id}/permissions`, `perm:` middleware | AdminGovernanceController | GovernanceService, Auth\Permissions | role_permissions, user_permissions | AdministrationTest::testRoleMatrixAndUserOverridesChangeAccess, NavigationAndPermissionsTest | implemented and verified |  |
@@ -95,12 +95,12 @@ Baseline: `cc514d0` (`v2.0.1`), audited 30 December 2026 with synthetic demo dat
 
 ## Totals
 
-- implemented and verified: 53
-- implemented but unverified: 1
+- implemented and verified: 54
+- implemented but unverified: 0
 - partial: 5
 - demonstration-only: 1
 - missing: 0
 
 ## 3D component
 
-None exists in the repository at `cc514d0`, in its branches or stashes, or in the other local copies searched. The sample tube now being built for the landing page is the first.
+None exists in the repository at `cc514d0`, in its branches or stashes, or in the other local copies searched. The homepage's film, added after this audit, is the first.

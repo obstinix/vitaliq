@@ -108,6 +108,21 @@ There are no open product defects.
 - **Actual.** The list stopped at 200 with no notice, search or paging.
 - **Fix.** Server-side search, sorting and paging. `EnvironmentTest::testLabListsSortSearchAndIgnoreUnknownSorts`.
 
+### DEF-025: the closed alerts tab said "0 open"
+
+- **Found:** 30 December 2026, while adding paging to outbreak alerts. The page counted open alerts only among the rows it was showing, so any other tab gave the wrong number.
+- **Fix:** the count comes from the database. `LongListsTest::testOutbreakAlertsPageAndTheOpenCountIgnoresTheFilter`.
+
+### DEF-026: saving a test case could unlink an old defect
+
+- **Found:** 30 December 2026, by reading the code. The menu of defects held the newest 200. A case linked to an older one showed "none", and saving the form removed the link.
+- **Fix:** the linked defect is always in the menu. `LongListsTest::testDefectsPastTheOldLimitCanBeReachedSortedAndSearched`.
+
+### DEF-027: an update could mix old and new scripts for a week
+
+- **Found:** 30 December 2026, by reading the Apache rules. Scripts import each other by plain name, but browsers were told to keep them for seven days. The offline cache had the same fault.
+- **Fix:** browsers check those scripts each time, and the offline cache is renewed when any script or style changes. The header is checked in CI against the container.
+
 ### DEF-012 to DEF-014: security audit of 23 Oct 2026
 
 See [SECURITY_AUDIT_2026-10-23.md](SECURITY_AUDIT_2026-10-23.md) for steps, fixes and regression tests (`AbuseLimitsTest`, `RuntimeCheckTest`).

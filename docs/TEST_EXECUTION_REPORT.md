@@ -6,9 +6,11 @@ Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chro
 
 | Check | Result |
 | --- | --- |
-| PHPUnit | 352 tests, 2,286 assertions, all passing |
+| PHPUnit | 357 tests, 2,337 assertions, all passing |
 | Browser tests, `tests/e2e` | 5 journeys and 6 film and menu tests, at desktop and phone size: 22 of 22 passing. The film tests also pass with software drawing, as in CI |
 | PHPStan level 6, lint, Node, `composer audit` | No errors, no errors, 4 of 4, no advisories |
+| Six lists filled past their old limits (`LongListsTest`) | Every row can be reached, sorted and searched |
+| Reminder job, with appointments booked in a browser | One reminder, once, for the appointment within 24 hours. None for a later one or a cancelled one |
 | Every menu page of six roles, plus the public pages | 107 pages at 390 and 1440px. No script errors, server errors or overflow, and nothing covers a header control |
 | Film reviewed by eye | Every half chapter at 1440, 1024 and 390px, three times, with fixes between |
 | Text contrast over the moving picture | 2,317 lines measured in all chapters, at rest and part-way through a fade, at 1440, 1024, 390 and 320px. The tightest is 1.24 times the WCAG AA minimum |
