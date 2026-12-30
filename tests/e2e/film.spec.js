@@ -23,7 +23,7 @@ function listen(page) {
 }
 
 test.describe('the film', () => {
-  test.setTimeout(150_000);
+  test.setTimeout(270_000); // drawn by the processor in CI, where one pass takes a minute and a half
   test.use({ serviceWorkers: 'block' }); // it would answer for probe.js before the test can
   test.beforeEach(async ({ page }, info) => {
     await pretendCard(page);

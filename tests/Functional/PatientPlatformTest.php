@@ -155,6 +155,9 @@ final class PatientPlatformTest extends HttpTestCase
         $later = $svc->book($user, $pid, ['kind' => 'teleconsultation', 'date' => '2026-10-14', 'slot' => '10:40']);
         $svc->cancelByPatient($pid, $later, 'Travelling');
         $this->assertSame('cancelled', $svc->find($later)['status']);
+        $this->clock->freeze(new DateTimeImmutable('2026-10-13 12:00:00'));
+        $this->assertSame(0, $svc->sendReminders(24), 'A cancelled appointment has no reminder');
+        $this->clock->freeze(new DateTimeImmutable('2026-10-10 10:00:00'));
 
         $admin = $this->createAdmin();
         $svc->setStatus($soon, 'confirmed', $admin);
