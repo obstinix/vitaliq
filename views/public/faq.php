@@ -1,6 +1,6 @@
 <?php
 $faqs = [
-    ['Do I need an account to request a test?', 'No. Choose “Request a test” and fill in the form. You will get a reference number, and you can track the request with that reference, your mobile number and date of birth. With an account, your details are saved, you can see your full history, and you get notifications as your request moves forward.'],
+    ['Do I need an account to request a test?', 'No. Choose “Take a test” and fill in the form. You will get a reference number, and you can track the request with that reference, your mobile number and date of birth. With an account, your details are saved, you can see your full history, and you get notifications as your request moves forward.'],
     ['I requested a test without an account. Can I add it to my account later?', 'Yes. Register with the same mobile number, then use “Link a request” in your dashboard with the reference and the date of birth you gave.'],
     ['Which test should I choose?', 'RT-PCR is the most sensitive and is often required for travel or procedures. A rapid antigen test is faster but can miss infections, so a negative antigen result may need repeating. The testing page explains the difference.'],
     ['When will I see my result?', 'Only after the laboratory records it and an authorised staff member releases it. Your request shows each step as it happens, so you can see where it is.'],

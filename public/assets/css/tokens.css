@@ -20,20 +20,23 @@
   --edge: #84918b;            /* 3.2:1 on paper: the outline of a field */
 
   /* Ink */
-  --ink: #1d2826;
-  --ink-2: #4c5955;
+  --ink: #14211d;
+  --ink-2: #45534e;
   --ink-3: #5f6b67;
 
   /* Green is the one action colour, and the first data colour */
-  --green: #176b52;
-  --green-deep: #0f4f3c;
+  --green: #125a45;
+  --green-deep: #0b4433;
   --green-wash: #e8f0e9;
   --green-ink: #fff;
   --green-light: #8fd0b3;     /* the same green on dark ground */
-  --data-1: #d9e9df; --data-2: #abd0bd; --data-3: #62a688; --data-4: #176b52;
+  --data-1: #d9e9df; --data-2: #abd0bd; --data-3: #62a688; --data-4: #125a45;
+
+  /* The sample's liquid: the one accent. Never text on paper. */
+  --amber: #e6a43c; --amber-ink: #1d1303;
 
   /* Dark ground: one tone, for the control section, sign-in panel and footer */
-  --dark: #13302a; --dark-ink: #eaf1ec; --dark-ink-2: #c6d6cd; --dark-rule: #35564c;
+  --dark: #0b2a21; --dark-ink: #eaf1ec; --dark-ink-2: #c6d6cd; --dark-rule: #2c5045;
 
   /* Meaning: always with a word or icon beside it, never colour alone */
   --good-bg: #e1f0e6; --good: #134a33; --good-line: #bfdccb;
@@ -44,6 +47,11 @@
   --teal: #397c78; --teal-wash: #e3efed; --teal-text: #2f6a66;
   --coral: #c65b4b; --coral-text: #a3412f; --coral-wash: #f8e9e5;
   --amber-text: #724b08; --amber-wash: #f7eed8;
+
+  /* Glass: only for things that float (bar, drawer, report card, secondary button) */
+  --soft: var(--ink-2);
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-edge: rgb(20 33 29 / 0.14);
 
   /* Type */
   --font-display: "Junicode Vitaliq", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -62,7 +70,7 @@
   --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem; --s-9: 7rem;
   --gutter: 1rem;
   --max: 76rem;
-  --bar: 4rem;                /* height of the public header and the drawer's head */
+  --bar: 5.5rem;              /* room the floating bar needs above a page */
 
   /* Shape and elevation */
   --radius: 7px;
@@ -75,8 +83,18 @@
 
   /* Motion and focus */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --focus: #176b52;
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --focus: #125a45;
 }
+/* On the film's dark sets the bar, drawer and chapters take these until daylight reaches them. */
+.js:not(.flat) .page-home :is(.logo, .bar-tabs, .bar__end, .drawer--site, .film):not(.day, .day *, .site-footer *, .section *),
+:not(.js) .page-home .ch:not(.ch--available, .ch--map, .ch--begin), .flat .page-home .ch:not(.ch--available, .ch--map, .ch--begin) {
+  color-scheme: dark;
+  --ink: #f3f7f3; --soft: rgb(243 247 243 / 0.78); --ink-2: var(--soft); --green: #a5f0d6;
+  --glass: rgb(255 255 255 / 0.075); --glass-edge: rgb(255 255 255 / 0.2); --focus: var(--rim, #8fe6c8);
+  --main: #f3f7f3; --on-main: #06100d; --rule: rgb(255 255 255 / 0.16); --rule-strong: rgb(255 255 255 / 0.3); --white: rgb(255 255 255 / 0.1);
+}
+
 @media (min-width: 48rem) { :root { --gutter: 2rem; } }
 /* Fingers need 44px whatever the density. */
 @media (pointer: coarse) { :root { --control-small: 2.75rem; } }
@@ -84,43 +102,56 @@
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
 /* --------------------------------------------------------------------- logo */
-.logo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--control); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.logo { display: inline-flex; align-items: center; gap: 0.55rem; min-height: var(--control); color: var(--ink); text-decoration: none; white-space: nowrap; }
 .logo:hover { color: var(--ink); text-decoration: none; }
-.logo__mark { width: 1.625rem; height: 1.625rem; flex: none; color: var(--green); }
-.logo__name { font-family: var(--font-display); font-weight: 700; font-stretch: 80%; font-size: 1.7rem; line-height: 1; letter-spacing: -0.01em; transform: translateY(0.04em); }
+.logo__mark { width: 2rem; height: 2rem; flex: none; overflow: visible; }
+.logo__name { display: flex; font: 650 1.75rem/1 var(--font-display); font-stretch: 78%; letter-spacing: -0.01em; transform: translateY(0.03em); }
+.logo__name i { font-style: normal; }
 
 /* -------------------------------------------------------------------- icons */
 .icon { width: 1.25em; height: 1.25em; flex: none; }
 
 /* ------------------------------------------------------------------ buttons
-   primary, secondary, quiet, danger and icon-only; default and small.
+   primary, secondary, quiet, danger, text and icon-only; small, default, big.
    One primary per view. A button acts; a link that navigates may look like one. */
 .btn {
-  --btn-bg: var(--green); --btn-fg: var(--green-ink); --btn-bd: var(--green);
-  position: relative;
+  --btn-bg: var(--main, var(--green)); --btn-fg: var(--on-main, #fff); --btn-bd: transparent;
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--control);
-  padding: 0.5rem 1.1rem;
-  border: 1px solid var(--btn-bd); border-radius: var(--radius);
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--btn-bd); border-radius: 999px;
   background: var(--btn-bg); color: var(--btn-fg);
-  font: 550 0.95rem/1.2 var(--font-ui);
+  font: 550 0.9375rem/1.2 var(--font-ui);
   text-align: center; text-decoration: none; white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s var(--ease-out);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, scale 0.4s var(--spring), translate 0.5s var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-.btn:hover { --btn-bg: var(--green-deep); --btn-bd: var(--green-deep); color: var(--btn-fg); text-decoration: none; }
-.btn:active { transform: translateY(1px); }
+.btn:hover { color: var(--btn-fg); text-decoration: none; }
+.btn:active { scale: 0.97; }
+.btn--primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 24px -14px var(--btn-bg); }
+/* The sample's liquid rises inside the main button, from where the pointer came in. */
+.btn--primary::before {
+  content: ""; position: absolute; z-index: -1; left: var(--mx, 50%); top: 100%; width: 260%; aspect-ratio: 1; border-radius: 42%;
+  background: var(--amber); translate: -50% 0; transition: translate 0.8s var(--ease-out), rotate 1.4s var(--ease-out);
+}
+.btn--primary:is(:hover, :focus-visible):not([disabled], [aria-disabled="true"], [data-loading]) { --btn-fg: var(--amber-ink); }
+.btn--primary:is(:hover, :focus-visible):not([disabled], [aria-disabled="true"], [data-loading])::before { translate: -50% -60%; rotate: 70deg; }
 .btn--secondary { --btn-bg: var(--white); --btn-fg: var(--ink); --btn-bd: var(--rule-strong); }
 .btn--secondary:hover { --btn-bg: var(--paper-2); --btn-bd: var(--edge); }
-.btn--quiet { --btn-bg: transparent; --btn-fg: var(--green); --btn-bd: transparent; padding-inline: 0.75rem; }
-.btn--quiet:hover { --btn-bg: var(--green-wash); --btn-bd: transparent; --btn-fg: var(--green-deep); }
+.btn--glass { --btn-fg: var(--ink); --btn-bd: var(--glass-edge); background: linear-gradient(160deg, rgb(255 255 255 / 0.3), transparent 42%), var(--glass); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 12px 34px -18px rgb(0 0 0 / 0.45); backdrop-filter: blur(18px) saturate(1.5); }
+.btn--quiet { --btn-bg: transparent; --btn-fg: var(--ink); padding-inline: 0.9rem; }
+.btn--quiet:hover { --btn-bg: color-mix(in srgb, var(--ink) 8%, transparent); }
+.btn--text { --btn-bg: transparent; --btn-fg: var(--ink); padding-inline: 0.6rem; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+.btn--text:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .btn--danger { --btn-bg: var(--white); --btn-fg: var(--bad); --btn-bd: var(--bad-line); }
 .btn--danger:hover { --btn-bg: var(--bad-bg); --btn-bd: var(--bad); --btn-fg: var(--bad-ink); }
-.btn--small { min-height: var(--control-small); padding: 0.3rem 0.8rem; font-size: 0.875rem; }
+.btn--small { min-height: var(--control-small); padding: 0.3rem 0.95rem; font-size: 0.875rem; }
+.btn--big { min-height: 3.625rem; padding: 0 1.9rem; font-size: 1.0625rem; }
 .btn--block { width: 100%; }
 .btn[disabled]:not([data-loading]), .btn[aria-disabled="true"] {
-  --btn-bg: var(--paper-3); --btn-bd: var(--rule); --btn-fg: var(--ink-3); cursor: not-allowed; transform: none;
+  --btn-bg: var(--paper-3); --btn-bd: var(--rule); --btn-fg: var(--ink-3); box-shadow: none; cursor: not-allowed; scale: none;
 }
 /* Loading keeps the label's width: the words fade and a ring turns in place. */
 .btn[data-loading] { color: transparent; cursor: progress; }
@@ -136,13 +167,22 @@
   position: relative;
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--control); height: var(--control); flex: none;
-  border: 1px solid transparent; border-radius: var(--radius);
+  border: 1px solid transparent; border-radius: 999px;
   background: transparent; color: var(--ink); cursor: pointer; text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .icon-button:hover { background: var(--paper-3); color: var(--ink); }
 .icon-button:active { transform: translateY(1px); }
 .icon-button .icon { width: 1.375rem; height: 1.375rem; }
+
+/* -------------------------------------------------------------------- glass */
+.glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.16), transparent 42%), var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.05), 0 12px 40px -18px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+@supports not (backdrop-filter: blur(1px)) { .glass { background: color-mix(in srgb, var(--back, var(--paper)) 90%, var(--ink)); } }
 
 /* ------------------------------------------------------------------- drawer */
 .drawer-open { border-color: var(--rule-strong); }
@@ -162,7 +202,8 @@
 }
 .drawer-scrim.is-open { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
 html.has-drawer { overflow: hidden; }
-html.has-drawer body, html.has-drawer .masthead__inner { padding-right: var(--scrollbar, 0px); }
+html.has-drawer body { padding-right: var(--scrollbar, 0px); }
+html.has-drawer .bar { right: var(--scrollbar, 0px); }
 
 /* ---------------------------------------------------- shared small pieces */
 .flash { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--info-line); border-radius: var(--radius); background: var(--info-bg); color: var(--info); }

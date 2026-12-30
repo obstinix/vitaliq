@@ -20,7 +20,7 @@ $next = $appointments[0] ?? null;
   </div>
   <div class="cluster">
     <a class="btn btn--secondary" href="<?= e(url('/patient/appointments/new')) ?>"><?= e(t('Book an appointment')) ?></a>
-    <a class="btn btn--primary" href="<?= e(url('/patient/requests/new')) ?>"><?= e(t('Request a test')) ?></a>
+    <a class="btn btn--primary" href="<?= e(url('/patient/requests/new')) ?>"><?= e(t('Take a test')) ?></a>
   </div>
 </div>
 

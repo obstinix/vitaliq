@@ -58,7 +58,7 @@
       <li><span class="ledger__num">04</span><div><h3>Watch for warning signs</h3><p>If any emergency warning sign appears, get medical care immediately.</p></div></li>
     </ol>
     <div class="cluster mt-5">
-      <a class="btn btn--primary" href="<?= e(url('/test/new')) ?>">Request a test</a>
+      <a class="btn btn--primary" href="<?= e(url('/test/new')) ?>">Take a test</a>
       <a class="btn btn--secondary" href="<?= e(url('/prevention')) ?>">Prevention advice</a>
     </div>
   </section>

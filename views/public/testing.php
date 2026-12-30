@@ -50,7 +50,7 @@
       <li><span class="ledger__num">04</span><div><h3>Follow your result online</h3><p>You can see each step and the authorised result with your reference, or in your account.</p></div></li>
     </ol>
     <div class="cluster mt-5">
-      <a class="btn btn--primary" href="<?= e(url('/test/new')) ?>">Request a test</a>
+      <a class="btn btn--primary" href="<?= e(url('/test/new')) ?>">Take a test</a>
       <a class="btn btn--secondary" href="<?= e(url('/track')) ?>">Track an existing test</a>
     </div>
   </section>

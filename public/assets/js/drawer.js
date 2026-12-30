@@ -13,7 +13,8 @@ export function initDrawer(panel) {
   const closer = panel.querySelector('[data-drawer-close]');
   if (!opener || !closer) return null;
   const root = document.documentElement;
-  const desktop = window.matchMedia(panel.dataset.drawerDesktop);
+  // The site's drawer opens at every width; the app's becomes a sidebar.
+  const desktop = window.matchMedia(panel.dataset.drawerDesktop || 'not all');
   const scrim = document.createElement('div');
   scrim.className = 'drawer-scrim';
   panel.before(scrim);
@@ -30,19 +31,22 @@ export function initDrawer(panel) {
   opener.setAttribute('aria-controls', panel.id);
   opener.setAttribute('aria-haspopup', 'dialog');
 
-  /** The opener's box, as a clip of the panel: where the drawer grows from. */
+  /** The opener's exact rectangle, as a clip of the panel. The close button is laid over the same place. */
   function buttonClip() {
-    const b = opener.getBoundingClientRect(), p = panel.getBoundingClientRect();
-    const edge = (n) => `${Math.max(0, n).toFixed(1)}px`;
-    return `inset(${edge(b.top - p.top)} ${edge(p.right - b.right)} ${edge(p.bottom - b.bottom)} ${edge(b.left - p.left)} round 10px)`;
+    const b = opener.getBoundingClientRect(), p = panel.getBoundingClientRect(), edge = (n) => `${n.toFixed(1)}px`;
+    if (panel.classList.contains('drawer--site')) {
+      const at = { left: b.left - p.left - panel.clientLeft, top: b.top - p.top - panel.clientTop, width: b.width, height: b.height };
+      for (const [k, v] of Object.entries(at)) closer.style.setProperty(k, edge(v));
+    }
+    return `inset(${edge(b.top - p.top)} ${edge(p.right - b.right)} ${edge(p.bottom - b.bottom)} ${edge(b.left - p.left)} round ${getComputedStyle(opener).borderTopLeftRadius})`;
   }
 
   function animate() {
     if (motion) { motion.reverse(); return; } // opened and closed mid-way: turn round from here
     const frames = calm.matches ? [{ opacity: 0 }, { opacity: 1 }]
-      : [{ clipPath: buttonClip(), opacity: 0.4 }, { opacity: 1, offset: 0.35 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }];
+      : [{ clipPath: buttonClip() }, { clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(panel).borderTopLeftRadius})` }];
     motion = panel.animate(frames, {
-      duration: calm.matches ? 120 : 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both', direction: isOpen ? 'normal' : 'reverse',
+      duration: calm.matches ? 120 : 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both', direction: isOpen ? 'normal' : 'reverse',
     });
     motion.onfinish = () => {
       if (!isOpen) panel.classList.remove('is-open');
@@ -68,6 +72,7 @@ export function initDrawer(panel) {
     panel.classList.add('is-open');
     animate();
     root.classList.add('has-drawer');
+    panel.classList.add('is-in');
     scrim.classList.add('is-open');
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
@@ -81,6 +86,7 @@ export function initDrawer(panel) {
     isOpen = false;
     silence(false);
     root.classList.remove('has-drawer');
+    panel.classList.remove('is-in');
     scrim.classList.remove('is-open');
     panel.removeAttribute('role');
     panel.removeAttribute('aria-modal');
@@ -108,19 +114,4 @@ export function initDrawer(panel) {
   desktop.addEventListener('change', () => { if (desktop.matches) close({ instant: true, restore: false }); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) close({ instant: true, restore: false }); });
   return { open, close };
-}
-
-/** Disclosure menus in the masthead: one open at a time, closed by Escape or a click elsewhere. */
-export function initNavMenus() {
-  const menus = [...document.querySelectorAll('[data-nav-menu]')];
-  if (!menus.length) return;
-  document.addEventListener('click', (e) => menus.forEach((m) => { if (m.open && (!m.contains(e.target) || e.target.closest('a'))) m.open = false; }));
-  document.addEventListener('keydown', (e) => {
-    const open = e.key === 'Escape' && menus.find((m) => m.open);
-    if (open) { open.open = false; open.querySelector('summary').focus(); }
-  });
-  menus.forEach((m) => {
-    m.addEventListener('toggle', () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); });
-    m.addEventListener('focusout', (e) => { if (e.relatedTarget && !m.contains(e.relatedTarget)) m.open = false; });
-  });
 }

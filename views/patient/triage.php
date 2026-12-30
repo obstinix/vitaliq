@@ -19,7 +19,7 @@ $o = $result['outcome'] ?? null;
     <?php elseif ($o === 'urgent'): ?>
       <p>Contact a doctor today. If you cannot, <a href="<?= e(url('/patient/appointments/new', ['kind' => 'teleconsultation'])) ?>">book a teleconsultation</a>. Call 112 if you get worse.</p>
     <?php elseif ($o === 'test'): ?>
-      <div class="cluster"><a class="btn btn--primary" href="<?= e(url('/patient/requests/new')) ?>">Request a test</a><a class="btn btn--secondary" href="<?= e(url('/patient/appointments/new', ['kind' => 'consultation'])) ?>">Book a consultation</a></div>
+      <div class="cluster"><a class="btn btn--primary" href="<?= e(url('/patient/requests/new')) ?>">Take a test</a><a class="btn btn--secondary" href="<?= e(url('/patient/appointments/new', ['kind' => 'consultation'])) ?>">Book a consultation</a></div>
     <?php else: ?>
       <p>Rest, drink fluids and watch for changes. Answer again if anything gets worse.</p>
     <?php endif; ?>

@@ -3,7 +3,7 @@
     <h1>Tests and results</h1>
     <p><?= count($requests) ?> testing <?= count($requests) === 1 ? 'request' : 'requests' ?> and <?= count($labOrders) ?> released lab <?= count($labOrders) === 1 ? 'report' : 'reports' ?>, newest first.</p>
   </div>
-  <a class="btn btn--primary" href="<?= e(url('/patient/requests/new')) ?>">Request a test</a>
+  <a class="btn btn--primary" href="<?= e(url('/patient/requests/new')) ?>">Take a test</a>
 </div>
 <section class="panel" aria-labelledby="req-title">
   <div class="panel__head"><h2 id="req-title">Testing requests</h2></div>

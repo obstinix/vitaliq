@@ -8,7 +8,7 @@ test('a guest requests a test and tracks it', async ({ page }) => {
   watch(page);
   const person = stranger();
   await page.goto('/');
-  await main(page).getByRole('link', { name: 'Request a test' }).first().click();
+  await main(page).getByRole('link', { name: 'Take a test' }).first().click();
   await page.locator('[name="full_name"]').fill(person.name);
   await page.locator('[name="date_of_birth"]').fill(person.birth);
   await page.locator('[name="mobile"]').fill(person.mobile);

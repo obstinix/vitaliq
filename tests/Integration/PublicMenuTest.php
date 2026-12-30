@@ -6,12 +6,14 @@ namespace Vitaliq\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Vitaliq\Core\Router;
-use Vitaliq\Services\TestingService;
 use Vitaliq\Support\Icon;
+use Vitaliq\Support\Labels;
 use Vitaliq\Support\Navigation;
+use Vitaliq\Support\SampleFilm;
+use Vitaliq\Support\TileMap;
 use Vitaliq\Tests\HttpTestCase;
 
-/** The masthead, drawer, footer, icons and homepage counts. */
+/** The bar, drawer, icons, and the homepage's film. */
 final class PublicMenuTest extends HttpTestCase
 {
     private function between(string $html, string $from, string $to): string
@@ -30,14 +32,24 @@ final class PublicMenuTest extends HttpTestCase
         return array_values(array_unique($m[1]));
     }
 
-    public function testTheDrawerOffersEveryDesktopDestination(): void
+    public function testTheDrawerHoldsEveryPublicDestination(): void
     {
-        $html = $this->get('/')->body;
-        $header = array_diff($this->links($this->between($html, '<header class="masthead">', '</header>')), ['#site-menu']);
-        $drawer = $this->links($this->between($html, 'id="site-menu"', '<main'));
-        $this->assertContains('/login', $drawer);
-        $this->assertContains('/test/new', $drawer);
-        $this->assertSame([], array_values(array_diff($header, $drawer)), 'Offered on a desktop but missing from the drawer');
+        foreach (['/', '/symptoms'] as $page) {
+            $html = $this->get($page)->body;
+            $header = array_diff($this->links($this->between($html, '<header class="bar"', '</header>')), ['#site-menu', '/']);
+            $drawer = $this->between($html, 'id="site-menu"', '<main');
+            $links = $this->links($drawer);
+            $menu = array_merge(...array_map(static fn (array $g): array => array_column($g, 0), array_values(Navigation::PUBLIC)));
+            $wanted = array_merge($header, $menu, ['/test/new', '/track', '/verify', '/login', 'tel:112']);
+            $this->assertSame([], array_values(array_diff($wanted, $links)), "Missing from the drawer on $page");
+            $this->assertStringContainsString('name="locale"', $drawer, 'The language can be changed there');
+        }
+    }
+
+    public function testTheHeaderKeepsItsActionsForTheEndOfTheFilm(): void
+    {
+        $this->assertStringContainsString('data-late', $this->between($this->get('/')->body, '<header class="bar"', '</header>'));
+        $this->assertStringNotContainsString('data-late', $this->get('/symptoms')->body, 'Other pages show them at once');
     }
 
     public function testTheMenuWorksWithoutJavaScript(): void
@@ -46,6 +58,43 @@ final class PublicMenuTest extends HttpTestCase
         $this->assertStringContainsString('href="#site-menu" data-drawer-open', $html);
         $css = (string) file_get_contents(VQ_ROOT . '/public/assets/css/vitaliq.css');
         $this->assertStringContainsString('html:not(.js) .drawer:target { display: flex; }', $css);
+    }
+
+    public function testTheFilmTellsTheRealWorkflow(): void
+    {
+        $html = $this->get('/')->body;
+        $film = $this->between($html, '<div class="film"', '<section class="section');
+        $at = -1;
+        foreach (['submitted', 'assigned', 'sample_collected', 'in_progress', 'completed', 'result_available'] as $status) {
+            $next = strpos($film, '<p class="step">' . Labels::STATUSES[$status] . '</p>');
+            $this->assertNotFalse($next, $status);
+            $this->assertGreaterThan($at, $next, 'Chapters follow the workflow');
+            $at = $next;
+        }
+        $opening = $this->between($film, 'id="open"', '</section>');
+        $this->assertStringNotContainsString('class="btn', $opening, 'The opening has no action buttons');
+        $end = $this->between($film, 'id="begin"', '</section>');
+        foreach (['/test/new', '/track', '/login'] as $href) {
+            $this->assertStringContainsString('href="' . $href . '"', $end);
+        }
+    }
+
+    public function testTheMapPublishesLevelsOnly(): void
+    {
+        $this->assertSame(1, preg_match('/id="film-tiles">([^<]+)</', $this->get('/')->body, $m));
+        $tiles = json_decode($m[1], true, 8, JSON_THROW_ON_ERROR);
+        $this->assertCount(36, $tiles);
+        foreach ($tiles as $tile) {
+            $this->assertCount(4, $tile, 'Code, row, column and level; no counts');
+            $this->assertContains($tile[3], [0, 1, 2, 3, 4]);
+        }
+        $this->assertStringContainsString('No state has enough tests to show yet.', $this->get('/')->body, 'An empty system says so');
+        $states = array_column($this->db->all('SELECT code FROM states'), 'code');
+        sort($states);
+        $placed = array_keys(TileMap::POSITIONS);
+        sort($placed);
+        $this->assertSame($states, $placed, 'Every state has a place');
+        $this->assertCount(36, array_unique(array_map('json_encode', TileMap::POSITIONS)), 'And a place of its own');
     }
 
     public function testEveryPublicMenuLinkOpens(): void
@@ -95,29 +144,16 @@ final class PublicMenuTest extends HttpTestCase
             $catalogue = require VQ_ROOT . "/lang/$locale.php";
             foreach (Navigation::PUBLIC as $group => $links) {
                 $this->assertArrayHasKey($group, $catalogue, $locale);
-                foreach ($links as [, $label, $about]) {
+                foreach ($links as [, $label]) {
                     $this->assertArrayHasKey($label, $catalogue, $locale);
-                    if ($about !== '') {
-                        $this->assertArrayHasKey($about, $catalogue, $locale);
-                    }
+                }
+            }
+            foreach (SampleFilm::chapters() as $chapter) {
+                foreach (['step', 'title', 'text'] as $part) {
+                    $this->assertArrayHasKey($chapter[$part], $catalogue, $locale);
                 }
             }
         }
-    }
-
-    public function testHomepageStageCountsComeFromTheDatabase(): void
-    {
-        $count = function (string $stage): int {
-            $html = $this->get('/')->body;
-            $this->assertSame(1, preg_match('/<li data-stage="' . $stage . '"[^>]*><span class="stages__item"><b>([\d,]+)<\/b>/', $html, $m));
-            return (int) str_replace(',', '', $m[1]);
-        };
-        foreach (['submitted', 'assigned', 'sample_collected', 'in_progress', 'completed', 'result_available'] as $stage) {
-            $this->assertSame(0, $count($stage), 'An empty database shows zeros, not invented numbers');
-        }
-        $this->app->service(TestingService::class)->submitGuest($this->guestInput(), 'home-count');
-        $this->assertSame(1, $count('submitted'));
-        $this->assertSame((int) $this->db->value("SELECT COUNT(*) FROM test_requests WHERE status = 'submitted'"), $count('submitted'));
     }
 
     public function testManifestListsIconsThatExist(): void
@@ -129,6 +165,6 @@ final class PublicMenuTest extends HttpTestCase
             $this->assertFileExists(VQ_ROOT . '/public' . $icon['src']);
         }
         $this->assertContains('maskable', array_column($manifest['icons'], 'purpose'));
-        $this->assertStringContainsString(Icon::LOGO, (string) file_get_contents(VQ_ROOT . '/public/assets/img/favicon.svg'), 'The favicon is the same mark');
+        $this->assertStringContainsString(Icon::LOGO_SMALL, (string) file_get_contents(VQ_ROOT . '/public/assets/img/favicon.svg'), 'The favicon is the logo, in its small version');
     }
 }

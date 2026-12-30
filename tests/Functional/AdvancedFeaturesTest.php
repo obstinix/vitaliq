@@ -130,7 +130,7 @@ final class AdvancedFeaturesTest extends HttpTestCase
         $this->assertStringContainsString('Do not combine', $this->get('/patient/medicines', ['m' => "sildenafil\nGTN"])->body);
         $this->assertSame(422, $this->get('/patient/medicines', ['m' => 'aspirin'])->status);
         $res = $this->post('/patient/triage', ['symptoms' => ['fever'], 'days' => '1']);
-        $this->assertStringContainsString('Request a test', $res->body);
+        $this->assertStringContainsString('Take a test', $res->body);
         $this->assertSame('test', $this->db->value('SELECT outcome FROM triage_assessments'));
     }
 

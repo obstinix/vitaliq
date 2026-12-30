@@ -5,7 +5,8 @@
  */
 
 import { compile, normalise, check } from './validation.js';
-import { initDrawer, initNavMenus } from './drawer.js';
+import { initDrawer } from './drawer.js';
+import './bar.js';
 
 document.documentElement.classList.add('js');
 
@@ -379,6 +380,7 @@ function initMotion() {
   gsap.defaults({ ease: 'power3.out' });
 
   const reveals = $$('[data-reveal]');
+  if (!reveals.length) return;
   if (ST) {
     gsap.set(reveals, { y: 14 });
     ST.batch(reveals, {
@@ -398,7 +400,6 @@ window.Vitaliq = Object.freeze({ appUrl, checkRule, normalise });
 
 applyWidths();
 $$('[data-drawer]').forEach(initDrawer);
-initNavMenus();
 $$('[data-menu]').forEach((m) => initPopover(m, '[data-menu-toggle]'));
 initBell();
 initValidation();
