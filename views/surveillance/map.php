@@ -1,17 +1,12 @@
 <?php
+use Vitaliq\Support\TileMap;
+
 /*
  * Question: "Where is positivity highest?"
  * Tile map: one square per state or union territory in its approximate
  * position; the list beside it carries the exact figures.
  */
-$pos = [
-    'JK' => [0, 2], 'LA' => [0, 3], 'CH' => [1, 0], 'PB' => [1, 1], 'HP' => [1, 2], 'UK' => [1, 3],
-    'HR' => [2, 1], 'DL' => [2, 2], 'UP' => [2, 3], 'BR' => [2, 4], 'SK' => [2, 5], 'AS' => [2, 6], 'AR' => [2, 7],
-    'RJ' => [3, 1], 'MP' => [3, 2], 'CG' => [3, 3], 'JH' => [3, 4], 'WB' => [3, 5], 'ML' => [3, 6], 'NL' => [3, 7],
-    'GJ' => [4, 0], 'DH' => [4, 1], 'MH' => [4, 2], 'TG' => [4, 3], 'OD' => [4, 4], 'TR' => [4, 6], 'MN' => [4, 7],
-    'GA' => [5, 1], 'KA' => [5, 2], 'AP' => [5, 3], 'MZ' => [5, 7],
-    'LD' => [6, 0], 'KL' => [6, 2], 'TN' => [6, 3], 'PY' => [6, 4], 'AN' => [6, 6],
-];
+$pos = TileMap::POSITIONS;
 $levels = [0 => 'Fewer than 10 tests', 1 => 'Under 2%', 2 => '2–5%', 3 => '5–10%', 4 => '10% or more'];
 $ranked = array_values(array_filter($tiles, static fn ($t) => $t['tests'] > 0));
 usort($ranked, static fn ($a, $b) => ($b['rate'] ?? -1) <=> ($a['rate'] ?? -1) ?: $b['tests'] <=> $a['tests']);

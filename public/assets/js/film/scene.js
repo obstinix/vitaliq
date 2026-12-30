@@ -1,0 +1,215 @@
+/*
+ * The sample's film: one tube, relit and handled chapter by chapter. Everything
+ * is a function of the position t, so scrolling back undoes it exactly.
+ */
+import * as T from '../../vendor/three-film-0.185.1.min.js';
+import * as glsl from './shaders.js';
+import { LABEL, drawLabel } from './label.js';
+import { TubeMotion } from './physics.js';
+import { CHAPTERS } from './story.js';
+
+const CAP_Y = 7.15, TABLE_Y = -0.56, FLOOR_Y = -1.42, TABLE_R = 2.55, LEVEL = 5.42, FOV = 18, STEP = 6.3;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const breathe = () => new Promise((r) => setTimeout(r, 16)); // let the page answer between heavy steps
+const DAY_STAND = new T.Color(0xcdd3ca), NIGHT_STAND = new T.Color(0x0b1211);
+
+/** A turned solid from [radius, y] points; `shape(point, angle)` may cut detail into it. */
+function turned(points, segments, shape = (p) => p) {
+  const rows = points.length, pos = [], nor = [], idx = [], u = new T.Vector3(), v = new T.Vector3(), e = 1e-3;
+  const at = (i, a) => { const [r, y] = shape(points[i], a); return new T.Vector3(r * Math.sin(a), y, r * Math.cos(a)); };
+  for (let i = 0; i < rows; i++) for (let j = 0; j <= segments; j++) {
+    const a = j / segments * Math.PI * 2, p = at(i, a); u.subVectors(at(i, a + e), at(i, a - e));
+    if (u.lengthSq() < 1e-12) u.set(Math.cos(a), 0, -Math.sin(a));
+    v.subVectors(at(Math.min(i + 1, rows - 1), a), at(Math.max(i - 1, 0), a)); u.cross(v).normalize();
+    pos.push(p.x, p.y, p.z); nor.push(u.x, u.y, u.z);
+    if (i < rows - 1 && j < segments) { const k = i * (segments + 1) + j, n = k + segments + 1; idx.push(k, k + 1, n, k + 1, n + 1, n); }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); g.setIndex(idx); return g;
+}
+function outline(corners) {
+  const out = [];
+  corners.forEach(([r, y, bevel = 0], i) => {
+    const a = corners[i - 1], b = corners[i + 1]; if (!bevel || !a || !b) { out.push([r, y]); return; }
+    const da = Math.hypot(a[0] - r, a[1] - y), db = Math.hypot(b[0] - r, b[1] - y);
+    const p = [r + (a[0] - r) / da * bevel, y + (a[1] - y) / da * bevel], q = [r + (b[0] - r) / db * bevel, y + (b[1] - y) / db * bevel];
+    for (let k = 0; k <= 7; k++) { const t = k / 7, s = 1 - t; out.push([s * s * p[0] + 2 * s * t * r + t * t * q[0], s * s * p[1] + 2 * s * t * y + t * t * q[1]]); }
+  });
+  const fine = [out[0]];
+  for (let i = 1; i < out.length; i++) { const [r0, y0] = out[i - 1], [r1, y1] = out[i], n = Math.max(1, Math.ceil(Math.hypot(r1 - r0, y1 - y0) / 0.09)); for (let k = 1; k <= n; k++) fine.push([r0 + (r1 - r0) * k / n, y0 + (y1 - y0) * k / n]); }
+  return fine;
+}
+const capGeometry = (segments) => turned(outline([
+  [0, CAP_Y - 0.24], [0.80, CAP_Y - 0.24, 0.05], [0.86, CAP_Y - 0.02], [1.02, CAP_Y - 0.02], [1.235, CAP_Y - 0.02, 0.05], [1.235, CAP_Y + 0.24, 0.05], [1.185, CAP_Y + 0.30, 0.03],
+  [1.165, CAP_Y + 1.86, 0.04], [1.125, CAP_Y + 1.92, 0.03], [1.105, CAP_Y + 2.26, 0.13], [0.62, CAP_Y + 2.26, 0.05], [0.58, CAP_Y + 2.12, 0.03], [0, CAP_Y + 2.12],
+]), segments, ([r, y], a) => {
+  const band = smooth(CAP_Y + 0.33, CAP_Y + 0.50, y) * (1 - smooth(CAP_Y + 1.62, CAP_Y + 1.80, y)), c = Math.cos(a * 44);
+  return [r + band * 0.022 * (Math.sign(c) * Math.abs(c) ** 0.6 - 0.2) * (r > 1 ? 1 : 0), y];
+});
+const standGeometry = (segments, socketed = true) => {
+  const socket = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.acos(-TABLE_Y / 1.045 + 0.05); socket.unshift([1.045 * Math.sin(a), -1.045 * Math.cos(a)]); }
+  const foot = [[TABLE_R - 0.14, FLOOR_Y], [TABLE_R - 0.04, FLOOR_Y + 0.06, 0.03], [TABLE_R, TABLE_Y, 0.13]];
+  return socketed ? turned([...outline([...foot, [socket[0][0] + 0.07, TABLE_Y, 0.05], socket[0]]), ...socket.slice(1)], segments) : turned(outline([...foot, [0, TABLE_Y]]), segments);
+};
+/** An out-of-focus tube for the laboratory behind: drawn soft, so no depth-of-field pass is needed. */
+function blurredTube(hue) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 384; const g = c.getContext('2d'); g.filter = 'blur(7px)';
+  g.fillStyle = 'rgba(150,240,240,.26)'; g.beginPath(); g.roundRect(44, 90, 40, 250, 20); g.fill();
+  g.fillStyle = 'rgba(230,150,50,.75)'; g.beginPath(); g.roundRect(48, 190, 32, 146, 16); g.fill();
+  g.fillStyle = hue; g.beginPath(); g.roundRect(38, 44, 52, 62, 9); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(50, 100, 5, 210); return new T.CanvasTexture(c);
+}
+
+export class FilmScene {
+  static async create(host, options = {}) {
+    const label = await drawLabel(); await breathe();
+    const film = new FilmScene(host, options); await breathe();
+    film.#build(label); film.resize(); await breathe();
+    await film.renderer.compileAsync(film.scene, film.camera);
+    return film;
+  }
+
+  constructor(host, { phone = false, tiles = [] } = {}) {
+    this.host = host; this.phone = phone; this.tiles = tiles; const r = this.renderer = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' });
+    r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.autoClear = false; r.debug.checkShaderErrors = false;
+    this.canvas = r.domElement; this.canvas.setAttribute('aria-hidden', 'true');
+    this.maxRatio = Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75); this.ratio = this.maxRatio;
+    this.motion = new TubeMotion(); this.time = 0; this.pointer = [0, 0]; this.swing = 0;
+    // Chapter colours in linear light, blended as light rather than as CSS.
+    this.marks = CHAPTERS.map((c) => ({ ...c, back: new T.Color(c.back), halo: new T.Color(c.halo), rim: new T.Color(c.rim) }));
+    this.look = { back: new T.Color(), halo: new T.Color(), rim: new T.Color(), key: 0, field: 0, shaft: 0, rack: 0, cam: {} };
+    this.scratch = { axis: new T.Vector3(), up: new T.Vector3(), world: new T.Matrix4(), toTube: new T.Matrix4(), place: new T.Matrix4() }; // reused every frame
+  }
+
+  #build(label) {
+    const { renderer } = this, scene = this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(FOV, 1, 4, 420);
+    const val = (value) => ({ value }), L = this.look, tex = new T.CanvasTexture(label);
+    tex.colorSpace = T.SRGBColorSpace; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const u = this.u = {
+      uBack: val(L.back), uHalo: val(L.halo), uRim: val(L.rim), uKeyCol: val(new T.Color(1, 1, 1)), uField: val(0), uCursor: val(0), uShaft: val(0), uTime: val(0), uAspect: val(1), uCentre: val(new T.Vector2()),
+      uEye: val(new T.Vector3()), uToWorld: val(new T.Matrix3()), uSpin: val(0), uLevel: val(-2), uSlope: val(new T.Vector2()), uRipple: val(0), uVortex: val(0), uPrint: val(0), uSwab: val(99), uScan: val(0), uScanA: val(0),
+      uGlow: val(1), uLabelLight: val(1), uSeal: val(1), uLabel: val(tex), uLabelBox: val(new T.Vector4(LABEL.half, LABEL.y0, LABEL.y1, LABEL.corner)), uCapY: val(CAP_Y), uStopY: val(CAP_Y - 0.22), uTableY: val(TABLE_Y), uTableR: val(TABLE_R),
+      uTable: val(new T.Color()), uBeam: val(new T.Color(0.25, 1.5, 1.45)), uLean: val(new T.Vector2()), uFull: val(0), uMap: val(0), uSize: val(1),
+    };
+    const shader = (vertexShader, fragmentShader, extra = {}) => new T.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, ...extra });
+
+    // Studio reflections for the cap and stands, baked once from the paper set.
+    const day = Object.fromEntries(Object.entries({ uBack: new T.Color('#fafaf7'), uHalo: new T.Color(0, 0, 0), uRim: new T.Color('#d9e6dd'), uKeyCol: new T.Color(1, 1, 1), uField: 1, uCursor: 0 }).map(([k, v]) => [k, val(v)]));
+    const dome = new T.Mesh(new T.SphereGeometry(5, 48, 32), new T.ShaderMaterial({ uniforms: day, vertexShader: glsl.envVertex, fragmentShader: glsl.envFragment, side: T.BackSide, depthWrite: false }));
+    const room = new T.Scene(); room.add(dome); const pmrem = new T.PMREMGenerator(renderer); this.env = pmrem.fromScene(room, 0, 0.1, 20); pmrem.dispose(); scene.environment = this.env.texture;
+    this.key = new T.DirectionalLight(0xfffaf2, 1); this.key.position.set(-6, 9, 9); this.rimA = new T.DirectionalLight(0xffffff, 0); this.rimA.position.set(-9, 5, -7); this.rimB = new T.DirectionalLight(0xffffff, 0); this.rimB.position.set(9, 4, -6); scene.add(this.key, this.rimA, this.rimB);
+
+    const back = new T.Mesh(new T.PlaneGeometry(2, 2), shader(glsl.backVertex, glsl.backFragment, { depthTest: false, depthWrite: false })); back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
+
+    const profile = []; for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI / 2; profile.push(new T.Vector2(Math.sin(a), -Math.cos(a))); } profile.push(new T.Vector2(1, CAP_Y + 0.02));
+    const glass = new T.Mesh(new T.LatheGeometry(profile, 160), shader(glsl.tubeVertex, glsl.tubeFragment, { side: T.DoubleSide }));
+    this.cap = new T.Mesh(capGeometry(this.phone ? 264 : 528), new T.MeshPhysicalMaterial({ color: 0x0f5b44, roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.25 }));
+    this.shaft = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 16, 16), new T.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.5 }));
+    this.cotton = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshStandardMaterial({ color: 0xfaf8f2, roughness: 1 })); this.cotton.scale.set(0.19, 0.55, 0.19);
+    this.tube = new T.Group(); this.tube.add(glass, this.cap, this.shaft, this.cotton); scene.add(this.tube);
+    this.stand = new T.Mesh(standGeometry(128), new T.MeshPhysicalMaterial({ color: 0xcdd3ca, roughness: 0.6 })); scene.add(this.stand);
+
+    // Two checks: rings that close around the sample, one for each person.
+    this.rings = [2.1, 5.9].map((y) => { const m = new T.Mesh(new T.TorusGeometry(1.72, 0.022, 10, 200), new T.MeshBasicMaterial({ transparent: true })); m.rotation.x = Math.PI / 2; m.position.y = y; m.visible = false; scene.add(m); return m; });
+
+    const soft = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
+    [[90, FLOOR_Y, glsl.floorFragment, 1], [TABLE_R * 2, TABLE_Y + 0.004, glsl.tableFragment, 2]].forEach(([s, y, f, order]) => { const m = new T.Mesh(new T.PlaneGeometry(s, s), shader(glsl.floorVertex, f, soft)); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = order; scene.add(m); });
+
+    const n = this.phone ? 90 : 240, pos = new Float32Array(n * 3), seed = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos.set([(Math.random() - 0.5) * 30, 0, (Math.random() - 0.6) * 22], i * 3); seed.set([Math.random(), Math.random(), Math.random()], i * 3); }
+    const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(pos, 3)); dg.setAttribute('aSeed', new T.BufferAttribute(seed, 3));
+    this.dust = new T.Points(dg, shader(glsl.dustVertex, glsl.dustFragment, { transparent: true, depthWrite: false, blending: T.AdditiveBlending })); this.dust.frustumCulled = false; this.dust.renderOrder = 5; scene.add(this.dust);
+
+    this.rack = new T.Group(); const soften = ['rgba(20,120,95,.95)', 'rgba(150,60,45,.95)', 'rgba(40,90,150,.95)'].map(blurredTube);
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 13; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: soften[(i * 2 + row) % 3], transparent: true, depthWrite: false, opacity: 0 })); s.scale.set(4.6, 13.8, 1); s.position.set((i - 6) * 3.7 + row * 1.8, 3.6, -13 - row * 9); s.userData.far = row; s.renderOrder = -5 - row; this.rack.add(s); }
+    scene.add(this.rack);
+    this.#map(); this.#post();
+  }
+
+  /** The country: every state is the same kind of stand the sample began on. */
+  #map() {
+    const others = this.tiles.filter(([c]) => c !== 'MH'), paint = ['#dfe4dc', '#c3dccb', '#8cbd9f', '#3f8f6d', '#176b52'];
+    this.states = new T.InstancedMesh(standGeometry(48, false), new T.MeshPhysicalMaterial({ roughness: 0.62 }), others.length); this.states.frustumCulled = false;
+    this.places = others.map(([, r, c, lv], i) => { this.states.setColorAt(i, new T.Color(paint[lv])); return { west: c < 2, x: (c - 2) * STEP, z: (r - 4) * STEP, lift: lv * 1.15, far: Math.hypot(c - 2, r - 4) }; });
+    const atlas = document.createElement('canvas'); atlas.width = atlas.height = 768; const g = atlas.getContext('2d'); g.font = '600 58px Geist, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    others.forEach(([code, , , lv], i) => { g.fillStyle = lv > 2 ? '#fff' : '#202a2a'; g.fillText(code, (i % 6 + 0.5) * 128, ((i / 6 | 0) + 0.5) * 128); });
+    const map = new T.CanvasTexture(atlas); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; const ink = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false });
+    this.codes = others.map((_, i) => { const p = new T.PlaneGeometry(3.4, 3.4), uv = p.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (i % 6 + uv.getX(k)) / 6, 1 - ((i / 6 | 0) + 1 - uv.getY(k)) / 6); const m = new T.Mesh(p, ink); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; this.scene.add(m); return m; });
+    this.scene.add(this.states);
+  }
+
+  #post() {
+    this.quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { uMap: { value: null }, uField: this.u.uField, uTime: this.u.uTime }, vertexShader: glsl.quadVertex, fragmentShader: glsl.presentFragment, depthTest: false, depthWrite: false })); this.quad.frustumCulled = false;
+    this.flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.frame = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
+    this.bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), 0.5, 0.75, 0.72);
+  }
+
+  resize() {
+    const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return; this.w = w; this.h = h;
+    this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.frame.setSize(this.canvas.width, this.canvas.height); this.bloom.setSize(this.canvas.width / 2, this.canvas.height / 2);
+    this.camera.aspect = w / h; this.tall = w < 760; this.u.uAspect.value = w / h; this.u.uSize.value = this.canvas.height / 900;
+  }
+  setQuality(r) { this.ratio = r; this.resize(); }
+  get scale() { return this.h / 12.35; }
+
+  /** t is the position in the film: 0 is the first chapter, 1 the second, and so on. */
+  update(dt, t, { still = false } = {}) {
+    const u = this.u, m = this.motion, L = this.look, last = this.marks.length - 1, i = Math.min(last - 1, Math.floor(t)), f = clamp(t - i), A = this.marks[i], B = this.marks[i + 1];
+    const k = smooth(0.16, 0.84, f), drift = still ? k : mix(k, f, 0.12); // hold on each chapter, but never freeze
+    for (const c of ['back', 'halo', 'rim']) L[c].copy(A[c]).lerp(B[c], k);
+    for (const n of ['key', 'field', 'shaft', 'rack']) L[n] = mix(A[n], B[n], k);
+    for (const n in A.cam) L.cam[n] = mix(A.cam[n], B.cam[n], drift);
+    if (!still) { this.time += dt; m.step(dt); }
+    const time = u.uTime.value = this.time, dark = 1 - L.field;
+    u.uField.value = L.field; u.uShaft.value = L.shaft; u.uKeyCol.value.setRGB(1, 0.99, 0.96).multiplyScalar(L.key);
+    this.swing += ((still ? 0 : this.pointer[0]) * 26 - this.swing) * Math.min(1, dt * 4); u.uCursor.value = this.swing;
+
+    // What happens to the sample.
+    u.uPrint.value = smooth(0.5, 0.98, t);
+    const lift = smooth(2.18, 2.5, t) * (1 - smooth(3.24, 3.52, t)); this.cap.position.y = lift * 7.5; this.cap.visible = lift < 0.995;
+    const open = lift > 0.01; u.uCapY.value = open ? 99 : CAP_Y; u.uStopY.value = open ? 99 : CAP_Y - 0.22; u.uSeal.value = 1 - smooth(0, 0.1, lift);
+    const dip = smooth(2.42, 2.8, t) * (1 - smooth(3.08, 3.32, t)), swab = mix(22, 2.3, dip) + (still ? 0 : Math.sin(time * 1.3) * 0.12 * dip);
+    u.uSwab.value = swab; this.shaft.visible = this.cotton.visible = dip > 0.001; this.shaft.position.y = Math.max(swab + 0.9, CAP_Y) + 8; this.cotton.position.y = swab + 0.55; this.cotton.visible &&= swab > CAP_Y;
+    const full = smooth(2.66, 3.02, t); u.uLevel.value = mix(-1.3, LEVEL, full); u.uFull.value = full;
+    const spin = smooth(3.62, 3.9, t) * (1 - smooth(4.12, 4.4, t)); u.uVortex.value = spin * (1.9 + (still ? 0 : Math.sin(time * 9) * 0.05));
+    u.uScanA.value = smooth(3.8, 3.95, t) * (1 - smooth(4.25, 4.45, t)); u.uScan.value = still ? 3.6 : 3.1 + Math.sin(time * 0.9) * 2.6;
+    u.uGlow.value = mix(1.25, 1, L.field); u.uLabelLight.value = mix(1.15, 1, L.field); u.uTable.value.setRGB(0.60, 0.625, 0.59).multiplyScalar(mix(0.05, 1, L.field)).lerp(L.halo, dark * 0.35);
+
+    const X = this.scratch, [lx, lz] = m.lean, angle = Math.hypot(lx, lz); if (angle > 1e-6) this.tube.quaternion.setFromAxisAngle(X.axis.set(lz / angle, 0, -lx / angle), angle); else this.tube.quaternion.identity();
+    const mixer = spin * (still ? 0 : 0.02); this.tube.position.set(Math.cos(time * 40) * mixer, 0, Math.sin(time * 40) * mixer);
+    const turn = m.spin + L.cam.spin; this.cap.rotation.y = turn + lift * 5; this.tube.updateMatrixWorld();
+    u.uToWorld.value.setFromMatrix4(X.world.makeRotationFromQuaternion(this.tube.quaternion)); X.toTube.copy(X.world).transpose();
+    const up = X.up.set(-m.slope[0], 1, -m.slope[1]).normalize().applyMatrix4(X.toTube); u.uSlope.value.set(-up.x / up.y, -up.z / up.y); u.uSpin.value = turn; u.uRipple.value = m.ripple; u.uLean.value.set(lx, lz);
+
+    this.scene.environmentIntensity = mix(0.13, 0.82, L.field ** 1.5); this.key.intensity = mix(0.9, 0.75, L.field) * L.key; this.rimA.color.copy(L.rim); this.rimB.color.copy(L.rim); this.rimA.intensity = dark * 4.2; this.rimB.intensity = dark * 2.6;
+    this.stand.material.color.copy(DAY_STAND).lerp(NIGHT_STAND, dark * 0.94); this.stand.material.roughness = mix(0.74, 0.32, dark);
+    this.rack.visible = L.rack > 0.01; for (const s of this.rack.children) s.material.opacity = L.rack * (s.userData.far ? 0.2 : 0.4) * (this.tall ? 0.7 : smooth(-11, 3, (s.position.x + (L.cam.side > 0 ? 0 : 6)) * (L.cam.side > 0 ? 1 : -1)));
+    this.dust.visible = dark > 0.01;
+    this.rings.forEach((r, n) => { const draw = smooth(4.55 + n * 0.17, 4.84 + n * 0.17, t), out = 1 - smooth(5.22, 5.42, t); r.visible = draw > 0 && out > 0; r.scale.setScalar(mix(1.5, 1, draw)); r.material.opacity = out * draw; r.material.color.copy(L.rim).multiplyScalar(1.5); });
+
+    const rise = smooth(6.25, 6.95, t), near = smooth(7.1, 7.6, t); // the last shot clears its foreground
+    u.uMap.value = rise; this.states.visible = rise > 0; const mat = X.place;
+    this.places.forEach((p, n) => { const leave = p.z > 0 || p.west ? 1 - near : 1, own = smooth(p.far * 0.06, p.far * 0.06 + 0.5, rise) * leave, h = 0.86 + p.lift * (1 - near * 0.8); mat.makeScale(own || 1e-4, own * h / 0.86 || 1e-4, own || 1e-4); mat.setPosition(p.x, FLOOR_Y - FLOOR_Y * own * h / 0.86, p.z); this.states.setMatrixAt(n, mat); const c = this.codes[n]; c.visible = own > 0.9; c.position.set(p.x, FLOOR_Y + h + 0.03, p.z); });
+    this.states.instanceMatrix.needsUpdate = true;
+    this.#shoot(L); this.#draw(dark);
+  }
+
+  #shoot({ cam }) {
+    const c = this.camera, tall = this.tall, far = cam.dist > 60 ? smooth(50, 140, cam.dist) : 0;
+    let dist = cam.dist * (tall ? mix(1.48, 1.62 * Math.max(1, 0.62 / c.aspect), far) : Math.max(1, mix(1, 1.55 / c.aspect, far)));
+    const el = cam.el - (this.pointer[1] || 0) * 0.02; const z = 0.9 * (1 - far) + 3 * far, x = (tall ? 9.45 : 7.5) * far;
+    c.position.set(x + this.swing * 0.02, cam.ty + Math.sin(el) * dist, z + Math.cos(el) * dist); c.lookAt(x, cam.ty, z);
+    // Move the picture, not the lens, so the glass keeps its lighting wherever it stands.
+    const ox = tall ? 0 : cam.side * 0.5, oy = tall ? 0.19 : 0; c.setViewOffset(this.w, this.h, -ox * this.w, oy * this.h, this.w, this.h); c.updateMatrixWorld();
+    this.u.uCentre.value.set(ox * 2, oy * 2 + 0.05); this.tube.updateMatrixWorld(); this.u.uEye.value.copy(c.position); this.tube.worldToLocal(this.u.uEye.value);
+  }
+
+  #draw(dark) {
+    const r = this.renderer; r.setRenderTarget(this.frame); r.clear(); r.render(this.scene, this.camera);
+    if (dark > 0.02) { this.bloom.strength = 0.42 * dark; this.bloom.render(r, null, this.frame, 0, false); }
+    this.quad.material.uniforms.uMap.value = this.frame.texture; r.setRenderTarget(null); r.render(this.quad, this.flat);
+  }
+
+  dispose() { this.scene.traverse((o) => { o.geometry?.dispose(); (o.material?.map)?.dispose(); o.material?.dispose?.(); }); this.bloom.dispose(); this.frame.dispose(); this.env.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.canvas.remove(); }
+}

@@ -1,0 +1,88 @@
+/* ==========================================================================
+   The homepage's film. As plain markup it is a run of sections, each on its
+   own set. With scripts and WebGL 2 the sections are pinned over the scene.
+   film.js writes --back, --halo and --rim from the data that lights the set,
+   and --a, --y and --blur for each chapter as it comes and goes.
+   ========================================================================== */
+:root { --back: #040b09; --halo: #0f3a2d; --rim: #8fe6c8; }
+
+/* ---------------------------------------------------- as plain sections */
+.film { background: var(--back); color: var(--ink); }
+.set__canvas, .grab, .film-rail, .cue, .glow, .lens { display: none; }
+.ch { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.15rem; min-height: 72vh; padding: 7rem clamp(1.25rem, 8vw, 8rem); background: radial-gradient(70% 90% at 72% 45%, var(--set-halo, transparent), transparent), var(--set, var(--back)); }
+.ch--open { --set: #040b09; --set-halo: #0f3a2d; } .ch--submitted { --set: #05100f; --set-halo: #14493c; --rim: #a5f0d6; }
+.ch--assigned { --set: #050c18; --set-halo: #17427a; --rim: #a4ceff; } .ch--collected { --set: #170806; --set-halo: #8a3013; --rim: #ffc08c; }
+.ch--testing { --set: #031216; --set-halo: #0a6d78; --rim: #8cf4f0; } .ch--recorded { --set: #121003; --set-halo: #7b681a; --rim: #ffeaa0; }
+.ch--available, .ch--map, .ch--begin { --set: var(--paper); }
+.ch h1, .ch h2 { margin: 0; font: 600 clamp(2.7rem, 5.6vw, 5.6rem)/0.96 var(--font-display); font-stretch: 76%; letter-spacing: -0.018em; text-wrap: balance; color: var(--ink); }
+.ch h1 { font-size: clamp(3rem, 6.6vw, 6.7rem); }
+.ch:lang(hi) :is(h1, h2), .ch:lang(mr) :is(h1, h2) { font-size: clamp(2.1rem, 4.4vw, 4.4rem); line-height: 1.2; letter-spacing: 0; }
+.ch p { max-width: 30rem; margin: 0; color: var(--soft); font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.5; }
+.ch .step { color: var(--rim); font-size: 1rem; font-weight: 550; }
+.ch:is(.ch--available, .ch--map, .ch--begin) .step { color: var(--green); }
+.ch .fine { font-size: 0.875rem; }
+.ch ul { list-style: none; margin: 0; padding: 0; }
+.checks { display: grid; gap: 0.6rem; }
+.checks li { display: flex; align-items: center; gap: 0.7rem; margin: 0; font-weight: 500; }
+.checks li::before { content: ""; width: 16px; height: 16px; border: 2px solid var(--rim); border-radius: 50%; }
+.report { display: grid; gap: 0.75rem; width: min(20rem, 100%); padding: 1.2rem 1.3rem; border-radius: 18px; }
+.report p { font-size: 0.9375rem; }
+.report p:first-child { display: flex; justify-content: space-between; color: var(--ink); }
+.report span { font: 500 0.8125rem/1.7 var(--font-mono); color: var(--soft); }
+.report .report__result { color: var(--green); font-size: 1.5rem; font-weight: 600; }
+.report .report__note { font-size: 0.8125rem; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
+
+/* ------------------------------------------------- pinned over the scene */
+.js:not(.flat) .film { height: 1080vh; }
+.js:not(.flat) .set { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(60% 80% at 71% 48%, var(--halo), transparent), var(--back); }
+.js:not(.flat) .set__canvas { display: block; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease-out; }
+.js:not(.flat) .set__canvas.is-live { opacity: 1; }
+.set__canvas canvas { display: block; width: 100%; height: 100%; }
+.js:not(.flat) .grab:not([hidden]) { display: block; position: absolute; inset: 14% auto 6% 71%; width: min(24vw, 300px); translate: -50% 0; cursor: grab; touch-action: pan-y; }
+.grab:active { cursor: grabbing; }
+.js:not(.flat) .ch { position: absolute; inset: 0 auto 0 clamp(1rem, 6.4vw, 6.5rem); width: min(33rem, 44vw); min-height: 0; padding: 0; background: none; pointer-events: none; }
+.js:not(.flat) .ch--right { left: auto; right: clamp(1rem, 8vw, 8.5rem); }
+/* Chapters off stage are transparent, not removed: a screen reader and the Tab key still find them. */
+.js:not(.flat) .ch > * { opacity: 0; }
+.js:not(.flat) .ch--open > * { opacity: var(--a, 1); }
+.js:not(.flat) .ch.is-on > * { opacity: var(--a, 0); transform: translate3d(0, calc(var(--y, 0) * (1 + var(--n, 0) * 0.5)), 0); filter: blur(var(--blur, 0)); }
+.ch > :nth-child(2) { --n: 1; } .ch > :nth-child(3) { --n: 2; } .ch > :nth-child(4) { --n: 3; } .ch > :nth-child(n + 5) { --n: 4; }
+.js:not(.flat) .ch.is-on :is(a, .report) { pointer-events: auto; }
+.js:not(.flat) .checks li::before { box-shadow: 0 0 14px var(--rim); }
+.js:not(.flat) .cue { display: flex; align-items: center; gap: 0.8rem; margin-top: 1rem; }
+.cue__drop { position: relative; width: 12px; height: 34px; border: 1.5px solid var(--soft); border-radius: 8px; overflow: hidden; }
+.cue__drop::after { content: ""; position: absolute; inset: 0; background: var(--amber); animation: cue 2.6s var(--ease-out) infinite; }
+@keyframes cue { 0% { translate: 0 100%; } 60%, 85% { translate: 0 35%; } 100% { translate: 0 100%; } }
+
+/* Chapter rail: the graduations of a tube */
+.js:not(.flat) .film-rail { display: grid; position: absolute; right: clamp(0.4rem, 1.6vw, 1.4rem); top: 50%; translate: 0 -50%; }
+.film-rail a { display: flex; align-items: center; justify-content: flex-end; gap: 0.7rem; height: 30px; min-width: 30px; color: var(--ink); font-size: 0.875rem; text-decoration: none; }
+.film-rail a::after { content: ""; width: 12px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.45; transition: width 0.4s var(--ease-out), opacity 0.3s; }
+.film-rail a[aria-current]::after { width: 28px; opacity: 1; } .film-rail a:hover::after { width: 22px; opacity: 0.9; }
+.film-rail span { opacity: 0; translate: 8px 0; transition: 0.3s var(--ease-out); pointer-events: none; white-space: nowrap; }
+.film-rail a:is(:hover, :focus-visible) span { opacity: 1; translate: 0; }
+
+/* Cursor: a light that lags behind, and a small lens. The real cursor stays. */
+.has-cursor :is(.glow, .lens) { display: block; position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.has-cursor .glow { z-index: 2; width: 520px; height: 520px; margin: -260px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rim) 20%, transparent), transparent); mix-blend-mode: screen; }
+.has-cursor:has(.film.day) .glow { mix-blend-mode: multiply; }
+.has-cursor .lens { z-index: 90; width: 38px; height: 38px; margin: -19px; }
+.lens::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.24); background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.04) 48%); backdrop-filter: blur(3px) saturate(1.6); transition: scale 0.5s var(--spring), opacity 0.3s; }
+:has(.film.day) > body .lens::before { border-color: rgb(20 33 29 / 0.18); }
+.lens.is-link::before { scale: 1.9; opacity: 0.4; backdrop-filter: none; } .lens.is-grab::before { scale: 2.4; opacity: 0.55; backdrop-filter: none; }
+
+/* ------------------------------------------------------------- narrower */
+@media (max-width: 47.49rem) {
+  .js:not(.flat) .film-rail { display: none; }
+  .js:not(.flat) :is(.ch, .ch--right) { inset: auto 0 0; width: auto; padding: 5rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); gap: 0.7rem; justify-content: flex-end; }
+  .js:not(.flat) .ch::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--back) 84%, transparent) 30%); opacity: var(--a, 0); }
+  .js:not(.flat) .ch > * { position: relative; }
+  .ch h1, .ch h2 { font-size: clamp(2.2rem, 10.8vw, 3.4rem); } .ch p { font-size: 1.0625rem; }
+  .ch:lang(hi) :is(h1, h2), .ch:lang(mr) :is(h1, h2) { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+  .js:not(.flat) .report { padding: 0.9rem 1.1rem; gap: 0.35rem; }
+  .js:not(.flat) .grab:not([hidden]) { inset: 14% auto 42% 50%; width: 42vw; }
+}
+@media (max-width: 47.49rem) and (max-height: 700px) { .js:not(.flat) .report { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cue__drop::after { animation: none; translate: 0 45%; } .glow, .lens { display: none !important; } }
+@media print { .js .film { height: auto !important; } }

@@ -9,19 +9,28 @@ use Vitaliq\Core\Response;
 use Vitaliq\Services\AnnouncementService;
 use Vitaliq\Services\CommentService;
 use Vitaliq\Services\StatsService;
+use Vitaliq\Services\SurveillanceService;
 use Vitaliq\Services\ValidationFailed;
+use Vitaliq\Support\SampleFilm;
+use Vitaliq\Support\TileMap;
 
 final class PublicController extends Controller
 {
     /** Public aggregates below this are shown as "<5" to avoid small-cell disclosure. */
     public const SMALL_CELL = 5;
+    /** The period the homepage's map covers. */
+    private const MAP_DAYS = 90;
 
     public function home(Request $request): Response
     {
         return $this->view('public/home', [
             'title' => 'Follow every sample, from patient to public health',
+            'film' => true,
+            'chapters' => SampleFilm::chapters(),
+            'tiles' => TileMap::levels($this->app->service(SurveillanceService::class)->map('covid19', self::MAP_DAYS)),
+            'mapDays' => self::MAP_DAYS,
             'who' => $this->whoSeries(),
-            'scripts' => ['charts', 'home'],
+            'scripts' => ['charts', 'home', 'film/film'],
             'summary' => $this->app->service(StatsService::class)->publicSummary(),
             'announcements' => $this->app->service(AnnouncementService::class)->published(3),
             'pageClass' => 'page-home',

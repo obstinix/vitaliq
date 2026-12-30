@@ -1,0 +1,12 @@
+{
+  "name": "vitaliq-three-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=esm --target=es2022 --legal-comments=none \"--banner:js=/*! three.js 0.185.1 (subset) | MIT | Copyright 2010-2026 three.js authors */\" --outfile=../../public/assets/vendor/three-film-0.185.1.min.js"
+  },
+  "dependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.185.1"
+  }
+}

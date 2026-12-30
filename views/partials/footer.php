@@ -16,7 +16,7 @@
       <nav aria-label="Vitaliq">
         <h2><?= e(t('Your account')) ?></h2>
         <ul>
-          <li><a href="<?= e(url('/test/new')) ?>"><?= e(t('Request a test')) ?></a></li>
+          <li><a href="<?= e(url('/test/new')) ?>"><?= e(t('Take a test')) ?></a></li>
           <li><a href="<?= e(url('/login')) ?>"><?= e(t('Sign in')) ?></a></li>
           <li><a href="<?= e(url('/contact')) ?>"><?= e(t('Contact and help')) ?></a></li>
           <li><a href="<?= e(url('/privacy')) ?>"><?= e(t('Your information')) ?></a></li>

@@ -1,6 +1,7 @@
 # Dependencies
 /vendor/
 /tools/d3-bundle/node_modules/
+/tools/three-film/node_modules/
 /tests/e2e/node_modules/
 /tests/e2e/test-results/
 

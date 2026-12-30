@@ -1,36 +1,15 @@
 <?php
-use Vitaliq\Support\Labels;
 use Vitaliq\Support\Navigation;
 
-$counts = $summary['counts'];
-$stages = ['submitted', 'assigned', 'sample_collected', 'in_progress', 'completed', 'result_available'];
 $peak = array_reduce($who['series'], static fn ($c, $r) => $c === null || $r['new_cases'] > $c['new_cases'] ? $r : $c);
 $shot = static fn (string $name, int $w, int $h, string $alt): string => '<img src="' . e(asset("img/app-$name.webp")) . '" width="' . $w . '" height="' . $h . '" loading="lazy" decoding="async" alt="' . e($alt) . '">';
 ?>
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero__grid">
-    <div class="hero__text">
-      <h1 id="hero-title">Follow every sample, from patient to public health.</h1>
-      <p class="lede">Vitaliq connects patients, laboratories, public-health teams and administrators around one record.</p>
-      <div class="cluster">
-        <a class="btn btn--primary" href="<?= e(url('/test/new')) ?>"><?= e(t('Request a test')) ?></a>
-        <a class="btn btn--secondary" href="<?= e(url('/track')) ?>"><?= e(t('Track a test')) ?></a>
-      </div>
-    </div>
-    <?= $view->partial('hero-sample', []) ?>
-    <div class="stages" data-stages>
-      <h2 class="visually-hidden">Where requests are now</h2>
-      <ol>
-        <?php foreach ($stages as $stage): ?>
-          <li data-stage="<?= e($stage) ?>" data-help="<?= e(Labels::STATUS_HELP[$stage]) ?>"><span class="stages__item"><b><?= fmt_number($counts[$stage]) ?></b><span><?= e(Labels::STATUSES[$stage]) ?></span></span></li>
-        <?php endforeach; ?>
-      </ol>
-      <p class="stages__note"><span data-stage-help aria-live="polite"></span> <span>Numbers are requests at each stage in this system<?= $summary['demo_seeded_at'] ? ', which holds synthetic demonstration data' : '' ?>.</span></p>
-    </div>
-  </div>
-</section>
+<?php
+$note = t('COVID-19, last {n} days.', ['n' => $mapDays]) . ' ' . (max(array_column($tiles, 3)) === 0 ? t('No state has enough tests to show yet.') : ($summary['demo_seeded_at'] ? t('Synthetic data, for demonstration.') : t('Counted from this system’s own records.')));
+echo $view->partial('film', ['chapters' => $chapters, 'tiles' => $tiles, 'mapNote' => $note, 'currentUser' => $currentUser ?? null]);
+?>
 
-<section class="section section--tint" aria-labelledby="flow-title">
+<section class="section section--tint" id="environments" tabindex="-1" aria-labelledby="flow-title">
   <div class="wrap">
     <h2 id="flow-title">One record, four environments</h2>
     <p class="lede">Each team works in its own part of Vitaliq. The same record moves between them.</p>
@@ -130,7 +109,7 @@ $shot = static fn (string $name, int $w, int $h, string $alt): string => '<img s
       <p class="muted">These open the working system. It is a demonstration, so please don’t enter real personal details.</p>
     </div>
     <ul class="doors">
-      <?php foreach ([['/test/new', 'Request a test', 'Get a reference straight away, without an account.', 'plus'], ['/track', 'Track a test', 'Use a reference, mobile number and date of birth.', 'search'], ['/verify', 'Verify a report', 'Check that a printed report is genuine.', 'shield'], ['/developers', 'Developers', 'A versioned JSON API and read-only FHIR R4 resources.', 'code']] as [$href, $label, $about, $ic]): ?>
+      <?php foreach ([['/test/new', 'Take a test', 'Get a reference straight away, without an account.', 'plus'], ['/track', 'Track a test', 'Use a reference, mobile number and date of birth.', 'search'], ['/verify', 'Verify a report', 'Check that a printed report is genuine.', 'shield'], ['/developers', 'Developers', 'A versioned JSON API and read-only FHIR R4 resources.', 'code']] as [$href, $label, $about, $ic]): ?>
         <li><a href="<?= e(url($href)) ?>"><?= icon($ic) ?><span><strong><?= e(t($label)) ?></strong><?= e($about) ?></span><?= icon('arrow-right', 'icon doors__go') ?></a></li>
       <?php endforeach; ?>
     </ul>
@@ -181,13 +160,5 @@ $shot = static fn (string $name, int $w, int $h, string $alt): string => '<img s
         </ul>
       </aside>
     </div>
-  </div>
-</section>
-
-<section class="closing" aria-labelledby="closing-title">
-  <div class="wrap">
-    <h2 id="closing-title">Start with one sample.</h2>
-    <p>Send a request, then watch it move through every stage.</p>
-    <a class="btn btn--primary" href="<?= e(url('/test/new')) ?>"><?= e(t('Request a test')) ?></a>
   </div>
 </section>
