@@ -85,12 +85,18 @@ final class Icon
         'exit' => '<path d="M10 4.5H4.5v15H10M15 8l4 4-4 4M19 12H9.5"/>',
     ];
 
-    /** The Vitaliq mark: an open ring (the request) follows a tube-shaped path to a solid dot (the result). */
-    public const LOGO = '<circle cx="4.9" cy="5.2" r="2.7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.4 8.1 10 17.6c.8 2 3.2 2 4 0l3.4-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="18.9" cy="5.2" r="3.8" fill="currentColor"/>';
+    /**
+     * The Vitaliq mark: a V whose left arm is a sample tube. The liquid stays
+     * level while the tube leans. Drawn once, on a 32-unit grid.
+     */
+    public const LOGO = '<g transform="translate(11 16) rotate(-19.5)" class="logo__tube" data-x="11" data-y="16" data-lean="19.5"><path d="M-5.5 -11.2H5.5M-4.6 -11.2V6.6A4.6 4.6 0 0 0 4.6 6.6V-11.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="logo__liquid" d="M-3.60 -0.27L3.60 2.27V6.60A3.60 3.60 0 0 1 -3.60 6.60Z" fill="currentColor"/></g><path class="logo__stem" pathLength="1" d="M20.4 26.4L27.6 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>';
+
+    /** The same drawing with heavier strokes, for 24px and smaller. */
+    public const LOGO_SMALL = '<g transform="translate(10.8 16) rotate(-19.5)"><path d="M-5.7 -11H5.7M-4.8 -11V6.2A4.8 4.8 0 0 0 4.8 6.2V-11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-3.50 0.26L3.50 2.74V6.20A3.50 3.50 0 0 1 -3.50 6.20Z" fill="currentColor"/></g><path d="M20.6 25.8L27.6 5.6" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/>';
 
     public static function logo(): string
     {
-        return '<svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . self::LOGO . '</svg>';
+        return '<svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">' . self::LOGO . '</svg>';
     }
 
     public static function svg(string $name, string $class = 'icon'): string
