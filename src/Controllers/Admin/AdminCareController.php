@@ -50,10 +50,16 @@ final class AdminCareController extends Controller
     public function feedback(Request $request): Response
     {
         $status = in_array($request->query('status'), ['new', 'reviewed', 'actioned'], true) ? $request->query('status') : '';
+        $q = $request->query('q');
+        $sort = isset(PatientPlatformService::FEEDBACK_SORTS[$request->query('sort')]) ? $request->query('sort') : '';
+        $page = $this->page($request);
         return $this->view('admin/feedback', [
             'title' => 'Patient feedback',
             'status' => $status,
-            'data' => $this->app->service(PatientPlatformService::class)->feedbackForAdmin($status),
+            'data' => $this->app->service(PatientPlatformService::class)->feedbackForAdmin($status, $q, $page, 25, $sort),
+            'q' => $q,
+            'sort' => $sort,
+            'page' => $page,
             'categories' => PatientPlatformService::FEEDBACK_CATEGORIES,
         ], 200, 'app');
     }

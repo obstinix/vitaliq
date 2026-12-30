@@ -10,6 +10,7 @@ use Vitaliq\Services\DefectService;
 use Vitaliq\Services\QaService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
+use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Rules;
 
 /**
@@ -147,7 +148,7 @@ final class QaController extends Controller
         return $this->view('qa/case-show', [
             'title' => $case['case_code'],
             'case' => $case,
-            'defects' => $this->app->service(DefectService::class)->options(),
+            'defects' => $this->app->service(DefectService::class)->options((int) ($case['defect_id'] ?? 0)),
             'errors' => $errors,
             'old' => $old,
         ], $status, 'app');
@@ -218,11 +219,14 @@ final class QaController extends Controller
 
     public function defects(Request $request): Response
     {
-        $filters = ['status' => $request->query('status'), 'severity' => $request->query('severity'), 'origin' => $request->query('origin')];
+        $filters = ['status' => $request->query('status'), 'severity' => $request->query('severity'), 'origin' => $request->query('origin'), 'q' => $request->query('q')];
+        $sort = Sort::clean($request->query('sort'), DefectService::SORTS);
         return $this->view('qa/defects', [
             'title' => 'Defect register',
             'filters' => $filters,
-            'list' => $this->app->service(DefectService::class)->list($filters),
+            'data' => $this->app->service(DefectService::class)->list($filters, $this->page($request), 25, $sort),
+            'sort' => $sort,
+            'page' => $this->page($request),
         ], 200, 'app');
     }
 

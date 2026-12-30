@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
+use Vitaliq\Core\Database;
 use Vitaliq\Core\HttpException;
 use Vitaliq\Validation\Validator;
 
@@ -297,23 +298,39 @@ final class PatientPlatformService
         return $this->app->db->all('SELECT f.*, r.reference FROM patient_feedback f LEFT JOIN test_requests r ON r.id = f.request_id WHERE f.user_id = :u ORDER BY f.id DESC LIMIT 20', ['u' => $userId]);
     }
 
-    /** @return array{rows:list<array<string,mixed>>,summary:array<string,mixed>} */
-    public function feedbackForAdmin(string $status = ''): array
+    /** Each choice names its own direction, so the list offers it as one menu. */
+    public const FEEDBACK_SORTS = ['' => 'f.id DESC', 'oldest' => 'f.id ASC', 'lowest' => 'f.rating ASC, f.id DESC'];
+
+    /**
+     * @param string $q part of the message, the patient's name or the reference
+     * @return array{rows:list<array<string,mixed>>,total:int,summary:array<string,mixed>}
+     */
+    public function feedbackForAdmin(string $status = '', string $q = '', int $page = 1, int $perPage = 25, string $sort = ''): array
     {
-        $where = $status !== '' ? 'WHERE f.status = :s' : '';
-        $params = $status !== '' ? ['s' => $status] : [];
+        $where = ['1=1'];
+        $params = [];
+        if ($status !== '') {
+            $where[] = 'f.status = :s';
+            $params['s'] = $status;
+        }
+        $q = trim($q);
+        if ($q !== '') {
+            $like = '%' . Database::likeEscape($q) . '%';
+            $where[] = '(f.comments LIKE :q1 OR u.full_name LIKE :q2 OR r.reference LIKE :q3)';
+            $params += ['q1' => $like, 'q2' => $like, 'q3' => $like];
+        }
+        $from = 'FROM patient_feedback f LEFT JOIN users u ON u.id = f.user_id LEFT JOIN test_requests r ON r.id = f.request_id WHERE ' . implode(' AND ', $where);
+        $total = (int) $this->app->db->value("SELECT COUNT(*) {$from}", $params);
         $rows = $this->app->db->all(
-            "SELECT f.*, u.full_name, r.reference FROM patient_feedback f
-               LEFT JOIN users u ON u.id = f.user_id LEFT JOIN test_requests r ON r.id = f.request_id
-               {$where} ORDER BY f.id DESC LIMIT 100",
-            $params
+            "SELECT f.*, u.full_name, r.reference {$from} ORDER BY " . (self::FEEDBACK_SORTS[$sort] ?? self::FEEDBACK_SORTS['']) . ' LIMIT :lim OFFSET :off',
+            $params + ['lim' => $perPage, 'off' => max(0, ($page - 1) * $perPage)]
         );
         $summary = $this->app->db->one(
             "SELECT COUNT(*) AS total, AVG(rating) AS avg_rating, SUM(status = 'new') AS unread,
                     SUM(rating <= 2) AS low FROM patient_feedback"
         ) ?? [];
         $byCategory = $this->app->db->all('SELECT category, COUNT(*) AS n, AVG(rating) AS avg_rating FROM patient_feedback GROUP BY category ORDER BY n DESC');
-        return ['rows' => $rows, 'summary' => $summary + ['by_category' => $byCategory]];
+        return ['rows' => $rows, 'total' => $total, 'summary' => $summary + ['by_category' => $byCategory]];
     }
 
     public function reviewFeedback(int $id, string $status, string $note, int $adminId): bool

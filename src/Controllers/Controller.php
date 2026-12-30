@@ -9,6 +9,7 @@ use Vitaliq\Core\HttpException;
 use Vitaliq\Core\Request;
 use Vitaliq\Core\Response;
 use Vitaliq\Services\NotificationService;
+use Vitaliq\Support\Listing;
 use Vitaliq\Validation\Rules;
 
 abstract class Controller
@@ -85,6 +86,21 @@ abstract class Controller
     protected function page(Request $request): int
     {
         return max(1, min(10000, (int) $request->query('page', '1')));
+    }
+
+    /**
+     * What a short list's view needs: the page of rows, and the search and sort in the address.
+     *
+     * @param list<array<string,mixed>> $rows
+     * @param list<string> $searchIn
+     * @param array<string,callable(array<string,mixed>):mixed> $sorts
+     * @return array{list:array{rows:list<array<string,mixed>>,total:int,page:int},q:string,sort:string}
+     */
+    protected function listed(Request $request, array $rows, array $searchIn, array $sorts): array
+    {
+        $sort = isset($sorts[ltrim($request->query('sort'), '-')]) ? $request->query('sort') : '';
+        $q = $request->query('q');
+        return ['list' => Listing::of($rows, $q, $searchIn, $sort, $sorts, $this->page($request)), 'q' => $q, 'sort' => $sort];
     }
 
     /** Issue a one-time submission token for a form (duplicate-submit guard). */

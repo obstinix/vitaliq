@@ -7,6 +7,7 @@ namespace Vitaliq\Services;
 use Vitaliq\Core\App;
 use Vitaliq\Core\Database;
 use Vitaliq\Support\Labels;
+use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Validator;
 
 final class DefectService
@@ -15,11 +16,18 @@ final class DefectService
     {
     }
 
+    public const SORTS = [
+        '' => "FIELD(d.status, 'open', 'in_progress', 'resolved', 'closed', 'wont_fix'), FIELD(d.severity, 'critical', 'major', 'minor', 'trivial'), d.id DESC",
+        'code' => 'd.id {dir}', 'title' => 'd.title {dir}, d.id DESC', 'module' => 'd.module {dir}, d.id DESC',
+        'severity' => "FIELD(d.severity, 'critical', 'major', 'minor', 'trivial') {dir}, d.id DESC", 'priority' => "FIELD(d.priority, 'high', 'medium', 'low') {dir}, d.id DESC",
+        'status' => "FIELD(d.status, 'open', 'in_progress', 'resolved', 'closed', 'wont_fix') {dir}, d.id DESC", 'created' => 'd.created_at {dir}, d.id {dir}',
+    ];
+
     /**
-     * @param array<string,string> $f status, severity, origin
-     * @return list<array<string,mixed>>
+     * @param array<string,string> $f status, severity, origin, q
+     * @return array{rows:list<array<string,mixed>>,total:int}
      */
-    public function list(array $f): array
+    public function list(array $f, int $page = 1, int $perPage = 25, string $sort = ''): array
     {
         $where = [];
         $params = [];
@@ -29,15 +37,19 @@ final class DefectService
                 $params[$key] = $f[$key];
             }
         }
+        $q = trim($f['q'] ?? '');
+        if ($q !== '') {
+            $like = '%' . Database::likeEscape($q) . '%';
+            $where[] = '(d.code LIKE :q1 OR d.title LIKE :q2 OR d.module LIKE :q3)';
+            $params += ['q1' => $like, 'q2' => $like, 'q3' => $like];
+        }
         $sql = $where === [] ? '' : 'WHERE ' . implode(' AND ', $where);
-        return $this->app->db->all(
+        $rows = $this->app->db->all(
             "SELECT d.*, (SELECT COUNT(*) FROM qa_test_cases c WHERE c.defect_id = d.id) AS linked_cases
-               FROM defects d {$sql}
-              ORDER BY FIELD(d.status, 'open', 'in_progress', 'resolved', 'closed', 'wont_fix'),
-                       FIELD(d.severity, 'critical', 'major', 'minor', 'trivial'), d.id DESC
-              LIMIT 200",
-            $params
+               FROM defects d {$sql} ORDER BY " . Sort::sql($sort, self::SORTS) . ' LIMIT :lim OFFSET :off',
+            $params + ['lim' => $perPage, 'off' => max(0, ($page - 1) * $perPage)]
         );
+        return ['rows' => $rows, 'total' => (int) $this->app->db->value("SELECT COUNT(*) FROM defects d {$sql}", $params)];
     }
 
     /** @return array<string,mixed>|null */
@@ -56,10 +68,15 @@ final class DefectService
         return $defect;
     }
 
-    /** @return array<int,string> */
-    public function options(): array
+    /**
+     * The newest defects, for a menu, and always the one already linked: left
+     * out, it would be unlinked the next time the form is saved.
+     *
+     * @return array<int,string>
+     */
+    public function options(int $linked = 0): array
     {
-        $rows = $this->app->db->all('SELECT id, code, title FROM defects ORDER BY id DESC LIMIT 200');
+        $rows = $this->app->db->all('(SELECT id, code, title FROM defects ORDER BY id DESC LIMIT 200) UNION SELECT id, code, title FROM defects WHERE id = :l ORDER BY id DESC', ['l' => $linked]);
         $out = [];
         foreach ($rows as $r) {
             $out[(int) $r['id']] = $r['code'] . ' — ' . $r['title'];

@@ -6,6 +6,8 @@ namespace Vitaliq\Services;
 
 use DateTimeImmutable;
 use Vitaliq\Core\App;
+use Vitaliq\Core\Database;
+use Vitaliq\Support\Sort;
 use Vitaliq\Support\Stats;
 use Vitaliq\Validation\Validator;
 
@@ -160,17 +162,42 @@ final class OutbreakService
         );
     }
 
-    /** @return list<array<string,mixed>> */
-    public function alerts(string $status = ''): array
+    public const ALERT_SORTS = [
+        '' => "FIELD(a.status, 'open', 'acknowledged', 'closed'), a.window_end DESC, a.id DESC",
+        'state' => 's.name {dir}, a.window_end DESC, a.id DESC', 'window' => 'a.window_end {dir}, a.id {dir}', 'positives' => 'a.positives {dir}, a.id DESC',
+        'observed' => 'a.observed {dir}, a.id DESC', 'status' => "FIELD(a.status, 'open', 'acknowledged', 'closed') {dir}, a.id DESC",
+    ];
+
+    /**
+     * @param string $q part of a state's or a disease's name
+     * @return array{rows:list<array<string,mixed>>,total:int,open:int} open counts every open alert, whatever is listed
+     */
+    public function alerts(string $status = '', string $q = '', int $page = 1, int $perPage = 25, string $sort = ''): array
     {
-        $where = in_array($status, ['open', 'acknowledged', 'closed'], true) ? 'WHERE a.status = :s' : '';
-        return $this->app->db->all(
-            "SELECT a.*, s.name AS state_name, t.method, t.threshold, t.window_days, u.full_name AS acknowledged_by_name
-               FROM outbreak_alerts a JOIN surveillance_thresholds t ON t.id = a.threshold_id JOIN states s ON s.code = a.state_code
-               LEFT JOIN users u ON u.id = a.acknowledged_by_user_id {$where}
-              ORDER BY FIELD(a.status, 'open', 'acknowledged', 'closed'), a.window_end DESC, a.id DESC LIMIT 200",
-            $where !== '' ? ['s' => $status] : []
+        $where = ['1=1'];
+        $params = [];
+        if (in_array($status, ['open', 'acknowledged', 'closed'], true)) {
+            $where[] = 'a.status = :s';
+            $params['s'] = $status;
+        }
+        $q = trim($q);
+        if ($q !== '') {
+            $match = ['s.name LIKE :q'];
+            $params['q'] = '%' . Database::likeEscape($q) . '%';
+            foreach (array_keys(array_filter(SurveillanceService::DISEASES, static fn (string $name): bool => mb_stripos($name, $q) !== false)) as $i => $disease) {
+                $match[] = "a.disease = :d{$i}";
+                $params["d{$i}"] = $disease;
+            }
+            $where[] = '(' . implode(' OR ', $match) . ')';
+        }
+        $from = 'FROM outbreak_alerts a JOIN surveillance_thresholds t ON t.id = a.threshold_id JOIN states s ON s.code = a.state_code
+               LEFT JOIN users u ON u.id = a.acknowledged_by_user_id WHERE ' . implode(' AND ', $where);
+        $rows = $this->app->db->all(
+            "SELECT a.*, s.name AS state_name, t.method, t.threshold, t.window_days, u.full_name AS acknowledged_by_name {$from}
+              ORDER BY " . Sort::sql($sort, self::ALERT_SORTS) . ' LIMIT :lim OFFSET :off',
+            $params + ['lim' => $perPage, 'off' => max(0, ($page - 1) * $perPage)]
         );
+        return ['rows' => $rows, 'total' => (int) $this->app->db->value("SELECT COUNT(*) {$from}", $params), 'open' => (int) $this->app->db->value("SELECT COUNT(*) FROM outbreak_alerts WHERE status = 'open'")];
     }
 
     public function setAlertStatus(int $id, string $status, string $note, int $actorId): void

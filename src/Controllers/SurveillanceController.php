@@ -12,6 +12,7 @@ use Vitaliq\Services\SurveillanceService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 use Vitaliq\Support\PdfDocument;
+use Vitaliq\Support\Sort;
 use Vitaliq\Support\Stats;
 
 /** Public-health surveillance workspace (features 21-30) for officers and administrators. */
@@ -54,7 +55,7 @@ final class SurveillanceController extends Controller
         $s = $this->scope($request);
         return $this->screen('overview', 'Surveillance', $s, [
             'data' => $this->svc()->overview($s['disease'], $s['days'], $s['state']),
-            'alerts' => array_slice($this->app->service(OutbreakService::class)->alerts('open'), 0, 5),
+            'alerts' => $this->app->service(OutbreakService::class)->alerts('open', '', 1, 5)['rows'],
         ]);
     }
 
@@ -97,8 +98,11 @@ final class SurveillanceController extends Controller
     {
         $out = $this->app->service(OutbreakService::class);
         $filter = $request->query('status');
+        $q = $request->query('q');
+        $sort = Sort::clean($request->query('sort'), OutbreakService::ALERT_SORTS);
+        $page = $this->page($request);
         return $this->screen('alerts', 'Outbreak alerts', $this->scope($request), [
-            'alerts' => $out->alerts($filter), 'filter' => $filter, 'rules' => $out->thresholds(), 'methods' => OutbreakService::METHODS,
+            'data' => $out->alerts($filter, $q, $page, 25, $sort), 'filter' => $filter, 'q' => $q, 'sort' => $sort, 'page' => $page, 'rules' => $out->thresholds(), 'methods' => OutbreakService::METHODS,
             'errors' => $errors, 'old' => $old,
         ], $status);
     }

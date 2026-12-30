@@ -3,6 +3,7 @@ use Vitaliq\Services\LabResourcesService;
 
 $cal = ['overdue' => ['Overdue', 'critical'], 'due' => ['Due within 14 days', 'warning'], 'ok' => ['In date', 'ok'], 'unknown' => ['Not recorded', 'pending']];
 $overdue = count(array_filter($rows, static fn ($r) => $r['calibration_state'] === 'overdue'));
+$th = static fn (string $label, string $key, string $class = ''): string => sort_heading($label, $key, $sort, '/lab/equipment', ['q' => $q], $class);
 $down = count(array_filter($rows, static fn ($r) => $r['status'] !== 'operational'));
 ?>
 <div class="app-head">
@@ -17,21 +18,24 @@ $down = count(array_filter($rows, static fn ($r) => $r['status'] !== 'operationa
     <?php if ($rows === []): ?>
       <p class="empty">No equipment registered yet.</p>
     <?php else: ?>
-      <div class="table-wrap">
+      <?= $view->partial('list-search', ['path' => '/lab/equipment', 'label' => 'Name, asset tag or model', 'q' => $q]) ?>
+      <?php if ($list['rows'] === []): ?><p class="empty">No equipment matches that search.</p><?php endif; ?>
+      <div class="table-wrap"<?= $list['rows'] === [] ? ' hidden' : '' ?>>
         <table class="table table--stack">
-          <thead><tr><th scope="col">Instrument</th><th scope="col">Status</th><th scope="col" class="num">Calibration due</th><th scope="col">Calibration</th></tr></thead>
+          <thead><tr><?= $th('Instrument', 'name') . $th('Status', 'status') . $th('Calibration due', 'due', 'num') . $th('Calibration', 'calibration') ?></tr></thead>
           <tbody>
-            <?php foreach ($rows as $r): ?>
+            <?php foreach ($list['rows'] as $r): ?>
               <tr>
                 <td data-label="Instrument"><a href="<?= e(url('/lab/equipment/' . (int) $r['id'])) ?>"><?= e($r['name']) ?></a><span class="sub"><span class="ref"><?= e($r['asset_tag']) ?></span><?= $r['model'] ? ' · ' . e(trim(($r['manufacturer'] ?? '') . ' ' . $r['model'])) : '' ?></span></td>
                 <td data-label="Status"><span class="status status--<?= e($r['status'] === 'operational' ? 'ok' : ($r['status'] === 'maintenance' ? 'warning' : 'out_of_service')) ?>"><?= e(LabResourcesService::EQUIPMENT_STATUSES[$r['status']]) ?></span></td>
-                <td data-label="Calibration due" class="num"><?= $r['calibration_due_on'] ? e($r['calibration_due_on']) : '—' ?></td>
+                <td data-label="Calibration due" class="num nowrap"><?= $r['calibration_due_on'] ? e($r['calibration_due_on']) : '—' ?></td>
                 <td data-label="Calibration"><span class="status status--<?= e($cal[$r['calibration_state']][1]) ?>"><?= e($cal[$r['calibration_state']][0]) ?></span></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
         </table>
       </div>
+      <?= $view->partial('pagination', ['page' => $list['page'], 'total' => $list['total'], 'perPage' => 25, 'path' => '/lab/equipment', 'query' => ['q' => $q, 'sort' => $sort]]) ?>
     <?php endif; ?>
   </section>
   <section class="panel span-4" aria-labelledby="add-eq">

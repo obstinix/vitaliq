@@ -78,8 +78,12 @@ final class AdminGovernanceController extends Controller
      */
     public function facilities(Request $request, array $errors = [], array $old = [], int $status = 200): Response
     {
-        return $this->view('admin/facilities', [
-            'title' => 'Facilities', 'rows' => $this->gov()->facilities(), 'kinds' => GovernanceService::FACILITY_KINDS,
+        $rows = $this->gov()->facilities();
+        return $this->view('admin/facilities', $this->listed($request, $rows, ['name', 'code', 'city', 'state_name'], [
+            'name' => static fn (array $f) => $f['name'], 'kind' => static fn (array $f) => GovernanceService::FACILITY_KINDS[$f['kind']], 'staff' => static fn (array $f) => (int) $f['staff'],
+            'appointments' => static fn (array $f) => (int) $f['appointments'], 'orders' => static fn (array $f) => (int) $f['orders'], 'state' => static fn (array $f) => 1 - (int) $f['is_active'],
+        ]) + [
+            'title' => 'Facilities', 'rows' => $rows, 'kinds' => GovernanceService::FACILITY_KINDS,
             'states' => array_column($this->app->db->all('SELECT code, name FROM states ORDER BY name'), 'name', 'code'),
             'errors' => $errors, 'old' => $old,
         ], $status, 'app');

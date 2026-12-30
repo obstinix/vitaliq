@@ -305,7 +305,12 @@ final class LabController extends Controller
      */
     public function inventory(Request $request, array $errors = [], array $old = [], int $status = 200): Response
     {
-        return $this->screen('inventory', 'Inventory', ['items' => $this->res()->inventory(), 'errors' => $errors, 'old' => $old], $status);
+        $items = $this->res()->inventory();
+        $worst = array_flip(['out', 'low', 'expiring', 'ok']);
+        return $this->screen('inventory', 'Inventory', $this->listed($request, $items, ['name', 'sku'], [
+            'item' => static fn (array $i) => $i['name'], 'category' => static fn (array $i) => LabResourcesService::CATEGORIES[$i['category']], 'usable' => static fn (array $i) => (int) $i['usable'],
+            'reorder' => static fn (array $i) => (int) $i['reorder_level'], 'expiry' => static fn (array $i) => $i['next_expiry'], 'state' => static fn (array $i) => $worst[$i['state']],
+        ]) + ['items' => $items, 'errors' => $errors, 'old' => $old], $status);
     }
 
     public function createItem(Request $request): Response
@@ -371,7 +376,12 @@ final class LabController extends Controller
      */
     public function equipment(Request $request, array $errors = [], array $old = [], int $status = 200): Response
     {
-        return $this->screen('equipment', 'Equipment', ['rows' => $this->res()->equipment(), 'errors' => $errors, 'old' => $old, 'today' => $this->app->clock->now()->format('Y-m-d')], $status);
+        $rows = $this->res()->equipment();
+        $worst = array_flip(['overdue', 'due', 'unknown', 'ok']);
+        return $this->screen('equipment', 'Equipment', $this->listed($request, $rows, ['name', 'asset_tag', 'manufacturer', 'model'], [
+            'name' => static fn (array $r) => $r['name'], 'status' => static fn (array $r) => LabResourcesService::EQUIPMENT_STATUSES[$r['status']],
+            'due' => static fn (array $r) => $r['calibration_due_on'], 'calibration' => static fn (array $r) => $worst[$r['calibration_state']],
+        ]) + ['rows' => $rows, 'errors' => $errors, 'old' => $old, 'today' => $this->app->clock->now()->format('Y-m-d')], $status);
     }
 
     public function createEquipment(Request $request): Response

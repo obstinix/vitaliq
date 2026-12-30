@@ -19,12 +19,18 @@ $total = (int) ($s['total'] ?? 0);
     <div class="panel__head"><h2 id="fb-rows">Messages</h2>
       <nav class="cluster" aria-label="Filter">
         <?php foreach (['' => 'All', 'new' => 'New', 'reviewed' => 'Reviewed', 'actioned' => 'Actioned'] as $k => $l): ?>
-          <a href="<?= e(url('/admin/feedback', ['status' => $k])) ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?></a>
+          <a href="<?= e(url('/admin/feedback', ['status' => $k, 'q' => $q, 'sort' => $sort])) ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?></a>
         <?php endforeach; ?>
       </nav>
     </div>
+    <form class="filter-bar" method="get" action="<?= e(url('/admin/feedback')) ?>" role="search" aria-label="Search feedback">
+      <?php if ($status !== ''): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
+      <div class="field"><label for="fb-q">Message, patient or reference</label><input class="input" id="fb-q" name="q" value="<?= e($q) ?>" maxlength="60"></div>
+      <div class="field"><label for="fb-sort">Order</label><select class="input" id="fb-sort" name="sort"><?php foreach (['' => 'Newest first', 'oldest' => 'Oldest first', 'lowest' => 'Lowest rating first'] as $k => $l): ?><option value="<?= e($k) ?>"<?= selected($sort, $k) ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
+      <div class="filter-bar__actions"><button class="btn btn--secondary" type="submit">Show</button><?php if ($q !== ''): ?><a class="btn btn--quiet" href="<?= e(url('/admin/feedback', ['status' => $status, 'sort' => $sort])) ?>">Clear</a><?php endif; ?></div>
+    </form>
     <?php if ($data['rows'] === []): ?>
-      <p class="empty">No feedback in this view.</p>
+      <p class="empty"><?= $q !== '' ? 'No feedback matches that search.' : 'No feedback in this view.' ?></p>
     <?php else: ?>
       <ul class="rows">
         <?php foreach ($data['rows'] as $f): ?>
@@ -48,6 +54,7 @@ $total = (int) ($s['total'] ?? 0);
           </li>
         <?php endforeach; ?>
       </ul>
+      <?= $view->partial('pagination', ['page' => $page, 'total' => $data['total'], 'perPage' => 25, 'path' => '/admin/feedback', 'query' => ['status' => $status, 'q' => $q, 'sort' => $sort]]) ?>
     <?php endif; ?>
   </section>
   <section class="panel span-4" aria-labelledby="fb-cat">

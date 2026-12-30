@@ -1,5 +1,7 @@
 <?php
-$open = count(array_filter($alerts, static fn ($a) => $a['status'] === 'open'));
+$alerts = $data['rows'];
+$keep = ['status' => $filter, 'q' => $q];
+$th = static fn (string $label, string $key, string $class = ''): string => sort_heading($label, $key, $sort, '/surveillance/alerts', $keep, $class);
 $fmtRule = static function (array $r) use ($methods): string {
     $t = rtrim(rtrim((string) $r['threshold'], '0'), '.');
     return match ($r['method']) {
@@ -12,28 +14,30 @@ $fmtRule = static function (array $r) use ($methods): string {
 <div class="app-head">
   <div>
     <h1>Outbreak alerts</h1>
-    <p><?= $open ?> open · <?= count(array_filter($rules, static fn ($r) => (int) $r['is_active'] === 1)) ?> active rules. Windows end yesterday, because today is still filling.</p>
+    <p><?= $data['open'] ?> open · <?= count(array_filter($rules, static fn ($r) => (int) $r['is_active'] === 1)) ?> active rules. Windows end yesterday, because today is still filling.</p>
   </div>
   <form method="post" action="<?= e(url('/surveillance/alerts/check')) ?>"><?= csrf_field() ?><button class="btn btn--primary" type="submit">Run the check now</button></form>
 </div>
 <?= $view->partial('error-summary', ['errors' => $errors]) ?>
 <nav class="tabs" aria-label="Alert status">
   <?php foreach (['' => 'All', 'open' => 'Open', 'acknowledged' => 'Acknowledged', 'closed' => 'Closed'] as $k => $l): ?>
-    <a href="<?= e(url('/surveillance/alerts', ['status' => $k])) ?>"<?= $filter === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?></a>
+    <a href="<?= e(url('/surveillance/alerts', ['status' => $k, 'q' => $q])) ?>"<?= $filter === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?></a>
   <?php endforeach; ?>
 </nav>
 <div class="vq-grid">
   <section class="span-8">
+    <?= $view->partial('list-search', ['path' => '/surveillance/alerts', 'label' => 'State or disease', 'q' => $q, 'keep' => ['status' => $filter]]) ?>
     <?php if ($alerts === []): ?>
-      <p class="empty">No alerts in this view.</p>
+      <p class="empty"><?= $q !== '' ? 'No alerts match that state or disease.' : 'No alerts in this view.' ?></p>
     <?php else: ?>
       <div class="table-wrap">
         <table class="table table--stack">
-          <thead><tr><th scope="col">Alert</th><th scope="col" class="num">Positive / tests</th><th scope="col" class="num">Observed</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <thead><tr><?= $th('State', 'state') . $th('Window', 'window') . $th('Positive / tests', 'positives', 'num') . $th('Observed', 'observed', 'num') . $th('Status', 'status') ?><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
           <tbody>
             <?php foreach ($alerts as $a): ?>
               <tr>
-                <td data-label="Alert"><?= e($diseases[$a['disease']] ?? $a['disease']) ?> · <?= e($a['state_name']) ?><span class="sub"><?= e($a['window_start']) ?> to <?= e($a['window_end']) ?> · <?= e($fmtRule($a)) ?></span><?php if ($a['note']): ?><span class="sub">Note: <?= e($a['note']) ?></span><?php endif; ?></td>
+                <td data-label="State"><?= e($a['state_name']) ?> · <?= e($diseases[$a['disease']] ?? $a['disease']) ?><span class="sub"><?= e($fmtRule($a)) ?></span><?php if ($a['note']): ?><span class="sub">Note: <?= e($a['note']) ?></span><?php endif; ?></td>
+                <td data-label="Window"><span class="nowrap"><?= e($a['window_start']) ?></span> to <span class="nowrap"><?= e($a['window_end']) ?></span></td>
                 <td data-label="Positive / tests" class="num"><?= fmt_number($a['positives']) ?> / <?= fmt_number($a['tests']) ?></td>
                 <td data-label="Observed" class="num"><?= e(rtrim(rtrim((string) $a['observed'], '0'), '.')) ?><?= $a['method'] === 'positivity' ? '%' : '' ?><?= $a['expected'] !== null ? '<span class="sub">expected ' . e(number_format((float) $a['expected'], 1)) . '</span>' : '' ?></td>
                 <td data-label="Status"><span class="status status--<?= e($a['status'] === 'open' ? 'open' : ($a['status'] === 'acknowledged' ? 'pending' : 'closed')) ?>"><?= e(ucfirst($a['status'])) ?></span><?= $a['acknowledged_by_name'] ? '<span class="sub">' . e($a['acknowledged_by_name']) . '</span>' : '' ?></td>
@@ -56,6 +60,7 @@ $fmtRule = static function (array $r) use ($methods): string {
           </tbody>
         </table>
       </div>
+      <?= $view->partial('pagination', ['page' => $page, 'total' => $data['total'], 'perPage' => 25, 'path' => '/surveillance/alerts', 'query' => $keep + ['sort' => $sort]]) ?>
     <?php endif; ?>
   </section>
   <div class="span-4 stack">
