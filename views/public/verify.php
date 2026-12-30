@@ -5,9 +5,10 @@
     <form method="post" action="<?= e(url('/verify')) ?>" class="cluster">
       <?= csrf_field() ?>
       <label class="visually-hidden" for="f-code">Verification code</label>
-      <input class="input input--mono" id="f-code" name="code" maxlength="24" placeholder="ABCD-EFGH-JKLM-NPQR" value="<?= e($code) ?>">
+      <input class="input input--mono" id="f-code" name="code" maxlength="24" placeholder="ABCD-EFGH-JKLM-NPQR" value="<?= e($code) ?>"<?= isset($error) ? ' aria-invalid="true" aria-describedby="err-code" autofocus' : '' ?>>
       <button class="btn btn--primary" type="submit">Verify</button>
     </form>
+    <?php if (isset($error)): ?><p class="field-error" id="err-code" role="alert"><?= e($error) ?></p><?php endif; ?>
     <?php if ($result !== null): ?>
       <?php if (!empty($result['valid'])): ?>
         <div class="callout callout--success mt-4" role="status">

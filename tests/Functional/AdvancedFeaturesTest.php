@@ -154,6 +154,13 @@ final class AdvancedFeaturesTest extends HttpTestCase
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM alert_rule_hits'));
     }
 
+    public function testAnEmptyVerificationCodeIsExplained(): void
+    {
+        $res = $this->post('/verify', ['code' => ' - ']);
+        $this->assertSame(422, $res->status);
+        $this->assertStringContainsString('Enter the code printed on the report.', $res->body);
+    }
+
     public function testReportVerificationCodes(): void
     {
         $o = $this->releasedOrder('13.2');

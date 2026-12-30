@@ -26,7 +26,10 @@ final class PlatformController extends Controller
     public function verifyPost(Request $request): Response
     {
         $code = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $request->input('code')));
-        return $code === '' ? $this->redirect('/verify') : $this->redirect('/verify/' . $code);
+        if ($code === '') {
+            return $this->view('public/verify', ['title' => 'Verify a report', 'result' => null, 'code' => '', 'error' => 'Enter the code printed on the report.'], 422);
+        }
+        return $this->redirect('/verify/' . $code);
     }
 
     public function verify(Request $request, string $code): Response
@@ -57,8 +60,13 @@ final class PlatformController extends Controller
     {
         return new Response((string) json_encode([
             'name' => 'Vitaliq', 'short_name' => 'Vitaliq', 'start_url' => url('/patient'), 'scope' => url('/'), 'display' => 'standalone',
-            'background_color' => '#eef2f5', 'theme_color' => '#13243a', 'lang' => 'en-IN',
-            'icons' => [['src' => url('/assets/img/favicon.svg'), 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any']],
+            'background_color' => '#fafaf7', 'theme_color' => '#fafaf7', 'lang' => 'en-IN',
+            'icons' => [
+                ['src' => url('/assets/img/favicon.svg'), 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any'],
+                ['src' => url('/assets/img/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => url('/assets/img/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => url('/assets/img/icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ],
         ], JSON_UNESCAPED_SLASHES), 200, ['Content-Type' => 'application/manifest+json']);
     }
 
