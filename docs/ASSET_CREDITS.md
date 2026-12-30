@@ -37,8 +37,9 @@ The public guidance pages are original summaries written for Vitaliq, paraphrasi
 
 ## Icons and images
 
-- The bell and person icons are hand-written inline SVG.
-- The favicon (`img/favicon.svg`) and the wordmark mark are original.
+- The icons (`src/Support/Icon.php`), the logo and the homepage's sample drawing are original, made for Vitaliq in SVG.
+- The app icons (`img/icon-*.png`, `img/apple-touch-icon.png`) are rendered from the same logo.
+- The homepage's app pictures (`img/app-*.webp`) are screenshots of this application with synthetic demo data.
 - The screenshots in `docs/screenshots` were taken of this application with synthetic demo data.
 - No stock photography or illustration is used.
 

@@ -1,8 +1,10 @@
 # Vitaliq
 
-**Health data, made meaningful.**
+<img src="public/assets/img/icon-192.png" width="64" alt="">
 
-Vitaliq is a healthcare and public-health platform written in PHP and MariaDB. A person asks for a test, a phlebotomist collects the sample, a laboratory records and releases the result, and the patient follows each step.
+**Follow every sample, from patient to public health.**
+
+Vitaliq connects patients, laboratories, public-health teams and administrators around one record. It is written in PHP and MariaDB. A person asks for a test, a phlebotomist collects the sample, a laboratory records and releases the result, and the patient follows each step.
 
 [Demo video (35 seconds)](https://github.com/obstinix/vitaliq/releases/download/v2.0.1/vitaliq-demo.mp4)
 
@@ -224,7 +226,7 @@ php bin/qa.php cover build/junit.xml
 
 Latest recorded results are in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md):
 
-- PHPUnit: 332 tests, all passing. PHPStan level 6: no errors.
+- PHPUnit: 345 tests, all passing. PHPStan level 6: no errors.
 - Node: 4 of 4 passing.
 - Regex suite: 115 of 115 passing after one real defect (DEF-004) was found and fixed.
 - All 151 catalogue cases executed.
@@ -265,6 +267,8 @@ What was verified, and how, is in [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHE
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Layers, request lifecycle, workflows |
 | [DATABASE](docs/DATABASE.md) | Tables, relationships, constraints |
 | [TECH_STACK_DECISIONS](docs/TECH_STACK_DECISIONS.md) | Libraries chosen and rejected |
+| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Direction, tokens, logo, buttons, icons and navigation |
+| [FEATURE_AUDIT](docs/FEATURE_AUDIT.md) | What has been checked in a browser, feature by feature |
 | [ASSET_CREDITS](docs/ASSET_CREDITS.md) | Fonts, libraries and data, with licences |
 | [ENVIRONMENT_SETUP](docs/ENVIRONMENT_SETUP.md) | Installing and running |
 | [TEST_PLAN](docs/TEST_PLAN.md), [TEST_CASES](docs/TEST_CASES.md), [TEST_EXECUTION_REPORT](docs/TEST_EXECUTION_REPORT.md), [BUG_REPORT](docs/BUG_REPORT.md) | STQA deliverables |

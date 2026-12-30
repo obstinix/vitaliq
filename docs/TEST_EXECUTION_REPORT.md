@@ -1,5 +1,23 @@
 # Test execution report
 
+## Public site, navigation and logo (30 Dec 2026)
+
+Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chrome. Synthetic demo data.
+
+| Check | Result |
+| --- | --- |
+| PHPUnit | @@ |
+| PHPStan level 6, lint, Node, `composer audit` | No errors, no errors, 4 of 4, no advisories |
+| Every menu page of six roles, plus the public pages | 107 pages. No server errors, script errors or horizontal overflow at 390 and 1440px |
+| Homepage at 320, 390, 768, 1024, 1200, 1440 and 1920px, in English, Hindi and Marathi | No overflow; the header stays on one line; touch targets are at least 44px (measured in English) |
+| Drawer, public site and app | Focus moves in and stays in; the page behind is inert and does not scroll or shift; Escape, cross, scrim and links close it; reversing half-way, growing to desktop, reduced motion and no JavaScript all work |
+| Every link on 20 public pages | 69 internal and 9 external links, none broken |
+| Every button on 20 public pages | 15 pressed. One did nothing: Verify with an empty code. Fixed, with a test |
+| axe-core, WCAG 2.2 A and AA, 22 pages at 390 and 1440px | Two issues found and fixed: map tile names, and a scrolling panel the keyboard could not reach |
+| Lighthouse, mobile, homepage | Performance 100, accessibility 100, best practices 100, SEO 100. LCP 1.1s, CLS 0. Run twice, through a local proxy that compresses as Apache does |
+
+Not covered: real phones, screen readers used by hand, Safari and Firefox.
+
 ## Browser review (26 Dec 2026)
 
 Every screen reachable by link was opened as a guest and as each of the six roles, at 1280, 820 and 375 px, with axe-core. The one-request workflow (submit, assign, collect, process, record, release, track) was run through the real pages.
