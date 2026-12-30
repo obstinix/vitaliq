@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 // Two sizes of the same journeys. One worker: they share one database and one PHP server.
 export default defineConfig({
   testDir: '.',
+  testIgnore: 'showcase.spec.js', // has its own settings: it needs no server or database
   workers: 1,
   timeout: 60_000,
   retries: 0,

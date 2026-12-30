@@ -1,0 +1,63 @@
+name: Showcase
+# Builds the static showcase, checks it in a browser and publishes it to GitHub Pages.
+# The built files are never committed. Nothing secret is used: no database, .env file or key.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: showcase
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: dom, mbstring, pdo_mysql
+          coverage: none
+      - run: php tools/showcase/build.php
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check it in a browser
+        run: |
+          npm ci --prefix tests/e2e
+          cd tests/e2e
+          npx playwright install --with-deps chromium
+          npx playwright test --config showcase.config.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/showcase
+      - name: See whether Pages is switched on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null) || type=off
+          if [ "$type" = workflow ]; then echo "on=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice title=Not published yet::Open Settings, Pages, and set Source to GitHub Actions. Then run this workflow again."; fi
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
