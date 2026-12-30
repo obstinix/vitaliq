@@ -8,7 +8,9 @@ test('a guest requests a test and tracks it', async ({ page }) => {
   watch(page);
   const person = stranger();
   await page.goto('/');
-  await main(page).getByRole('link', { name: 'Take a test' }).first().click();
+  // The first screen has no buttons of its own; the menu offers this from the first moment.
+  await page.locator('[data-drawer-open]').click();
+  await page.locator('#site-menu').getByRole('link', { name: 'Take a test' }).click();
   await page.locator('[name="full_name"]').fill(person.name);
   await page.locator('[name="date_of_birth"]').fill(person.birth);
   await page.locator('[name="mobile"]').fill(person.mobile);
@@ -133,4 +135,19 @@ test('an administrator removes a permission and it takes effect', async ({ brows
     await set('inherit');
   }
   expect((await lab.goto('/lab/inventory')).status()).toBe(200);
+});
+
+test('the menu on a dashboard can be reached: a sidebar on a desktop, a drawer on a phone', async ({ browser }, info) => {
+  for (const [name, path] of [['admin', '/admin'], ['arvind.rao', '/lab']]) {
+    const page = await as(browser, name, info);
+    await page.goto(path);
+    if (info.project.name === 'desktop') {
+      await expect(page.locator('.vq-nav')).toBeVisible();
+      continue;
+    }
+    await page.locator('[data-drawer-open]').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
 });

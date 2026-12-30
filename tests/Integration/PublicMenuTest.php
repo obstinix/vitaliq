@@ -63,7 +63,7 @@ final class PublicMenuTest extends HttpTestCase
     public function testTheFilmTellsTheRealWorkflow(): void
     {
         $html = $this->get('/')->body;
-        $film = $this->between($html, '<div class="film"', '<section class="section');
+        $film = $this->between($html, '<div class="film"', '<section class="after" id="environments"');
         $at = -1;
         foreach (['submitted', 'assigned', 'sample_collected', 'in_progress', 'completed', 'result_available'] as $status) {
             $next = strpos($film, '<p class="step">' . Labels::STATUSES[$status] . '</p>');

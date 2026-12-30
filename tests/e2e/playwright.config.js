@@ -12,6 +12,7 @@ export default defineConfig({
     channel: process.env.E2E_CHANNEL || undefined,
     trace: 'retain-on-failure',
     actionTimeout: 8_000,
+    launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.E2E_ANGLE ? [`--use-angle=${process.env.E2E_ANGLE}`] : [])] }, // WebGL without a graphics card
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
