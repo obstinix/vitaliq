@@ -226,8 +226,9 @@ php bin/qa.php cover build/junit.xml
 
 Latest recorded results are in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md):
 
-- PHPUnit: 345 tests, all passing. PHPStan level 6: no errors.
+- PHPUnit: 350 tests, all passing. PHPStan level 6: no errors.
 - Node: 4 of 4 passing.
+- Browser journeys ([tests/e2e](tests/e2e/README.md)): 4 journeys, each at desktop and phone size, all passing.
 - Regex suite: 115 of 115 passing after one real defect (DEF-004) was found and fixed.
 - All 151 catalogue cases executed.
 - Lighthouse accessibility: 100 on every audited page.
