@@ -13,6 +13,12 @@ Options -Indexes
     <FilesMatch "\.(css|js|woff2|svg|png|webp|avif|json)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
+    # A script imports others by plain name, with no version in the address. The
+    # browser therefore asks each time whether they changed, so that an update
+    # never mixes old and new files. Libraries carry their version in the name.
+    <FilesMatch "(?<!\.min)\.js$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>
 
 AddType image/webp .webp

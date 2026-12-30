@@ -52,7 +52,14 @@ final class PlatformController extends Controller
     public function serviceWorker(Request $request): Response
     {
         $js = (string) file_get_contents(VQ_ROOT . '/public/assets/js/sw.js');
-        $js = str_replace('__VERSION__', (string) filemtime(VQ_ROOT . '/public/assets/js/sw.js'), $js);
+        // Any changed script or style starts a new cache, so pages never mix old and new files.
+        $changed = [0];
+        foreach (['js/*.js', 'js/film/*.js', 'css/*.css'] as $files) {
+            foreach (glob(VQ_ROOT . '/public/assets/' . $files) ?: [] as $file) {
+                $changed[] = (int) filemtime($file);
+            }
+        }
+        $js = str_replace('__VERSION__', (string) max($changed), $js);
         return new Response($js, 200, ['Content-Type' => 'text/javascript; charset=UTF-8', 'Cache-Control' => 'no-cache', 'Service-Worker-Allowed' => url('/')]);
     }
 

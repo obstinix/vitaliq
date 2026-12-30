@@ -55,6 +55,8 @@ jobs:
           curl -fsS http://localhost:8080/api/health
           for u in / /statistics /test/new /login /assets/css/app.css; do [ "$(code $u)" = 200 ] || { echo "$u: $(code $u)"; exit 1; }; done
           for u in /.env /router.php /../src/bootstrap.php; do case "$(code $u)" in 403|404) ;; *) echo "$u is served"; exit 1;; esac; done
+          curl -sI http://localhost:8080/assets/js/drawer.js | grep -qi '^cache-control: no-cache' || { echo "Scripts imported by plain name must be revalidated"; exit 1; }
+          curl -sI http://localhost:8080/assets/vendor/gsap-3.15.0.min.js | grep -qi 'max-age=604800' || { echo "Versioned libraries should be cached"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
