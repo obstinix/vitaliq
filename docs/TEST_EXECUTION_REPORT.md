@@ -17,7 +17,7 @@ Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chro
 | Check | Result |
 | --- | --- |
 | PHPUnit | 358 tests, 2,342 assertions, all passing |
-| Browser tests, `tests/e2e` | 5 journeys and 7 film and menu tests, at desktop and phone size: 24 of 24 passing. The film tests also pass with software drawing, as in CI |
+| Browser tests, `tests/e2e` | 5 journeys and 8 film and menu tests, at desktop and phone size: 26 of 26 passing. The film tests also pass with software drawing, as in CI |
 | PHPStan level 6, lint, Node, `composer audit` | No errors, no errors, 4 of 4, no advisories |
 | Six lists filled past their old limits (`LongListsTest`) | Every row can be reached, sorted and searched |
 | Reminder job, with appointments booked in a browser | One reminder, once, for the appointment within 24 hours. None for a later one or a cancelled one |
@@ -27,7 +27,8 @@ Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chro
 | Every public page in the route table | All in the drawer, reachable at 320, 390, 768, 1024 and 1440px |
 | Text contrast over the moving picture | 2,317 lines measured in all chapters, at rest and part-way through a fade, at 1440, 1024, 390 and 320px. The tightest is 1.24 times the WCAG AA minimum. Words that are fading between chapters fall below it for a moment |
 | axe-core, WCAG 2.2 A and AA | One issue found and fixed: the phone Menu button had no name. None after |
-| Lighthouse, mobile, homepage with the film | Performance 99 to 100, accessibility 100, best practices 100, SEO 100. LCP 1.1s, CLS 0, blocking time 20 to 90ms. Run three times, on a laptop with a graphics card, through a local proxy that compresses as Apache does. Before the shaders were compiled in the background, performance was 71 to 73 |
+| Lighthouse, mobile, homepage with the film | Performance 99 to 100, accessibility 100, best practices 100, SEO 100. LCP 1.1 to 1.2s, CLS 0, blocking time 20 to 90ms. Run three times, on a laptop with a graphics card, through a local proxy that compresses as Apache does. Before the shaders were compiled in the background, performance was 71 to 73 |
+| Handover from the opening still to the film | The tube is in the same place, within 1px, at six sizes from 320 to 1920px |
 | Fast scrolling, forwards and backwards | 72 moments checked during sudden jumps. Never two chapters at once, and never the wrong header colours |
 | Graphics context lost three times | Rebuilt twice, then shown as sections at the same chapter |
 

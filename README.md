@@ -228,7 +228,7 @@ Latest recorded results are in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTI
 
 - PHPUnit: 358 tests, all passing. PHPStan level 6: no errors.
 - Node: 4 of 4 passing.
-- Browser journeys ([tests/e2e](tests/e2e/README.md)): 5 journeys and 7 film and menu tests, each at desktop and phone size, all passing.
+- Browser journeys ([tests/e2e](tests/e2e/README.md)): 5 journeys and 8 film and menu tests, each at desktop and phone size, all passing.
 - Regex suite: 115 of 115 passing after one real defect (DEF-004) was found and fixed.
 - All 151 catalogue cases executed.
 - Lighthouse accessibility: 100 on every audited page.

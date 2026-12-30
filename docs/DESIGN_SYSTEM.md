@@ -31,6 +31,7 @@ Rules that hold it together:
 
 | Situation | What people get |
 | --- | --- |
+| The scene is still being prepared (up to about 5 seconds on a first visit) | The opening's still, framed exactly as the camera will frame it, so nothing moves when the film takes over |
 | Reduced motion | One settled picture for each chapter. No drift, blur, cursor light or leaning buttons |
 | No WebGL 2, no graphics card, no JavaScript, or a device that is too slow while in use, even at low resolution | Ordinary sections, each with a still. The map is drawn from the same data as the scene |
 | Graphics context lost | Rebuilt up to twice, then sections |
