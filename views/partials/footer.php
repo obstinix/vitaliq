@@ -1,4 +1,4 @@
-<footer class="site-footer">
+<footer class="site-footer" data-tone="#0b2a21">
   <div class="wrap">
     <div class="footer-grid">
       <div>

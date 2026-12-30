@@ -101,8 +101,34 @@ export function initButtons() {
   }, { passive: true });
 }
 
+/* ----------------------------------------------------------------- tone */
+// Below the film, and on every other page, the bar takes the tone of the
+// section beneath it, and the tabs follow the four environments.
+const SECTIONS = { care: 'submitted', labs: 'testing', intelligence: 'map', control: 'recorded' };
+function initTone(bar, show) {
+  const parts = [...bar.children], dark = [...document.querySelectorAll('[data-tone]')], film = document.querySelector('[data-film]');
+  const places = Object.keys(SECTIONS).map((id) => document.getElementById(id)).filter(Boolean);
+  let queued = false;
+  const over = (el, y) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; };
+  function read() {
+    queued = false;
+    const y = bar.offsetHeight / 2;
+    const past = !film || document.documentElement.classList.contains('flat') || film.getBoundingClientRect().bottom < y;
+    bar.classList.toggle('is-past', past);
+    if (!past) { parts.forEach((p) => p.classList.remove('is-night')); return; }
+    const below = dark.find((el) => over(el, y));
+    parts.forEach((p) => p.classList.toggle('is-night', !!below));
+    if (below) bar.style.setProperty('--veil', below.dataset.tone); else bar.style.removeProperty('--veil');
+    show?.(SECTIONS[places.find((el) => over(el, window.innerHeight * 0.4))?.id]);
+  }
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(read); } };
+  window.addEventListener('scroll', ask, { passive: true }); window.addEventListener('resize', ask); read();
+}
+
 const nav = document.querySelector('[data-tabs]');
 const mark = document.querySelector('[data-bar] .logo');
 export const tabs = nav ? initTabs(nav) : null;
 export const logo = mark ? initLogo(mark) : null;
 if (nav) initButtons();
+const bar = document.querySelector('[data-bar]');
+if (bar) initTone(bar, tabs?.show);

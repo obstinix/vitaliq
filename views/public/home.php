@@ -9,12 +9,12 @@ $note = t('COVID-19, last {n} days.', ['n' => $mapDays]) . ' ' . (max(array_colu
 echo $view->partial('film', ['chapters' => $chapters, 'tiles' => $tiles, 'mapNote' => $note, 'currentUser' => $currentUser ?? null]);
 ?>
 
-<section class="section section--tint" id="environments" tabindex="-1" aria-labelledby="flow-title">
+<section class="after" id="environments" tabindex="-1" aria-labelledby="flow-title">
   <div class="wrap">
     <h2 id="flow-title">One record, four environments</h2>
     <p class="lede">Each team works in its own part of Vitaliq. The same record moves between them.</p>
     <div class="flow">
-      <svg class="flow__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 12V37H30M30 37H50M50 37H70V12M50 37V62H90"/></svg>
+      <svg class="flow__pipe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 2V34H61M61 3V80"/><path d="M1 5V34H61M61 6V78"/></svg>
       <ol>
         <li class="flow__step" data-lane="care" data-col="1"><b>Care</b> A patient asks for a test and gets a reference.</li>
         <li class="flow__step" data-lane="labs" data-col="2"><b>Labs</b> The sample is collected and its barcode recorded.</li>
@@ -27,31 +27,33 @@ echo $view->partial('film', ['chapters' => $chapters, 'tiles' => $tiles, 'mapNot
   </div>
 </section>
 
-<section class="section" id="care" aria-labelledby="care-title">
-  <div class="wrap env env--care">
-    <div class="env__shot env__shot--phone"><?= $shot('care', 780, 1560, 'The patient overview on a phone: a test in progress with its stages, and upcoming appointments.') ?></div>
-    <div class="env__text">
+<section class="after after--care" id="care" aria-labelledby="care-title">
+  <div class="wrap care">
+    <div class="care__text">
       <p class="env__name">Vitaliq Care</p>
       <h2 id="care-title">Patients see each step as it happens</h2>
-      <p class="lede">Request a test for yourself or a family member, follow it, and keep the results.</p>
-      <dl class="facts">
-        <div><dt><?= icon('tube') ?>Tests and results</dt><dd>Request, track and print. No account is needed for the first one.</dd></div>
-        <div><dt><?= icon('id') ?>Health passport</dt><dd>Blood group, allergies, conditions and immunisations in one place.</dd></div>
-        <div><dt><?= icon('qr') ?>QR health ID</dt><dd>A card you can show, and switch off when you like.</dd></div>
-        <div><dt><?= icon('family') ?>Family profiles</dt><dd>One sign-in for the people you look after.</dd></div>
+      <p class="lede">Ask for a test for yourself or a family member, follow it, and keep the results.</p>
+      <dl class="tubes">
+        <div><dt>Tests and results</dt><dd>Request, track and print. No account is needed for the first one.</dd></div>
+        <div><dt>Health passport</dt><dd>Blood group, allergies, conditions and immunisations in one place.</dd></div>
+        <div><dt>QR health ID</dt><dd>A card you can show, and switch off when you like.</dd></div>
+        <div><dt>Family profiles</dt><dd>One sign-in for the people you look after.</dd></div>
       </dl>
     </div>
+    <div class="stage stage--green"><div class="stage__phone"><?= $shot('care', 780, 1560, 'The patient overview on a phone: a test in progress with its stages, and upcoming appointments.') ?></div></div>
   </div>
 </section>
 
-<section class="section section--rule" id="labs" aria-labelledby="labs-title">
-  <div class="wrap env env--labs">
-    <div class="env__text">
-      <p class="env__name">Vitaliq Labs</p>
-      <h2 id="labs-title">No result leaves on one person’s word</h2>
+<section class="after after--labs" id="labs" data-tone="#04181c" aria-labelledby="labs-title">
+  <div class="wrap">
+    <div class="labs__head">
+      <div>
+        <p class="env__name">Vitaliq Labs</p>
+        <h2 id="labs-title">No result leaves on one person’s word</h2>
+      </div>
       <p class="lede">For laboratory orders, whoever enters a result cannot be the one who verifies it.</p>
     </div>
-    <div class="env__shot"><picture><source media="(max-width: 47.99rem)" srcset="<?= e(asset('img/app-labs-small.webp')) ?>" width="960" height="1100"><?= $shot('labs', 1600, 720, 'The laboratory verification queue: results waiting for a second person, each with its flag and who entered it.') ?></picture></div>
+    <div class="stage__desk"><picture><source media="(max-width: 47.99rem)" srcset="<?= e(asset('img/app-labs-small.webp')) ?>" width="960" height="1100"><?= $shot('labs', 1600, 720, 'The laboratory verification queue: results waiting for a second person, each with its flag and who entered it.') ?></picture></div>
     <ol class="trio">
       <li><strong>Scan</strong> Every tube has a barcode with a check digit, read by scanner, camera or keyboard.</li>
       <li><strong>Compare</strong> Values are checked against reference ranges for age and sex, and flagged when outside.</li>
@@ -60,34 +62,32 @@ echo $view->partial('film', ['chapters' => $chapters, 'tiles' => $tiles, 'mapNot
   </div>
 </section>
 
-<section class="section section--tint" id="intelligence" aria-labelledby="intel-title">
-  <div class="wrap">
-    <div class="env__head">
+<section class="after" id="intelligence" aria-labelledby="intel-title">
+  <div class="wrap intel">
+    <div class="intel__text">
       <p class="env__name">Vitaliq Intelligence</p>
       <h2 id="intel-title">See a rise early, and know how sure to be</h2>
       <p class="lede">Officers compare states, facilities and seasons. Rates come with their confidence intervals and their sources.</p>
     </div>
-    <div class="intel">
-      <figure class="intel__chart">
-        <div class="intel__bar">
-          <h3 id="who-chart-title">COVID-19 in India, reported to WHO each month</h3>
-          <div class="switch" data-measure-switch hidden role="group" aria-label="Show"><button type="button" aria-pressed="true" data-measure="new_cases">Cases</button><button type="button" aria-pressed="false" data-measure="new_deaths">Deaths</button></div>
-        </div>
-        <div class="chart" data-chart="monthly" data-source="who-monthly" role="img" aria-label="Bar chart of COVID-19 cases reported by India to WHO each month. The highest month was <?= e(fmt_date($peak['month'] . '-01', 'F Y')) ?>, with <?= fmt_number($peak['new_cases']) ?> cases."></div>
-        <?= json_script('who-monthly', $who['series']) ?>
-        <figcaption>Real data. <a href="<?= e($who['source_url']) ?>" rel="noopener" target="_blank">World Health Organization<span class="visually-hidden"> (opens in a new tab)</span></a>, <?= e($who['licence']) ?>. Downloaded <?= e(fmt_date($who['retrieved_on'])) ?>. WHO does not endorse Vitaliq. <a href="<?= e(url('/statistics')) ?>#who-title">Method and table</a></figcaption>
-      </figure>
-      <figure class="intel__map">
-        <?= $shot('map', 1000, 858, 'The state tile map: one square for each state and union territory, shaded by the share of tests that were positive.') ?>
-        <figcaption>The state map in Vitaliq, showing synthetic data.</figcaption>
-      </figure>
-    </div>
+    <figure class="intel__map">
+      <div class="stage stage--paper"><?= $shot('map', 1000, 858, 'The state tile map: one square for each state and union territory, shaded by the share of tests that were positive.') ?></div>
+      <figcaption>The officers’ map in Vitaliq, showing synthetic data.</figcaption>
+    </figure>
+    <figure class="intel__chart">
+      <div class="intel__bar">
+        <h3 id="who-chart-title">COVID-19 in India, reported to WHO each month</h3>
+        <div class="switch" data-measure-switch hidden role="group" aria-label="Show"><button type="button" aria-pressed="true" data-measure="new_cases">Cases</button><button type="button" aria-pressed="false" data-measure="new_deaths">Deaths</button></div>
+      </div>
+      <div class="chart" data-chart="monthly" data-source="who-monthly" role="img" aria-label="Bar chart of COVID-19 cases reported by India to WHO each month. The highest month was <?= e(fmt_date($peak['month'] . '-01', 'F Y')) ?>, with <?= fmt_number($peak['new_cases']) ?> cases."></div>
+      <?= json_script('who-monthly', $who['series']) ?>
+      <figcaption>Real data. <a href="<?= e($who['source_url']) ?>" rel="noopener" target="_blank">World Health Organization<span class="visually-hidden"> (opens in a new tab)</span></a>, <?= e($who['licence']) ?>. Downloaded <?= e(fmt_date($who['retrieved_on'])) ?>. WHO does not endorse Vitaliq. <a href="<?= e(url('/statistics')) ?>#who-title">Method and table</a></figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="section section--ink" id="control" aria-labelledby="control-title">
+<section class="after after--ink" id="control" data-tone="#0b2a21" aria-labelledby="control-title">
   <div class="wrap control">
-    <div>
+    <div class="control__head">
       <p class="env__name">Vitaliq Control</p>
       <h2 id="control-title">Who can see what, and who did what</h2>
       <p>Administrators run the network from here. This is what is built today.</p>
@@ -102,21 +102,21 @@ echo $view->partial('film', ['chapters' => $chapters, 'tiles' => $tiles, 'mapNot
   </div>
 </section>
 
-<section class="section" aria-labelledby="try-title">
+<section class="after" aria-labelledby="try-title">
   <div class="wrap split">
     <div>
-      <h2 id="try-title">Try it now</h2>
-      <p class="muted">These open the working system. It is a demonstration, so please don’t enter real personal details.</p>
+      <h2 id="try-title">Look around the working system</h2>
+      <p class="muted">It is a demonstration, so please don’t enter real personal details.</p>
     </div>
     <ul class="doors">
-      <?php foreach ([['/test/new', 'Take a test', 'Get a reference straight away, without an account.', 'plus'], ['/track', 'Track a test', 'Use a reference, mobile number and date of birth.', 'search'], ['/verify', 'Verify a report', 'Check that a printed report is genuine.', 'shield'], ['/developers', 'Developers', 'A versioned JSON API and read-only FHIR R4 resources.', 'code']] as [$href, $label, $about, $ic]): ?>
+      <?php foreach ([['/verify', 'Verify a report', 'Check that a printed report is genuine.', 'shield'], ['/statistics', 'Statistics', 'Live counts from this system, and historical data from WHO.', 'bars'], ['/developers', 'Developers', 'A versioned JSON API and read-only FHIR R4 resources.', 'code']] as [$href, $label, $about, $ic]): ?>
         <li><a href="<?= e(url($href)) ?>"><?= icon($ic) ?><span><strong><?= e(t($label)) ?></strong><?= e($about) ?></span><?= icon('arrow-right', 'icon doors__go') ?></a></li>
       <?php endforeach; ?>
     </ul>
   </div>
 </section>
 
-<section class="section section--rule" aria-labelledby="health-title">
+<section class="after after--health" aria-labelledby="health-title">
   <div class="wrap">
     <div class="callout callout--urgent callout--112">
       <h2>In an emergency in India, call <a href="tel:112">112</a></h2>

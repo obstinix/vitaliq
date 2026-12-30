@@ -150,7 +150,7 @@ function drawMonthly(container, data) {
 
   const peak = rows.reduce((a, b) => (b.cases > a.cases ? b : a), rows[0]);
   const teal = css('--data-3');
-  const coral = css('--data-4');
+  const coral = css('--amber');
   const bars = svg.append('g').selectAll('rect').data(rows).join('rect')
     .attr('x', (d) => x(d.month))
     .attr('width', x.bandwidth())

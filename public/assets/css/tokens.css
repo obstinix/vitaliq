@@ -87,7 +87,7 @@
   --focus: #125a45;
 }
 /* On the film's dark sets the bar, drawer and chapters take these until daylight reaches them. */
-.js:not(.flat) .page-home :is(.logo, .bar-tabs, .bar__end, .drawer--site, .film):not(.day, .day *, .site-footer *, .section *),
+.js:not(.flat) .page-home :is(.bar .logo, .bar-tabs, .bar__end, .drawer--site, .film):not(.day), .bar .is-night,
 :not(.js) .page-home .ch:not(.ch--available, .ch--map, .ch--begin), .flat .page-home .ch:not(.ch--available, .ch--map, .ch--begin) {
   color-scheme: dark;
   --ink: #f3f7f3; --soft: rgb(243 247 243 / 0.78); --ink-2: var(--soft); --green: #a5f0d6;
