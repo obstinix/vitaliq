@@ -67,13 +67,13 @@ function paintColours() {
     el.classList.toggle('day', t >= 5.72 || (open > 0 && Math.abs(x - centre) < reach));
   });
 }
-function paintChapters() {
+function paintChapters() { // on a phone the words sit at the foot of the screen, so they travel less
   chapters.forEach((c, n) => {
     const d = t - n, end = (n === 0 && d < 0) || (n === last && d > 0), a = end ? 1 : 1 - smooth(0.2, 0.36, Math.abs(d));
     c.classList.toggle('is-on', a > 0.01);
     if (a <= 0.01) { put(c, '--a', '0'); return; }
     put(c, '--a', a.toFixed(3));
-    put(c, '--y', calm.matches ? '0px' : px(-Math.sign(d) * (1 - a) * 46));
+    put(c, '--y', calm.matches ? '0px' : px(-Math.sign(d) * (1 - a) * (innerWidth < 760 ? 14 : 46)));
     put(c, '--blur', a > 0.985 || calm.matches ? '0px' : px((1 - a) * 9));
   });
   const at = Math.round(t);

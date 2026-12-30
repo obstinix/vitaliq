@@ -233,6 +233,8 @@ export class FilmScene {
     L.back.copy(A.back).lerp(B.back, k); L.halo.copy(A.halo).lerp(B.halo, k); L.rim.copy(A.rim).lerp(B.rim, k);
     const g = dawn ? door : k; L.key = mix(A.key, B.key, g); L.field = mix(A.field, B.field, k); L.shaft = mix(A.shaft, B.shaft, g); L.rack = mix(A.rack, B.rack, smooth(0.05, 0.6, f));
     for (const n in A.cam) L.cam[n] = still ? mix(A.cam[n], B.cam[n], k) : through(P.cam[n], A.cam[n], B.cam[n], N.cam[n], f);
+    // Between the map and the last chapter there are no words: the picture takes the middle until they arrive.
+    if (i === 7 && !this.tall && !still) L.cam.side -= 0.5 * smooth(0.3, 0.5, f) * (1 - smooth(0.5, 0.72, f));
     const day = this.day = Math.max(L.field, door), dark = 1 - day;
     u.uTime.value = this.time; u.uField.value = L.field; u.uDoor.value = door; u.uShaft.value = L.shaft; u.uCursor.value = this.swing; u.uKeyCol.value.setRGB(1, 0.99, 0.96).multiplyScalar(L.key);
     u.uGlow.value = mix(1.25, 1, day); u.uLabelLight.value = mix(1.15, 1, day); u.uTable.value.setRGB(0.60, 0.625, 0.59).multiplyScalar(mix(0.05, 1, day)).lerp(L.halo, dark * 0.35);
