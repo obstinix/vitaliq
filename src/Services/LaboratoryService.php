@@ -7,6 +7,7 @@ namespace Vitaliq\Services;
 use RuntimeException;
 use Vitaliq\Core\App;
 use Vitaliq\Core\Database;
+use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Validator;
 
 /**
@@ -41,6 +42,16 @@ final class LaboratoryService
         'unlabelled' => 'Unlabelled', 'mislabelled' => 'Mislabelled', 'leaked' => 'Leaked in transit', 'delayed_transport' => 'Delayed transport', 'other' => 'Other',
     ];
     public const FLAGS = ['normal' => 'Normal', 'low' => 'Low', 'high' => 'High', 'critical_low' => 'Critically low', 'critical_high' => 'Critically high', 'abnormal' => 'Abnormal'];
+
+    /** Sort keys accepted from the address, and the fixed SQL each one means. "" is the working order: most urgent first. */
+    public const ORDER_SORTS = [
+        '' => "FIELD(o.priority, 'stat', 'urgent', 'routine'), o.created_at DESC, o.id DESC",
+        'order' => 'o.order_no {dir}', 'patient' => 'p.full_name {dir}, o.id DESC', 'status' => 'o.status {dir}, o.id DESC', 'ordered' => 'o.created_at {dir}, o.id {dir}',
+    ];
+    public const SAMPLE_SORTS = [
+        '' => "FIELD(o.priority, 'stat', 'urgent', 'routine'), s.created_at DESC, s.id DESC",
+        'barcode' => 's.barcode {dir}', 'patient' => 'p.full_name {dir}, s.id DESC', 'order' => 'o.order_no {dir}, s.id DESC', 'stage' => 's.status {dir}, s.id DESC', 'created' => 's.created_at {dir}, s.id {dir}',
+    ];
 
     public function __construct(private readonly App $app)
     {
@@ -337,7 +348,7 @@ final class LaboratoryService
     /**
      * @return array{rows:list<array<string,mixed>>,total:int}
      */
-    public function orders(string $status = '', string $q = '', int $page = 1, int $perPage = 25): array
+    public function orders(string $status = '', string $q = '', int $page = 1, int $perPage = 25, string $sort = ''): array
     {
         $where = ['1=1'];
         $params = [];
@@ -360,7 +371,7 @@ final class LaboratoryService
                     (SELECT COUNT(*) FROM lab_order_items i WHERE i.order_id = o.id AND i.flag IN ('critical_low','critical_high')) AS critical
                FROM lab_orders o JOIN patients p ON p.id = o.patient_id
               WHERE {$w}
-              ORDER BY FIELD(o.priority, 'stat', 'urgent', 'routine'), o.created_at DESC LIMIT :lim OFFSET :off",
+              ORDER BY " . Sort::sql($sort, self::ORDER_SORTS) . ' LIMIT :lim OFFSET :off',
             $params + ['lim' => $perPage, 'off' => max(0, ($page - 1) * $perPage)]
         );
         return ['rows' => $rows, 'total' => $total];
@@ -405,26 +416,33 @@ final class LaboratoryService
         );
     }
 
-    /** @return array{rows:list<array<string,mixed>>,counts:array<string,int>} */
-    public function samples(string $status = ''): array
+    /** @return array{rows:list<array<string,mixed>>,counts:array<string,int>,total:int} */
+    public function samples(string $status = '', string $q = '', int $page = 1, int $perPage = 25, string $sort = ''): array
     {
         $params = [];
-        $where = '';
+        $where = ['1=1'];
         if (isset(self::SAMPLE_STATUSES[$status])) {
-            $where = 'WHERE s.status = :st';
+            $where[] = 's.status = :st';
             $params['st'] = $status;
         }
+        $q = trim($q);
+        if ($q !== '') {
+            $like = '%' . Database::likeEscape($q) . '%';
+            $where[] = '(s.barcode LIKE :q1 OR p.full_name LIKE :q2 OR o.order_no LIKE :q3)';
+            $digits = (string) preg_replace('/\D/', '', $q); // barcodes are printed in groups of four
+            $params += ['q1' => strlen($digits) >= 4 ? '%' . $digits . '%' : $like, 'q2' => $like, 'q3' => $like];
+        }
+        $from = 'FROM lab_samples s JOIN lab_orders o ON o.id = s.order_id JOIN patients p ON p.id = o.patient_id WHERE ' . implode(' AND ', $where);
+        $total = (int) $this->app->db->value("SELECT COUNT(*) {$from}", $params);
         $rows = $this->app->db->all(
-            "SELECT s.*, o.order_no, o.priority, p.full_name FROM lab_samples s JOIN lab_orders o ON o.id = s.order_id
-               JOIN patients p ON p.id = o.patient_id {$where}
-              ORDER BY FIELD(o.priority, 'stat', 'urgent', 'routine'), s.created_at DESC LIMIT 200",
-            $params
+            "SELECT s.*, o.order_no, o.priority, p.full_name {$from} ORDER BY " . Sort::sql($sort, self::SAMPLE_SORTS) . ' LIMIT :lim OFFSET :off',
+            $params + ['lim' => $perPage, 'off' => max(0, ($page - 1) * $perPage)]
         );
         $counts = array_fill_keys(array_keys(self::SAMPLE_STATUSES), 0);
         foreach ($this->app->db->all('SELECT status, COUNT(*) AS n FROM lab_samples GROUP BY status') as $r) {
             $counts[$r['status']] = (int) $r['n'];
         }
-        return ['rows' => $rows, 'counts' => $counts];
+        return ['rows' => $rows, 'counts' => $counts, 'total' => $total];
     }
 
     /**

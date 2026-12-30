@@ -7,6 +7,7 @@ namespace Vitaliq\Services;
 use Vitaliq\Core\App;
 use Vitaliq\Core\Database;
 use Vitaliq\Support\Labels;
+use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Rules;
 
 /**
@@ -21,9 +22,11 @@ final class ReportService
     private const SORTS = [
         'newest' => 'r.submitted_at DESC, r.id DESC',
         'oldest' => 'r.submitted_at ASC, r.id ASC',
-        'preferred' => 'r.preferred_date ASC, r.id ASC',
-        'reference' => 'r.reference ASC',
-        'patient' => 'p.full_name ASC, r.id DESC',
+        'preferred' => 'r.preferred_date {dir}, r.id ASC',
+        'reference' => 'r.reference {dir}',
+        'patient' => 'p.full_name {dir}, r.id DESC',
+        'submitted' => 'r.submitted_at {dir}, r.id {dir}',
+        'status' => 'r.status {dir}, r.id DESC',
     ];
 
     public function __construct(private readonly App $app)
@@ -80,7 +83,7 @@ final class ReportService
         if ($state !== '' && !preg_match('/^[A-Z]{2}$/', $state)) {
             $state = '';
         }
-        $sort = array_key_exists($get('sort'), self::SORTS) ? $get('sort') : 'newest';
+        $sort = Sort::clean($get('sort'), self::SORTS, 'newest');
 
         return [
             'reference' => $reference, 'name' => $name, 'mobile' => $mobile, 'from' => $from, 'to' => $to,
@@ -157,7 +160,7 @@ final class ReportService
             'SELECT r.id, r.reference, r.test_type, r.status, r.submitted_at, r.preferred_date, r.preferred_slot,
                     r.collection_mode, r.city, r.state_code, p.full_name, p.mobile, ph.full_name AS phlebotomist_name,
                     ph.employee_code, tr.outcome, tr.released_at
-             ' . self::FROM . " {$where} ORDER BY " . self::SORTS[$f['sort']] . ' LIMIT :lim OFFSET :off',
+             ' . self::FROM . " {$where} ORDER BY " . Sort::sql($f['sort'], self::SORTS, 'newest') . ' LIMIT :lim OFFSET :off',
             $params + ['lim' => $perPage, 'off' => ($page - 1) * $perPage]
         );
         return ['rows' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage, 'pages' => $pages];
@@ -187,7 +190,7 @@ final class ReportService
             'SELECT r.reference, r.submitted_at, p.full_name, p.mobile, r.test_type, r.reason, r.collection_mode,
                     r.city, r.state_code, r.preferred_date, r.preferred_slot, r.status, ph.employee_code,
                     ph.full_name AS phlebotomist_name, tr.outcome, tr.released_at
-             ' . self::FROM . " {$where} ORDER BY " . self::SORTS[$f['sort']] . ' LIMIT :lim',
+             ' . self::FROM . " {$where} ORDER BY " . Sort::sql($f['sort'], self::SORTS, 'newest') . ' LIMIT :lim',
             $params + ['lim' => self::EXPORT_LIMIT]
         );
         $out = fopen('php://temp', 'r+');

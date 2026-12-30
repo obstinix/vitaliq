@@ -95,6 +95,6 @@ $fe = $f['errors'];
 <?php if ($result['rows'] === []): ?>
   <div class="empty"><h2>No requests match these filters</h2><p>Widen the date range or clear some filters.</p></div>
 <?php else: ?>
-  <?= $view->partial('admin-requests-table', ['rows' => $result['rows']]) ?>
+  <?= $view->partial('admin-requests-table', ['rows' => $result['rows'], 'sort' => $f['sort'], 'path' => '/admin/reports', 'query' => array_diff_key($query, ['sort' => 1, 'page' => 1])]) ?>
   <?= $view->partial('pagination', ['total' => $result['total'], 'page' => $result['page'], 'perPage' => $result['per_page'], 'path' => '/admin/reports', 'query' => $query]) ?>
 <?php endif; ?>

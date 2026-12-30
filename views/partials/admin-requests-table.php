@@ -1,13 +1,15 @@
 <?php
-/** Admin list of requests. Expects $rows. */
+/** Admin list of requests. Expects $rows, and $sort, $path and $query for headings that sort. */
 use Vitaliq\Support\Labels;
+
+$th = static fn (string $label, string $key): string => sort_heading($label, $key, $sort, $path, $query);
 ?>
 <div class="table-wrap">
   <table class="table table--stack">
     <thead>
       <tr>
-        <th scope="col">Reference</th><th scope="col">Patient</th><th scope="col">Test</th><th scope="col">Submitted</th>
-        <th scope="col">Preferred</th><th scope="col">Location</th><th scope="col">Phlebotomist</th><th scope="col">Status</th>
+        <?= $th('Reference', 'reference') . $th('Patient', 'patient') ?><th scope="col">Test</th><?= $th('Submitted', 'submitted') . $th('Preferred', 'preferred') ?>
+        <th scope="col">Location</th><th scope="col">Phlebotomist</th><?= $th('Status', 'status') ?>
       </tr>
     </thead>
     <tbody>

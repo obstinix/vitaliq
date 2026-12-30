@@ -42,6 +42,6 @@ $query = ['status' => $tab, 'reference' => $filters['reference'], 'name' => $fil
     <p><?= $tab === 'submitted' ? 'New requests from patients will appear here.' : 'Try another status or clear the search.' ?></p>
   </div>
 <?php else: ?>
-  <?= $view->partial('admin-requests-table', ['rows' => $result['rows']]) ?>
-  <?= $view->partial('pagination', ['total' => $result['total'], 'page' => $result['page'], 'perPage' => $result['per_page'], 'path' => '/admin/requests', 'query' => $query]) ?>
+  <?= $view->partial('admin-requests-table', ['rows' => $result['rows'], 'sort' => $filters['sort'], 'path' => '/admin/requests', 'query' => $query]) ?>
+  <?= $view->partial('pagination', ['total' => $result['total'], 'page' => $result['page'], 'perPage' => $result['per_page'], 'path' => '/admin/requests', 'query' => $query + ['sort' => $filters['sort']]]) ?>
 <?php endif; ?>

@@ -201,3 +201,20 @@ function icon(string $name, string $class = 'icon'): string
 {
     return \Vitaliq\Support\Icon::svg($name, $class);
 }
+
+/**
+ * A table heading that sorts by its column. $sort is the current choice:
+ * "name" ascending, "-name" descending. The list's service decides which
+ * keys exist, so nothing from the address reaches SQL.
+ *
+ * @param array<string,scalar|null> $query filters to keep
+ */
+function sort_heading(string $label, string $key, string $sort, string $path, array $query = [], string $class = ''): string
+{
+    $on = ltrim($sort, '-') === $key;
+    $down = $on && str_starts_with($sort, '-');
+    $state = $on ? ($down ? 'descending' : 'ascending') : 'none';
+    return '<th scope="col" aria-sort="' . $state . '"' . ($class !== '' ? ' class="' . e($class) . '"' : '') . '>'
+        . '<a class="sort" href="' . e(url($path, ['sort' => $on && !$down ? '-' . $key : $key] + $query)) . '">' . e($label)
+        . icon('chevron-down', 'icon sort__mark') . '</a></th>';
+}

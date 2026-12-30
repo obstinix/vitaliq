@@ -10,6 +10,7 @@ use Vitaliq\Core\Response;
 use Vitaliq\Services\AuditLog;
 use Vitaliq\Services\PhlebotomistService;
 use Vitaliq\Services\UserAdminService;
+use Vitaliq\Support\Sort;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
@@ -21,7 +22,8 @@ final class AdminUserController extends Controller
         $search = mb_substr($request->query('q'), 0, 80);
         return $this->view('admin/users', [
             'title' => 'Users',
-            'list' => $this->app->service(UserAdminService::class)->list($role, $search, $this->page($request)),
+            'list' => $this->app->service(UserAdminService::class)->list($role, $search, $this->page($request), 25, $sort = Sort::clean($request->query('sort'), UserAdminService::SORTS)),
+            'sort' => $sort,
             'role' => $role,
             'search' => $search,
             'page' => $this->page($request),

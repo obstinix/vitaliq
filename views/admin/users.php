@@ -36,7 +36,7 @@
 <?php else: ?>
   <div class="table-wrap">
     <table class="table table--stack">
-      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Last sign-in</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><?php foreach (['name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'seen' => 'Last sign-in'] as $key => $label): ?><?= sort_heading($label, $key, $sort, '/admin/users', ['q' => $search, 'role' => $role]) ?><?php endforeach; ?><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody>
         <?php foreach ($list['rows'] as $u): ?>
           <tr>
@@ -49,6 +49,9 @@
               <?php if ((int) $u['has_password'] === 0): ?><br><span class="small muted">Invitation pending</span><?php endif; ?>
             </td>
             <td data-label="Actions">
+              <?php if (!in_array($u['role'], ['patient', 'admin'], true) && app()->can('admin.rbac')): ?>
+                <a class="btn btn--quiet btn--small" href="<?= e(url('/admin/users/' . (int) $u['id'] . '/permissions')) ?>">Permissions<span class="visually-hidden"> for <?= e($u['full_name']) ?></span></a>
+              <?php endif; ?>
               <?php if ((int) $u['id'] !== (int) $currentUser['id']): ?>
                 <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . (int) $u['id'] . '/toggle')) ?>">
                   <?= csrf_field() ?>
@@ -67,5 +70,5 @@
       </tbody>
     </table>
   </div>
-  <?= $view->partial('pagination', ['total' => $list['total'], 'page' => $page, 'perPage' => 25, 'path' => '/admin/users', 'query' => ['q' => $search, 'role' => $role]]) ?>
+  <?= $view->partial('pagination', ['total' => $list['total'], 'page' => $page, 'perPage' => 25, 'path' => '/admin/users', 'query' => ['q' => $search, 'role' => $role, 'sort' => $sort]]) ?>
 <?php endif; ?>

@@ -1,10 +1,13 @@
 <?php
 use Vitaliq\Services\LaboratoryService;
+
+$keep = ['q' => $q, 'status' => $status];
+$th = static fn (string $label, string $key, string $class = ''): string => sort_heading($label, $key, $sort, '/lab/orders', $keep, $class);
 ?>
 <div class="app-head">
   <div>
     <h1>Test orders</h1>
-    <p><?= (int) $data['total'] ?> <?= $status !== '' && isset(LaboratoryService::ORDER_STATUSES[$status]) ? strtolower(LaboratoryService::ORDER_STATUSES[$status]) : '' ?> orders<?= $q !== '' ? ' matching “' . e($q) . '”' : '' ?>. STAT and urgent orders are listed first.</p>
+    <p><?= (int) $data['total'] ?> <?= $status !== '' && isset(LaboratoryService::ORDER_STATUSES[$status]) ? strtolower(LaboratoryService::ORDER_STATUSES[$status]) : '' ?> orders<?= $q !== '' ? ' matching “' . e($q) . '”' : '' ?>. <?= $sort === '' ? ' STAT and urgent orders are listed first.' : '' ?></p>
   </div>
   <a class="btn btn--primary" href="<?= e(url('/lab/orders/new')) ?>">New test order</a>
 </div>
@@ -21,7 +24,7 @@ use Vitaliq\Services\LaboratoryService;
 <?php else: ?>
   <div class="table-wrap">
     <table class="table table--stack">
-      <thead><tr><th scope="col">Order</th><th scope="col">Patient</th><th scope="col">Priority</th><th scope="col" class="num">Tests done</th><th scope="col">Status</th><th scope="col" class="num">Ordered</th></tr></thead>
+      <thead><tr><?= $th('Order', 'order') . $th('Patient', 'patient') ?><th scope="col">Priority</th><th scope="col" class="num">Tests done</th><?= $th('Status', 'status') . $th('Ordered', 'ordered', 'num') ?></tr></thead>
       <tbody>
         <?php foreach ($data['rows'] as $o): ?>
           <tr>
@@ -36,5 +39,5 @@ use Vitaliq\Services\LaboratoryService;
       </tbody>
     </table>
   </div>
-  <?= $view->partial('pagination', ['page' => $page, 'total' => $data['total'], 'perPage' => 25, 'path' => '/lab/orders', 'query' => ['q' => $q, 'status' => $status]]) ?>
+  <?= $view->partial('pagination', ['page' => $page, 'total' => $data['total'], 'perPage' => 25, 'path' => '/lab/orders', 'query' => $keep + ['sort' => $sort]]) ?>
 <?php endif; ?>

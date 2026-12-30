@@ -8,6 +8,7 @@ use Vitaliq\Auth\PasswordTokens;
 use Vitaliq\Core\App;
 use Vitaliq\Core\Database;
 use Vitaliq\Support\Labels;
+use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Validator;
 
 /**
@@ -19,12 +20,18 @@ final class UserAdminService
     private const COLUMNS = 'u.id, u.role, u.full_name, u.email, u.mobile, u.is_active, u.last_login_at, u.created_at,
                              (u.password_hash IS NOT NULL) AS has_password';
 
+    /** Sort keys accepted from the address. "" is newest first. */
+    public const SORTS = [
+        '' => 'u.created_at DESC, u.id DESC',
+        'name' => 'u.full_name {dir}, u.id', 'email' => 'u.email {dir}', 'role' => 'u.role {dir}, u.full_name', 'seen' => 'u.last_login_at {dir}, u.id',
+    ];
+
     public function __construct(private readonly App $app)
     {
     }
 
     /** @return array{rows:list<array<string,mixed>>,total:int} */
-    public function list(string $role, string $search, int $page, int $perPage = 25): array
+    public function list(string $role, string $search, int $page, int $perPage = 25, string $sort = ''): array
     {
         $where = [];
         $params = [];
@@ -40,7 +47,7 @@ final class UserAdminService
         $sql = $where === [] ? '' : 'WHERE ' . implode(' AND ', $where);
         $total = (int) $this->app->db->value("SELECT COUNT(*) FROM users u {$sql}", $params);
         $rows = $this->app->db->all(
-            'SELECT ' . self::COLUMNS . " FROM users u {$sql} ORDER BY u.created_at DESC, u.id DESC LIMIT :lim OFFSET :off",
+            'SELECT ' . self::COLUMNS . " FROM users u {$sql} ORDER BY " . Sort::sql($sort, self::SORTS) . ' LIMIT :lim OFFSET :off',
             $params + ['lim' => $perPage, 'off' => max(0, ($page - 1) * $perPage)]
         );
         return ['rows' => $rows, 'total' => $total];

@@ -13,6 +13,7 @@ use Vitaliq\Services\LabResourcesService;
 use Vitaliq\Services\PatientService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
+use Vitaliq\Support\Sort;
 
 /** Laboratory workspace (features 11-20). Routes require role lab or admin plus a lab.* permission. */
 final class LabController extends Controller
@@ -65,7 +66,10 @@ final class LabController extends Controller
     public function samples(Request $request): Response
     {
         $status = $request->query('status');
-        return $this->screen('samples', 'Samples', ['data' => $this->lab()->samples($status), 'status' => $status]);
+        $q = $request->query('q');
+        $sort = Sort::clean($request->query('sort'), LaboratoryService::SAMPLE_SORTS);
+        $page = $this->page($request);
+        return $this->screen('samples', 'Samples', ['data' => $this->lab()->samples($status, $q, $page, 25, $sort), 'status' => $status, 'q' => $q, 'sort' => $sort, 'page' => $page]);
     }
 
     public function scanForm(Request $request): Response
@@ -139,8 +143,9 @@ final class LabController extends Controller
     public function orders(Request $request): Response
     {
         $status = $request->query('status');
+        $sort = Sort::clean($request->query('sort'), LaboratoryService::ORDER_SORTS);
         return $this->screen('orders', 'Test orders', [
-            'data' => $this->lab()->orders($status, $request->query('q'), $this->page($request)),
+            'data' => $this->lab()->orders($status, $request->query('q'), $this->page($request), 25, $sort), 'sort' => $sort,
             'status' => $status, 'q' => $request->query('q'), 'page' => $this->page($request),
         ]);
     }

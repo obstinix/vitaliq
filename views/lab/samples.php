@@ -2,26 +2,33 @@
 use Vitaliq\Services\LaboratoryService;
 
 $c = $data['counts'];
+$keep = ['status' => $status, 'q' => $q];
+$th = static fn (string $label, string $key, string $class = ''): string => sort_heading($label, $key, $sort, '/lab/samples', $keep, $class);
 ?>
 <div class="app-head">
   <div>
     <h1>Samples</h1>
-    <p><?= $status !== '' && isset(LaboratoryService::SAMPLE_STATUSES[$status]) ? count($data['rows']) . ' ' . strtolower(LaboratoryService::SAMPLE_STATUSES[$status]) : array_sum($c) . ' samples in total' ?>.</p>
+    <p><?= fmt_number($data['total']) ?> <?= (int) $data['total'] === 1 ? 'sample' : 'samples' ?><?= $status !== '' && isset(LaboratoryService::SAMPLE_STATUSES[$status]) ? ' ' . strtolower(LaboratoryService::SAMPLE_STATUSES[$status]) : '' ?><?= $q !== '' ? ' matching “' . e($q) . '”' : '' ?>.</p>
   </div>
   <a class="btn btn--primary" href="<?= e(url('/lab/scan')) ?>">Scan a barcode</a>
 </div>
 <nav class="tabs" aria-label="Sample stage">
-  <a href="<?= e(url('/lab/samples')) ?>"<?= $status === '' ? ' aria-current="page"' : '' ?>>All</a>
+  <a href="<?= e(url('/lab/samples', ['q' => $q])) ?>"<?= $status === '' ? ' aria-current="page"' : '' ?>>All</a>
   <?php foreach (LaboratoryService::SAMPLE_STATUSES as $k => $l): ?>
-    <a href="<?= e(url('/lab/samples', ['status' => $k])) ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?> <span class="count"><?= (int) $c[$k] ?></span></a>
+    <a href="<?= e(url('/lab/samples', ['status' => $k, 'q' => $q])) ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?> <span class="count"><?= (int) $c[$k] ?></span></a>
   <?php endforeach; ?>
 </nav>
+<form class="filter-bar" method="get" action="<?= e(url('/lab/samples')) ?>" role="search" aria-label="Samples">
+  <input type="hidden" name="status" value="<?= e($status) ?>">
+  <div class="field"><label for="f-q">Barcode, patient or order</label><input class="input" id="f-q" name="q" value="<?= e($q) ?>" maxlength="60"></div>
+  <div class="filter-bar__actions"><button class="btn btn--secondary" type="submit">Search</button><?php if ($q !== ''): ?><a class="btn btn--quiet" href="<?= e(url('/lab/samples', ['status' => $status])) ?>">Clear</a><?php endif; ?></div>
+</form>
 <?php if ($data['rows'] === []): ?>
-  <p class="empty">No samples in this stage.</p>
+  <p class="empty"><?= $q !== '' ? 'No samples match. Try part of the barcode or the patient’s name.' : 'No samples in this stage.' ?></p>
 <?php else: ?>
   <div class="table-wrap">
     <table class="table table--stack">
-      <thead><tr><th scope="col">Barcode</th><th scope="col">Patient</th><th scope="col">Specimen</th><th scope="col">Order</th><th scope="col">Stage</th><th scope="col" class="num">Created</th></tr></thead>
+      <thead><tr><?= $th('Barcode', 'barcode') . $th('Patient', 'patient') ?><th scope="col">Specimen</th><?= $th('Order', 'order') . $th('Stage', 'stage') . $th('Created', 'created', 'num') ?></tr></thead>
       <tbody>
         <?php foreach ($data['rows'] as $s): ?>
           <tr>
@@ -36,4 +43,5 @@ $c = $data['counts'];
       </tbody>
     </table>
   </div>
+  <?= $view->partial('pagination', ['page' => $page, 'total' => $data['total'], 'perPage' => 25, 'path' => '/lab/samples', 'query' => $keep + ['sort' => $sort]]) ?>
 <?php endif; ?>
