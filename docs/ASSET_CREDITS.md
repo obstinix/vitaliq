@@ -22,6 +22,7 @@ The display and interface faces were chosen from the [Awwwards free fonts collec
 | --- | --- | --- | --- | --- |
 | GSAP core | 3.15.0 | npm `gsap` | GreenSock "Standard 'no charge' license" (<https://gsap.com/standard-license>) | `vendor/gsap-3.15.0.min.js` (licence header retained) |
 | GSAP ScrollTrigger | 3.15.0 | npm `gsap` | Same | `vendor/ScrollTrigger-3.15.0.min.js` |
+| Three.js (subset, with UnrealBloomPass) | 0.185.1 | npm `three`, bundled with esbuild 0.25.10 (`tools/three-film`) | MIT | `vendor/three-film-0.185.1.min.js`; licence in `vendor/licenses/LICENSE-three.txt` |
 | D3 modules (selection 3.0.0, scale 4.0.2, shape 3.2.0, axis 3.0.0, array 3.2.4, time-format 4.1.0, transition 3.0.1, plus dependencies) | v7 family | npm, bundled with esbuild 0.25.10 (`tools/d3-bundle`) | ISC; d3-ease is BSD-3-Clause | `vendor/d3-vitaliq-7.min.js`; licences in `vendor/licenses/` |
 
 ## Data
@@ -37,7 +38,8 @@ The public guidance pages are original summaries written for Vitaliq, paraphrasi
 
 ## Icons and images
 
-- The icons (`src/Support/Icon.php`), the logo and the homepage's sample drawing are original, made for Vitaliq in SVG.
+- The icons (`src/Support/Icon.php`), and the logo are original, made for Vitaliq in SVG.
+- The homepage's scene is generated in code. It uses no models, textures or HDR images from elsewhere. The stills (`img/film/*.webp`) are pictures of it.
 - The app icons (`img/icon-*.png`, `img/apple-touch-icon.png`) are rendered from the same logo.
 - The homepage's app pictures (`img/app-*.webp`) are screenshots of this application with synthetic demo data.
 - The screenshots in `docs/screenshots` were taken of this application with synthetic demo data.

@@ -19,7 +19,7 @@ Baseline: `cc514d0` (`v2.0.1`), audited 30 December 2026 with synthetic demo dat
 - PHPUnit: 332 tests, 1,748 assertions, all passing. JavaScript: 4 of 4. PHPStan, lint, runtime check and `composer audit`: clean.
 
 - Forty actions were then carried out in a browser on a copy of the demo database. Examples: a QR card opened and then refused after it was revoked; a document uploaded, downloaded unchanged, refused to another patient and found encrypted on disk; two-step sign-in with a generated code; an import previewed, added and rolled back; an API key used and then refused after it was revoked; the patient overview read offline.
-- Four end-to-end journeys run on desktop and phone sizes, in `tests/e2e`.
+- Five end-to-end journeys and the film's tests run on desktop and phone sizes, in `tests/e2e`.
 
 ## Not checked
 
