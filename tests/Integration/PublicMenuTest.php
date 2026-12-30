@@ -46,6 +46,24 @@ final class PublicMenuTest extends HttpTestCase
         }
     }
 
+    /** Read from the route table, so a new public page cannot be forgotten. */
+    public function testEveryPublicPageIsInTheDrawer(): void
+    {
+        // Not destinations: files for browsers, data for other systems (api, fhir), and pages that only follow from another one.
+        $not = ['/', '/offline', '/sw.js', '/manifest.webmanifest', '/login/verify', '/forgot-password'];
+        $pages = [];
+        foreach ($this->app->router->list() as $r) {
+            $open = array_diff($r['middleware'], ['guest']) === [];
+            if ($r['method'] === 'GET' && $open && !str_contains($r['pattern'], '{') && !preg_match('~^/(api|fhir)/~', $r['pattern']) && !in_array($r['pattern'], $not, true)) {
+                $pages[] = $r['pattern'];
+            }
+        }
+        $this->assertContains('/contact', $pages);
+        $this->assertContains('/register', $pages);
+        $links = $this->links($this->between($this->get('/symptoms')->body, 'id="site-menu"', '<main'));
+        $this->assertSame([], array_values(array_diff($pages, $links)), 'Public pages missing from the drawer');
+    }
+
     public function testTheHeaderKeepsItsActionsForTheEndOfTheFilm(): void
     {
         $this->assertStringContainsString('data-late', $this->between($this->get('/')->body, '<header class="bar"', '</header>'));

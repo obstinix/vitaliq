@@ -221,6 +221,7 @@ return [
     'No state has enough tests to show yet.' => 'दाखवण्याइतक्या चाचण्या अजून कोणत्याही राज्यात नाहीत.',
     'Counted from this system’s own records.' => 'याच प्रणालीच्या नोंदींवरून मोजलेले.',
     'Chapters' => 'प्रकरणे',
+    'Create an account' => 'खाते तयार करा',
     'Take a test' => 'चाचणी करा',
     'Close' => 'बंद करा',
     'All pages' => 'सर्व पृष्ठे',

@@ -55,6 +55,12 @@ $account = $user === null ? [url('/login'), t('Sign in')] : [url(app()->auth()->
         <?php endforeach; ?>
       </ul>
     <?php endforeach; ?>
+    <h2><?= e(t('Your account')) ?></h2>
+    <ul class="drawer__two">
+      <?php if ($user === null): ?><li><a href="<?= e(url('/register')) ?>"<?= $here('/register') ?>><?= e(t('Create an account')) ?></a></li><?php endif; ?>
+      <li><a href="<?= e(url('/contact')) ?>"<?= $here('/contact') ?>><?= e(t('Contact and help')) ?></a></li>
+      <li><a href="<?= e(url('/privacy')) ?>"<?= $here('/privacy') ?>><?= e(t('Your information')) ?></a></li>
+    </ul>
     <a class="drawer__112" href="tel:112"><?= icon('phone') ?><?= e(t('Emergency in India: call 112')) ?></a>
     <?= $view->partial('lang-form', ['id' => 'lang-select-menu', 'path' => $path, 'showLabel' => true]) ?>
   </nav>

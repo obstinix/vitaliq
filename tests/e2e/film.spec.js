@@ -111,7 +111,7 @@ test('the menu holds every public destination from the first moment', async ({ p
   await page.goto('/');
   await page.locator('[data-drawer-open]').click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
-  for (const name of ['Take a test', 'Track a test', 'Verify a report', 'Sign in', 'Care', 'Labs', 'Intelligence', 'Control', 'COVID-19', 'Symptoms', 'Prevention', 'About tests', 'Questions', 'Announcements', 'Community', 'Statistics', 'Developers']) {
+  for (const name of ['Take a test', 'Track a test', 'Verify a report', 'Sign in', 'Care', 'Labs', 'Intelligence', 'Control', 'COVID-19', 'Symptoms', 'Prevention', 'About tests', 'Questions', 'Announcements', 'Community', 'Statistics', 'Developers', 'Create an account', 'Contact and help', 'Your information']) {
     await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(menu.getByRole('link', { name: /112/ })).toHaveAttribute('href', 'tel:112');

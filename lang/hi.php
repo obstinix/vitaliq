@@ -221,6 +221,7 @@ return [
     'No state has enough tests to show yet.' => 'दिखाने लायक जाँचें अभी किसी राज्य में नहीं हैं।',
     'Counted from this system’s own records.' => 'इसी प्रणाली के रिकॉर्ड से गिना गया।',
     'Chapters' => 'अध्याय',
+    'Create an account' => 'खाता बनाएँ',
     'Take a test' => 'जाँच करवाएँ',
     'Close' => 'बंद करें',
     'All pages' => 'सभी पृष्ठ',
