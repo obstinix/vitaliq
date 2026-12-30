@@ -91,6 +91,23 @@ There are no open product defects.
 - **Fix.** Block layout with a positioned marker.
 - **Re-test.** Visual check.
 
+### DEF-022: the Docker setup had no demo data
+
+- **Expected.** `docker compose up` loads synthetic demo data and prints the sign-ins, as the README says.
+- **Actual.** The container runs as `production`, where the seeders refuse to run. The start script joined the commands with `&&`, so the refusal was ignored and the site started empty. CI passed, because it checked only that pages open.
+- **Fix.** With `DEMO_DATA=1`, only the two seed commands run as `local`, one per line, so a failure stops the container. The seeders' own production guard is unchanged.
+- **Re-test.** CI now signs in with the demo accounts and runs the browser journeys against the container.
+
+### DEF-023: an empty verification code was ignored
+
+- **Actual.** Pressing Verify with nothing typed reloaded the page without a word.
+- **Fix.** The form says what is missing. `AdvancedFeaturesTest::testAnEmptyVerificationCodeIsExplained`.
+
+### DEF-024: lab samples beyond 200 could not be found
+
+- **Actual.** The list stopped at 200 with no notice, search or paging.
+- **Fix.** Server-side search, sorting and paging. `EnvironmentTest::testLabListsSortSearchAndIgnoreUnknownSorts`.
+
 ### DEF-012 to DEF-014: security audit of 23 Oct 2026
 
 See [SECURITY_AUDIT_2026-10-23.md](SECURITY_AUDIT_2026-10-23.md) for steps, fixes and regression tests (`AbuseLimitsTest`, `RuntimeCheckTest`).
