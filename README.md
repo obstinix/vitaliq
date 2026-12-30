@@ -256,7 +256,7 @@ What was verified, and how, is in [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHE
 - **Limited clinical reference data.** The medicine interaction list is a small documented sample, not a licensed database. Laboratory reference ranges are editable defaults that each laboratory must verify.
 - **Translations are partial.** Hindi and Marathi cover the shell, navigation, patient overview, preferences and public header, and need a native-speaker review.
 - **FHIR is a read-only subset** and is not certified.
-- **Not hosted.** There is no public instance: it needs a PHP host and a database, and static hosts such as Vercel or GitHub Pages cannot run it. Behind a proxy that ends HTTPS, set `SESSION_SECURE_COOKIE=true`. Statistics are platform data (synthetic in the demo) plus a dated WHO snapshot, not a live feed.
+- **Not hosted.** There is no public instance of the application, only a [static showcase](tools/showcase/README.md) of its homepage: the application needs a PHP host and a database, and static hosts such as Vercel or GitHub Pages cannot run it. Behind a proxy that ends HTTPS, set `SESSION_SECURE_COOKIE=true`. Statistics are platform data (synthetic in the demo) plus a dated WHO snapshot, not a live feed.
 - **ASCII email addresses only.** Internationalised email addresses are rejected; this is documented in the rule tester.
 - Further known gaps are listed in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md#known-limitations).
 

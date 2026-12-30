@@ -42,6 +42,7 @@ The public guidance pages are original summaries written for Vitaliq, paraphrasi
 - The homepage's scene is generated in code. It uses no models, textures or HDR images from elsewhere. The stills (`img/film/*.webp`) are pictures of it.
 - The app icons (`img/icon-*.png`, `img/apple-touch-icon.png`) are rendered from the same logo.
 - The homepage's app pictures (`img/app-*.webp`) are screenshots of this application with synthetic demo data.
+- The showcase's tour (`tools/showcase/img`) uses screenshots of this application with synthetic demo data, with the account block hidden.
 - The screenshots in `docs/screenshots` were taken of this application with synthetic demo data.
 - No stock photography or illustration is used.
 

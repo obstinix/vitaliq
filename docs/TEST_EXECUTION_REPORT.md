@@ -1,5 +1,15 @@
 # Test execution report
 
+## Static showcase (30 Dec 2026)
+
+| Check | Result |
+| --- | --- |
+| `tests/e2e/showcase.spec.js`, served under `/vitaliq/` | 8 tests at desktop and phone size, 16 of 16 passing: the film, links, tour, menu, reduced motion, no WebGL, no JavaScript, and widths from 320 to 1920px |
+| Built from a clean copy, without `.env` or `vendor` | Identical to the local build |
+| Links to other sites | 8, all working |
+| axe-core, WCAG 2.2 A and AA, at 1440, 390 and 320px | None |
+| Search of the built files for keys, settings and demo accounts | None found |
+
 ## The sample's film (30 Dec 2026)
 
 Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chrome. Synthetic demo data.
