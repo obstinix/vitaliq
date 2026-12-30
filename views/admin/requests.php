@@ -32,7 +32,7 @@ $query = ['status' => $tab, 'reference' => $filters['reference'], 'name' => $fil
   </div>
   <div class="filter-bar__actions">
     <button class="btn btn--primary btn--small" type="submit">Search</button>
-    <a class="btn btn--ghost btn--small" href="<?= e(url('/admin/requests', ['status' => $tab])) ?>">Clear</a>
+    <a class="btn btn--quiet btn--small" href="<?= e(url('/admin/requests', ['status' => $tab])) ?>">Clear</a>
   </div>
 </form>
 

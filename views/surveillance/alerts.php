@@ -67,7 +67,7 @@ $fmtRule = static function (array $r) use ($methods): string {
         <ul class="rows">
           <?php foreach ($rules as $r): ?>
             <li><span class="grow"><?= e($diseases[$r['disease']] ?? $r['disease']) ?> · <?= e($r['state_name'] ?? 'each state') ?><span class="sub"><?= e($fmtRule($r)) ?></span></span>
-              <form method="post" action="<?= e(url('/surveillance/alerts/rules/' . (int) $r['id'] . '/toggle')) ?>"><?= csrf_field() ?><button class="btn btn--ghost btn--small" type="submit"><?= (int) $r['is_active'] === 1 ? 'Pause' : 'Resume' ?></button></form></li>
+              <form method="post" action="<?= e(url('/surveillance/alerts/rules/' . (int) $r['id'] . '/toggle')) ?>"><?= csrf_field() ?><button class="btn btn--quiet btn--small" type="submit"><?= (int) $r['is_active'] === 1 ? 'Pause' : 'Resume' ?></button></form></li>
           <?php endforeach; ?>
         </ul>
       <?php endif; ?>

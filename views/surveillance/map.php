@@ -34,7 +34,7 @@ usort($ranked, static fn ($a, $b) => ($b['rate'] ?? -1) <=> ($a['rate'] ?? -1) ?
         <?php [$r, $c] = $pos[$t['code']] ?? [6, 7]; ?>
         <a class="r<?= $r ?> c<?= $c ?>" data-level="<?= (int) $t['level'] ?>" href="<?= e(url('/surveillance', ['disease' => $disease, 'days' => $days, 'state' => $t['code']])) ?>"
            title="<?= e($t['name'] . ': ' . ($t['rate'] === null ? $t['tests'] . ' tests' : number_format($t['rate'] * 100, 1) . '% of ' . $t['tests'] . ' tests')) ?>"
-           aria-label="<?= e($t['name'] . ', ' . ($t['rate'] === null ? 'fewer than 10 tests' : number_format($t['rate'] * 100, 1) . ' percent positive of ' . $t['tests'] . ' tests')) ?>"><?= e($t['code']) ?></a>
+           aria-label="<?= e($t['code'] . ', ' . $t['name'] . ', ' . ($t['rate'] === null ? 'fewer than 10 tests' : number_format($t['rate'] * 100, 1) . ' percent positive of ' . $t['tests'] . ' tests')) ?>"><?= e($t['code']) ?></a>
       <?php endforeach; ?>
     </div>
   </section>

@@ -1,5 +1,5 @@
 <section class="wrap section">
-  <p class="eyebrow"><span class="num">Track</span> Request status</p>
+  <p class="eyebrow">Request status</p>
   <h1 class="mb-5"><span class="ref"><?= e($request['reference']) ?></span></h1>
   <div class="split split--even">
     <div class="stack">

@@ -9,7 +9,7 @@ $peak = array_reduce($who['series'], static fn ($c, $r) => $c === null || $r['ne
 ?>
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Data</span> Testing statistics</p>
+    <p class="eyebrow">Testing statistics</p>
     <h1>Numbers with their provenance.</h1>
     <p class="lede">Two different sources, kept clearly apart: activity on this Vitaliq platform, and historical national data that India reported to WHO.</p>
   </div>
@@ -17,7 +17,7 @@ $peak = array_reduce($who['series'], static fn ($c, $r) => $c === null || $r['ne
 
 <section class="section" aria-labelledby="platform-title">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">01</span> Vitaliq platform</p>
+    <p class="eyebrow">Vitaliq platform</p>
     <h2 id="platform-title">Requests in this database</h2>
     <div class="callout callout--note mb-5">
       <p><strong>Not official statistics.</strong> These figures are counted live from requests stored in this Vitaliq installation<?= $summary['demo_seeded_at'] ? ', which contains synthetic demonstration records seeded on ' . e(fmt_date($summary['demo_seeded_at'])) : '' ?>. Last change: <?= e(fmt_datetime($summary['updated_at'])) ?>.</p>
@@ -93,7 +93,7 @@ $peak = array_reduce($who['series'], static fn ($c, $r) => $c === null || $r['ne
 
 <section class="section section--tint" aria-labelledby="who-title">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">02</span> Historical context</p>
+    <p class="eyebrow">Historical context</p>
     <h2 id="who-title">India: cases reported to WHO, by month</h2>
     <p class="lede">From the first reports in 2020 to the latest month with reported cases (<?= e(fmt_date($peak ? end($who['series'])['month'] . '-01' : null, 'F Y')) ?>). The largest monthly total was <?= fmt_number($peak['new_cases']) ?> in <?= e(fmt_date($peak['month'] . '-01', 'F Y')) ?>.</p>
 

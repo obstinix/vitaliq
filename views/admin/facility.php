@@ -25,7 +25,7 @@ $open = (int) $f['is_active'] === 1;
       <ul class="rows">
         <?php foreach ($staff as $s): ?>
           <li><span class="grow"><?= e($s['full_name']) ?><span class="sub"><?= e(Labels::get(Labels::ROLES, $s['role'])) ?></span></span>
-            <form method="post" action="<?= e(url('/admin/facilities/' . (int) $f['id'] . '/staff')) ?>"><?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int) $s['id'] ?>"><button class="btn btn--ghost btn--small" name="action" value="remove" type="submit">Remove</button></form></li>
+            <form method="post" action="<?= e(url('/admin/facilities/' . (int) $f['id'] . '/staff')) ?>"><?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int) $s['id'] ?>"><button class="btn btn--quiet btn--small" name="action" value="remove" type="submit">Remove</button></form></li>
         <?php endforeach; ?>
       </ul>
     <?php endif; ?>

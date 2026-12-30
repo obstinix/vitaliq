@@ -58,7 +58,7 @@
               <?php if ((int) $u['has_password'] === 0 && $u['role'] !== 'patient' && (int) $u['is_active'] === 1): ?>
                 <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . (int) $u['id'] . '/reinvite')) ?>">
                   <?= csrf_field() ?>
-                  <button class="btn btn--ghost btn--small" type="submit">New link</button>
+                  <button class="btn btn--quiet btn--small" type="submit">New link</button>
                 </form>
               <?php endif; ?>
             </td>

@@ -92,7 +92,7 @@ $self = $profile['rel'] === 'self';
               <time class="end num" datetime="<?= e($i['given_on']) ?>"><?= e($i['given_on']) ?></time>
               <form method="post" action="<?= e(url('/patient/passport/immunisations/' . (int) $i['id'] . '/delete')) ?>">
                 <?= csrf_field() ?><?= profile_field($profile) ?>
-                <button class="btn btn--ghost btn--small" type="submit" aria-label="Remove <?= e($i['vaccine']) ?>">Remove</button>
+                <button class="btn btn--quiet btn--small" type="submit" aria-label="Remove <?= e($i['vaccine']) ?>">Remove</button>
               </form>
             </li>
           <?php endforeach; ?>

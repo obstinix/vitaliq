@@ -12,7 +12,7 @@ $faqs = [
 ?>
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Help</span> Frequently asked questions</p>
+    <p class="eyebrow">Frequently asked questions</p>
     <h1>Answers before you ask.</h1>
   </div>
 </header>

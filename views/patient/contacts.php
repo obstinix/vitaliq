@@ -18,9 +18,9 @@
             <span class="grow"><?= e($c['full_name']) ?> <?= (int) $c['is_primary'] === 1 ? '<span class="status status--active">Primary</span>' : '' ?><span class="sub"><?= e($c['relationship']) ?></span></span>
             <span class="num"><?= e(format_mobile($c['mobile'])) ?></span>
             <?php if ((int) $c['is_primary'] !== 1): ?>
-              <form method="post" action="<?= e(url('/patient/contacts/' . (int) $c['id'] . '/primary')) ?>"><?= csrf_field() ?><?= profile_field($profile) ?><button class="btn btn--ghost btn--small" type="submit">Make primary</button></form>
+              <form method="post" action="<?= e(url('/patient/contacts/' . (int) $c['id'] . '/primary')) ?>"><?= csrf_field() ?><?= profile_field($profile) ?><button class="btn btn--quiet btn--small" type="submit">Make primary</button></form>
             <?php endif; ?>
-            <form method="post" action="<?= e(url('/patient/contacts/' . (int) $c['id'] . '/delete')) ?>"><?= csrf_field() ?><?= profile_field($profile) ?><button class="btn btn--ghost btn--small" type="submit" aria-label="Remove <?= e($c['full_name']) ?>">Remove</button></form>
+            <form method="post" action="<?= e(url('/patient/contacts/' . (int) $c['id'] . '/delete')) ?>"><?= csrf_field() ?><?= profile_field($profile) ?><button class="btn btn--quiet btn--small" type="submit" aria-label="Remove <?= e($c['full_name']) ?>">Remove</button></form>
           </li>
         <?php endforeach; ?>
       </ul>

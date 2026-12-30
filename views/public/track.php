@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Track</span> Follow a request</p>
+    <p class="eyebrow">Follow a request</p>
     <h1>Where is my test?</h1>
     <p class="lede">Enter the three details exactly as you gave them. All three must match, so nobody can look up a result with a reference alone.</p>
   </div>

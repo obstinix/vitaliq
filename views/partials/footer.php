@@ -2,34 +2,24 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <?= $view->partial('wordmark', []) ?>
-        <p class="mt-4">Health data, made meaningful. Public COVID-19 information and a testing workflow you can follow from request to result.</p>
+        <?= $view->partial('logo', []) ?>
+        <p class="mt-4">One record that follows a sample from the patient to the laboratory and on to public health.</p>
       </div>
-      <nav aria-label="Information">
-        <h2>Information</h2>
-        <ul>
-          <li><a href="<?= e(url('/covid-19')) ?>">COVID-19 overview</a></li>
-          <li><a href="<?= e(url('/symptoms')) ?>">Symptoms and warning signs</a></li>
-          <li><a href="<?= e(url('/prevention')) ?>">Prevention</a></li>
-          <li><a href="<?= e(url('/faq')) ?>">Questions</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Testing">
-        <h2>Testing</h2>
-        <ul>
-          <li><a href="<?= e(url('/testing')) ?>">How testing works</a></li>
-          <li><a href="<?= e(url('/test/new')) ?>">Request a test</a></li>
-          <li><a href="<?= e(url('/track')) ?>">Track a test</a></li>
-          <li><a href="<?= e(url('/statistics')) ?>">Statistics</a></li>
-        </ul>
-      </nav>
+      <?php foreach (\Vitaliq\Support\Navigation::PUBLIC as $group => $links): ?>
+        <nav aria-label="<?= e(t($group)) ?>">
+          <h2><?= e(t($group)) ?></h2>
+          <ul>
+            <?php foreach ($links as [$href, $label]): ?><li><a href="<?= e(url($href)) ?>"><?= e(t($label)) ?></a></li><?php endforeach; ?>
+          </ul>
+        </nav>
+      <?php endforeach; ?>
       <nav aria-label="Vitaliq">
-        <h2>Vitaliq</h2>
+        <h2><?= e(t('Your account')) ?></h2>
         <ul>
-          <li><a href="<?= e(url('/announcements')) ?>">Announcements</a></li>
-          <li><a href="<?= e(url('/community')) ?>">Community</a></li>
-          <li><a href="<?= e(url('/contact')) ?>">Contact and help</a></li>
-          <li><a href="<?= e(url('/privacy')) ?>">Your information</a></li>
+          <li><a href="<?= e(url('/test/new')) ?>"><?= e(t('Request a test')) ?></a></li>
+          <li><a href="<?= e(url('/login')) ?>"><?= e(t('Sign in')) ?></a></li>
+          <li><a href="<?= e(url('/contact')) ?>"><?= e(t('Contact and help')) ?></a></li>
+          <li><a href="<?= e(url('/privacy')) ?>"><?= e(t('Your information')) ?></a></li>
         </ul>
       </nav>
     </div>

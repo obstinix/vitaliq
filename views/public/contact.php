@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Help</span> Contact and help</p>
+    <p class="eyebrow">Contact and help</p>
     <h1>Getting help, quickly.</h1>
   </div>
 </header>

@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Policy</span> Your information</p>
+    <p class="eyebrow">Your information</p>
     <h1>What we collect, and why.</h1>
     <p class="lede">Vitaliq asks only for what is needed to collect a sample, process a test and return the result to the right person.</p>
   </div>

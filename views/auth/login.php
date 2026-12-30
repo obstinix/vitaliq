@@ -1,6 +1,6 @@
 <div class="auth-shell">
   <aside class="auth-aside">
-    <p class="eyebrow"><span class="num">Vitaliq</span> Welcome back</p>
+    <p class="eyebrow">Welcome back</p>
     <h2>Your tests, in one place.</h2>
     <p>Patients see every request and result. Staff see the work assigned to them. Everyone sees exactly what they are allowed to, and no more.</p>
   </aside>

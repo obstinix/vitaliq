@@ -7,7 +7,7 @@ use Vitaliq\Services\AssistantService;
     <p><?= $providerName === null ? 'The assistant is not switched on for this service. Emergency guidance below still works.' : 'Answers come from ' . e($providerName) . '. It cannot see your records.' ?></p>
   </div>
   <?php if ($history !== []): ?>
-    <form method="post" action="<?= e(url('/patient/assistant/clear')) ?>"><?= csrf_field() ?><button class="btn btn--ghost" type="submit">Delete conversation</button></form>
+    <form method="post" action="<?= e(url('/patient/assistant/clear')) ?>"><?= csrf_field() ?><button class="btn btn--quiet" type="submit">Delete conversation</button></form>
   <?php endif; ?>
 </div>
 <p class="disclaimer"><?= e(AssistantService::DISCLAIMER) ?></p>

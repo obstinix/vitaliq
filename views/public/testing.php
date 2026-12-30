@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Guide</span> Testing information</p>
+    <p class="eyebrow">Testing information</p>
     <h1>Choosing a test, and reading the result.</h1>
     <p class="lede">Vitaliq offers the two kinds of test used to find a current infection: a laboratory molecular test (RT-PCR) and a rapid antigen test.</p>
   </div>
@@ -23,7 +23,7 @@
 
   <div class="split split--even mt-6">
     <section aria-labelledby="repeat">
-      <p class="eyebrow"><span class="num">A</span> After a negative antigen test</p>
+      <p class="eyebrow">After a negative antigen test</p>
       <h2 id="repeat">Test again</h2>
       <p>A single negative antigen test can miss an infection. The US FDA guidance summarised by CDC is:</p>
       <ul>
@@ -33,7 +33,7 @@
       <p>A molecular (RT-PCR) test can be used to confirm an antigen result.</p>
     </section>
     <section aria-labelledby="recent">
-      <p class="eyebrow"><span class="num">B</span> After a recent infection</p>
+      <p class="eyebrow">After a recent infection</p>
       <h2 id="recent">Results can stay positive</h2>
       <p>Molecular tests can remain positive for up to 90 days after an infection, even after recovery. If you tested positive in the past 90 days, CDC advises using an antigen test to check for a new infection. Without symptoms in the first 30 days, testing is generally not recommended.</p>
       <p class="muted">Vitaliq offers only the two test types used to detect a current infection.</p>
@@ -41,7 +41,7 @@
   </div>
 
   <section class="mt-6" aria-labelledby="sample">
-    <p class="eyebrow"><span class="num">C</span> Giving a sample</p>
+    <p class="eyebrow">Giving a sample</p>
     <h2 id="sample">Before your collection</h2>
     <ol class="ledger">
       <li><span class="ledger__num">01</span><div><h3>Keep your reference ready</h3><p>The phlebotomist will confirm your name and reference before collecting the sample.</p></div></li>

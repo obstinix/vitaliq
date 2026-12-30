@@ -19,7 +19,7 @@
             <td data-label="Rows" class="num"><?= fmt_number($b['rows_count']) ?></td>
             <td data-label="Size" class="num"><?= e(number_format((int) $b['size_bytes'] / 1024, 0)) ?> KB</td>
             <td data-label="Written" class="num"><?= e(fmt_datetime($b['created_at'])) ?></td>
-            <td data-label="Download"><a class="btn btn--ghost btn--small" href="<?= e(url('/admin/backups/' . (int) $b['id'])) ?>">Download</a></td>
+            <td data-label="Download"><a class="btn btn--quiet btn--small" href="<?= e(url('/admin/backups/' . (int) $b['id'])) ?>">Download</a></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

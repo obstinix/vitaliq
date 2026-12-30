@@ -1,7 +1,7 @@
 <?php use Vitaliq\Support\Labels; ?>
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Voices</span> Community</p>
+    <p class="eyebrow">Community</p>
     <h1>Experiences and feedback.</h1>
     <p class="lede">Share what helped, what confused you, or how Vitaliq could work better. A moderator reviews every comment before it is published.</p>
   </div>

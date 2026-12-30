@@ -35,7 +35,7 @@
           <input class="input" id="note-<?= (int) $c['id'] ?>" name="note" maxlength="300" placeholder="Note (optional)">
           <?php if ($c['status'] !== 'approved'): ?><button class="btn btn--primary btn--small" name="decision" value="approve">Approve</button><?php endif; ?>
           <?php if ($c['status'] !== 'rejected'): ?><button class="btn btn--secondary btn--small" name="decision" value="reject">Reject</button><?php endif; ?>
-          <?php if ($c['status'] !== 'spam'): ?><button class="btn btn--ghost btn--small" name="decision" value="spam">Mark spam</button><?php endif; ?>
+          <?php if ($c['status'] !== 'spam'): ?><button class="btn btn--quiet btn--small" name="decision" value="spam">Mark spam</button><?php endif; ?>
         </form>
       </li>
     <?php endforeach; ?>

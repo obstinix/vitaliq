@@ -1,6 +1,6 @@
 <div class="wrap wrap--narrow section">
   <?php if (!$valid): ?>
-    <p class="eyebrow"><span class="num">Account</span> Link unavailable</p>
+    <p class="eyebrow">Link unavailable</p>
     <h1>This link can’t be used</h1>
     <?php if (isset($errors['form'])): ?><div class="callout callout--urgent" role="alert"><p><?= e($errors['form']) ?></p></div><?php endif; ?>
     <p class="lede">Reset and invitation links work once and expire. The link may have been used already, replaced by a newer one, or expired.</p>
@@ -10,7 +10,7 @@
     </div>
   <?php else: ?>
     <form class="form stack" method="post" action="<?= e(url('/reset-password/' . $token)) ?>" novalidate data-validate data-once>
-      <p class="eyebrow"><span class="num">Account</span> <?= $record['purpose'] === 'invite' ? 'Welcome to Vitaliq' : 'Password reset' ?></p>
+      <p class="eyebrow"><?= $record['purpose'] === 'invite' ? 'Welcome to Vitaliq' : 'Password reset' ?></p>
       <h1><?= e($title) ?></h1>
       <p class="lede">For <strong><?= e($record['email']) ?></strong>. After saving, you will be signed out everywhere and can sign in with the new password.</p>
       <?= $view->partial('error-summary', ['errors' => $errors]) ?>

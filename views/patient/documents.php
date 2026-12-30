@@ -27,8 +27,8 @@ $size = static fn (int $b): string => $b >= 1048576 ? number_format($b / 1048576
                 <td data-label="Size" class="num"><?= e($size((int) $d['size_bytes'])) ?></td>
                 <td data-label="Added" class="num"><?= e(fmt_date($d['created_at'], 'Y-m-d')) ?></td>
                 <td data-label="Actions" class="cluster">
-                  <a class="btn btn--ghost btn--small" href="<?= e(url('/patient/documents/' . (int) $d['id'], profile_query($profile))) ?>">Download</a>
-                  <form method="post" action="<?= e(url('/patient/documents/' . (int) $d['id'] . '/delete')) ?>"><?= csrf_field() ?><?= profile_field($profile) ?><button class="btn btn--ghost btn--small" type="submit" aria-label="Delete <?= e($d['title']) ?>">Delete</button></form>
+                  <a class="btn btn--quiet btn--small" href="<?= e(url('/patient/documents/' . (int) $d['id'], profile_query($profile))) ?>">Download</a>
+                  <form method="post" action="<?= e(url('/patient/documents/' . (int) $d['id'] . '/delete')) ?>"><?= csrf_field() ?><?= profile_field($profile) ?><button class="btn btn--quiet btn--small" type="submit" aria-label="Delete <?= e($d['title']) ?>">Delete</button></form>
                 </td>
               </tr>
             <?php endforeach; ?>

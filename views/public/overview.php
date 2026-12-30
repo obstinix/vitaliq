@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Guide</span> COVID-19 overview</p>
+    <p class="eyebrow">COVID-19 overview</p>
     <h1>What COVID-19 is, and how it spreads.</h1>
     <p class="lede">A short, sourced summary for people deciding whether to test, and for anyone caring for someone at higher risk.</p>
   </div>

@@ -48,7 +48,7 @@ $f = $filters;
   </div>
   <div class="filter-bar__actions">
     <button class="btn btn--primary btn--small" type="submit">Filter</button>
-    <a class="btn btn--ghost btn--small" href="<?= e(url('/qa/cases')) ?>">Reset</a>
+    <a class="btn btn--quiet btn--small" href="<?= e(url('/qa/cases')) ?>">Reset</a>
   </div>
 </form>
 

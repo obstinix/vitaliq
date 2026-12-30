@@ -19,7 +19,7 @@
                 <td data-label="Rule"><?= e($r['name']) ?><span class="sub"><?= e($events[$r['event']][0] ?? $r['event']) ?><?= $r['match_value'] ? ' · when ' . e($r['match_value']) : '' ?></span></td>
                 <td data-label="Tells"><?= e($r['recipient_name'] ?? ($roles[$r['recipient_role']] ?? '—')) ?></td>
                 <td data-label="Fired" class="num"><?= (int) $r['hits'] ?><span class="sub"><?= $r['last_hit'] ? e(fmt_datetime($r['last_hit'])) : '—' ?></span></td>
-                <td data-label="State"><form method="post" action="<?= e(url('/admin/alert-rules/' . (int) $r['id'] . '/toggle')) ?>"><?= csrf_field() ?><button class="btn btn--ghost btn--small" type="submit"><?= (int) $r['is_active'] === 1 ? 'Pause' : 'Resume' ?></button></form></td>
+                <td data-label="State"><form method="post" action="<?= e(url('/admin/alert-rules/' . (int) $r['id'] . '/toggle')) ?>"><?= csrf_field() ?><button class="btn btn--quiet btn--small" type="submit"><?= (int) $r['is_active'] === 1 ? 'Pause' : 'Resume' ?></button></form></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

@@ -47,14 +47,14 @@
 
   <section class="panel span-6" aria-labelledby="sess">
     <div class="panel__head"><h2 id="sess">Where you are signed in</h2>
-      <?php if (count($sessions) > 1): ?><form method="post" action="<?= e(url('/account/security/sessions/others')) ?>"><?= csrf_field() ?><button class="btn btn--ghost btn--small" type="submit">Sign out everywhere else</button></form><?php endif; ?></div>
+      <?php if (count($sessions) > 1): ?><form method="post" action="<?= e(url('/account/security/sessions/others')) ?>"><?= csrf_field() ?><button class="btn btn--quiet btn--small" type="submit">Sign out everywhere else</button></form><?php endif; ?></div>
     <?php if ($sessions === []): ?>
       <p class="empty">No sessions recorded.</p>
     <?php else: ?>
       <ul class="rows">
         <?php foreach ($sessions as $s): ?>
           <li><span class="grow"><?= e($s['device']) ?><?= $s['current'] ? ' <span class="status status--active">This device</span>' : '' ?><span class="sub">Signed in <?= e(fmt_datetime($s['created_at'])) ?> · last active <?= e(fmt_datetime($s['last_seen_at'])) ?></span></span>
-            <?php if (!$s['current']): ?><form method="post" action="<?= e(url('/account/security/sessions/' . (int) $s['id'])) ?>"><?= csrf_field() ?><button class="btn btn--ghost btn--small" type="submit">Sign out</button></form><?php endif; ?></li>
+            <?php if (!$s['current']): ?><form method="post" action="<?= e(url('/account/security/sessions/' . (int) $s['id'])) ?>"><?= csrf_field() ?><button class="btn btn--quiet btn--small" type="submit">Sign out</button></form><?php endif; ?></li>
         <?php endforeach; ?>
       </ul>
     <?php endif; ?>

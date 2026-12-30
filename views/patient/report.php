@@ -12,7 +12,7 @@ $age = PatientService::age($request['date_of_birth'], new DateTimeImmutable($req
 <article class="report-sheet" aria-labelledby="report-title">
   <header>
     <div>
-      <?= $view->partial('wordmark', []) ?>
+      <?= $view->partial('logo', []) ?>
       <p class="small muted mb-0">COVID-19 test report</p>
     </div>
     <div class="text-right">

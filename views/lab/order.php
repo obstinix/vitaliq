@@ -34,7 +34,7 @@ $fmtRange = static function (array $i): string {
     <?php foreach ($o['samples'] as $s): ?>
       <li><span class="grow"><a class="ref" href="<?= e(url('/lab/samples/' . (int) $s['id'])) ?>"><?= e($s['barcode']) ?></a><span class="sub"><?= e(LaboratoryService::SPECIMENS[$s['specimen']]) ?><?= $s['replaces_sample_id'] ? ' · recollection' : '' ?></span></span>
         <span class="status status--<?= e($s['status']) ?>"><?= e(LaboratoryService::SAMPLE_STATUSES[$s['status']]) ?></span>
-        <a class="btn btn--ghost btn--small" href="<?= e(url('/lab/samples/' . (int) $s['id'] . '/label')) ?>" target="_blank" rel="noopener">Label</a></li>
+        <a class="btn btn--quiet btn--small" href="<?= e(url('/lab/samples/' . (int) $s['id'] . '/label')) ?>" target="_blank" rel="noopener">Label</a></li>
     <?php endforeach; ?>
   </ul>
 </section>

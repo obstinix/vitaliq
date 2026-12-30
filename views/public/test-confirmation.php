@@ -1,7 +1,7 @@
 <section class="wrap section">
   <div class="split">
     <div>
-      <p class="eyebrow"><span class="num">✓</span> Request received</p>
+      <p class="eyebrow"><?= icon('check-circle') ?> Request received</p>
       <h1>Thank you. Your request is in.</h1>
       <p class="lede">Keep this reference. You need it, with the mobile number and date of birth you gave, to track the request.</p>
       <p class="mt-5"><span class="ref ref--big" data-copy><?= e($request['reference']) ?></span></p>

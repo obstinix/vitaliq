@@ -1,6 +1,6 @@
 <div class="wrap wrap--narrow section">
   <form class="form stack" method="post" action="<?= e(url('/forgot-password')) ?>" novalidate data-once>
-    <p class="eyebrow"><span class="num">Account</span> Password reset</p>
+    <p class="eyebrow">Password reset</p>
     <h1>Reset your password</h1>
     <p class="lede">Enter the email you registered with. If an account exists, a single-use reset link valid for 30 minutes is prepared for it.</p>
     <?= csrf_field() ?>

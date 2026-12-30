@@ -5,6 +5,9 @@
  */
 
 import { compile, normalise, check } from './validation.js';
+import { initDrawer, initNavMenus } from './drawer.js';
+
+document.documentElement.classList.add('js');
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -19,30 +22,6 @@ function applyWidths(root = document) {
   $$('[data-pct]', root).forEach((el) => {
     const pct = Math.max(0, Math.min(100, parseFloat(el.dataset.pct) || 0));
     el.style.width = pct + '%';
-  });
-}
-
-/* ------------------------------------------------------------ navigation */
-function initNav() {
-  const toggle = $('[data-nav-toggle]');
-  const nav = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
-  if (!toggle || !nav) return;
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('is-open', open);
-  });
-  $('[data-nav-close]')?.addEventListener('click', () => {
-    nav.classList.remove('is-open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-      nav.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.focus();
-    }
   });
 }
 
@@ -334,7 +313,10 @@ function initOnce() {
       form.dataset.submitting = '1';
       form.setAttribute('aria-busy', 'true');
       $$('button[type="submit"], button:not([type])', form).forEach((b) => {
-        if (b.dataset.busyLabel) b.textContent = b.dataset.busyLabel;
+        if (b === (e.submitter || b)) { // the pressed button shows progress; its label keeps its place
+          b.dataset.loading = '';
+          if (b.dataset.busyLabel) b.setAttribute('aria-label', b.dataset.busyLabel);
+        }
         // Disable after the browser has captured the submitter's name/value.
         setTimeout(() => { b.disabled = true; }, 0);
       });
@@ -346,7 +328,10 @@ function initOnce() {
     $$('form[data-once]').forEach((form) => {
       delete form.dataset.submitting;
       form.removeAttribute('aria-busy');
-      $$('button', form).forEach((b) => { b.disabled = false; });
+      $$('button', form).forEach((b) => {
+        b.disabled = false;
+        if ('loading' in b.dataset) { delete b.dataset.loading; b.removeAttribute('aria-label'); }
+      });
     });
   });
 }
@@ -393,32 +378,6 @@ function initMotion() {
   if (ST) gsap.registerPlugin(ST);
   gsap.defaults({ ease: 'power3.out' });
 
-  const title = $('[data-hero-title]');
-  if (title) gsap.fromTo(title, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7 });
-
-  const rail = $('[data-rail]');
-  if (rail) {
-    const fill = $('[data-rail-fill]', rail);
-    const steps = $$('[data-rail-step]', rail);
-    const tl = gsap.timeline({ delay: 0.15 });
-    if (fill) tl.fromTo(fill, { scaleY: 0 }, { scaleY: 1, duration: 1.1, ease: 'power2.inOut' }, 0);
-    tl.fromTo(steps.map((s) => s.querySelector('.rail__node')), { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, stagger: 0.16, ease: 'back.out(2)' }, 0.05);
-    tl.fromTo(steps.map((s) => [s.querySelector('.rail__label'), s.querySelector('.rail__meta')]).flat(), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.08 }, 0.15);
-  }
-
-  // Count-up for platform figures: ends on the exact server-rendered value.
-  const fmt = new Intl.NumberFormat('en-US');
-  $$('[data-count]').forEach((el) => {
-    const target = parseInt(el.dataset.count, 10) || 0;
-    if (target === 0) return;
-    const state = { v: 0 };
-    gsap.to(state, {
-      v: target, duration: 1.2, delay: 0.3, ease: 'power2.out',
-      onUpdate: () => { el.textContent = fmt.format(Math.round(state.v)); },
-      onComplete: () => { el.textContent = fmt.format(target); },
-    });
-  });
-
   const reveals = $$('[data-reveal]');
   if (ST) {
     gsap.set(reveals, { y: 14 });
@@ -438,7 +397,8 @@ function initMotion() {
 window.Vitaliq = Object.freeze({ appUrl, checkRule, normalise });
 
 applyWidths();
-initNav();
+$$('[data-drawer]').forEach(initDrawer);
+initNavMenus();
 $$('[data-menu]').forEach((m) => initPopover(m, '[data-menu-toggle]'));
 initBell();
 initValidation();

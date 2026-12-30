@@ -29,7 +29,7 @@ $toVerify = array_sum(array_column($w['sections'], 'to_verify'));
 
 <div class="vq-grid">
   <div class="span-8 stack">
-    <section class="panel" aria-labelledby="q-title">
+    <section class="panel" aria-labelledby="q-title" tabindex="0">
       <div class="panel__head"><h2 id="q-title">Work queue by section</h2><span class="meta">Open orders only</span></div>
       <?php if ($w['sections'] === []): ?>
         <p class="empty">No open orders. New orders appear here once their samples are labelled.</p>

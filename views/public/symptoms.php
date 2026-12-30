@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Guide</span> Symptoms and warning signs</p>
+    <p class="eyebrow">Symptoms and warning signs</p>
     <h1>Symptoms range from a sore throat to an emergency.</h1>
     <p class="lede">WHO says symptoms usually begin 3–6 days after exposure; CDC gives a wider range of 2–14 days. Symptoms alone cannot tell COVID-19 apart from flu or a cold. A test can.</p>
   </div>
@@ -21,12 +21,12 @@
 
   <div class="split split--even mt-6">
     <section aria-labelledby="common">
-      <p class="eyebrow"><span class="num">A</span> Most common</p>
+      <p class="eyebrow">Most common</p>
       <h2 id="common">Fever, chills and sore throat</h2>
       <p class="muted">WHO lists these three as the most common symptoms.</p>
     </section>
     <section aria-labelledby="others">
-      <p class="eyebrow"><span class="num">B</span> Also reported</p>
+      <p class="eyebrow">Also reported</p>
       <h2 id="others">Other symptoms</h2>
       <ul class="symptom-columns">
         <li>Cough</li>
@@ -49,7 +49,7 @@
   </div>
 
   <section class="mt-6" aria-labelledby="what-now">
-    <p class="eyebrow"><span class="num">C</span> If you have symptoms</p>
+    <p class="eyebrow">If you have symptoms</p>
     <h2 id="what-now">What to do next</h2>
     <ol class="ledger">
       <li><span class="ledger__num">01</span><div><h3>Stay away from others</h3><p>Stay home if you can, especially away from people at higher risk of severe illness.</p></div></li>

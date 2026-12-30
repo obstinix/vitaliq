@@ -1,7 +1,7 @@
 <?php use Vitaliq\Support\Labels; ?>
 <div class="auth-shell">
   <aside class="auth-aside">
-    <p class="eyebrow"><span class="num">Account</span> Why register</p>
+    <p class="eyebrow">Why register</p>
     <h2>Request again in seconds.</h2>
     <p>Your details are saved, every request and authorised result stays in your history, and you get a notification each time something changes.</p>
     <p>We ask only for what a testing service needs. No ID numbers, no insurance details.</p>

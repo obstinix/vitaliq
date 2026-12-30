@@ -195,3 +195,9 @@ function t(string $text, array $params = []): string
 {
     return \Vitaliq\Support\Lang::get($text, $params);
 }
+
+/** An icon from the shared set; see Support\Icon. */
+function icon(string $name, string $class = 'icon'): string
+{
+    return \Vitaliq\Support\Icon::svg($name, $class);
+}

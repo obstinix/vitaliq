@@ -24,7 +24,7 @@
                 <span class="status status--<?= (int) $a['is_published'] === 1 ? 'pass' : 'blocked' ?>"><?= (int) $a['is_published'] === 1 ? 'Published' : 'Hidden' ?></span>
                 <form class="inline-form" method="post" action="<?= e(url('/admin/announcements/' . (int) $a['id'] . '/toggle')) ?>">
                   <?= csrf_field() ?>
-                  <button class="btn btn--ghost btn--small" type="submit"><?= (int) $a['is_published'] === 1 ? 'Hide' : 'Publish' ?></button>
+                  <button class="btn btn--quiet btn--small" type="submit"><?= (int) $a['is_published'] === 1 ? 'Hide' : 'Publish' ?></button>
                 </form>
               </div>
             </div>

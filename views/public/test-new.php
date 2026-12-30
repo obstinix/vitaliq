@@ -1,7 +1,7 @@
 <?php use Vitaliq\Support\Labels; ?>
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">New patient</span> Request a COVID-19 test</p>
+    <p class="eyebrow">Request a COVID-19 test</p>
     <h1>Request a test in about three minutes.</h1>
     <p class="lede">No account needed. You will receive a reference to track the request. <a href="<?= e(url('/login')) ?>">Sign in</a> instead if you have used Vitaliq before.</p>
   </div>

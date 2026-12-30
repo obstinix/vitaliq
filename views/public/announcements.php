@@ -1,7 +1,7 @@
 <?php use Vitaliq\Services\AnnouncementService; ?>
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">News</span> Announcements</p>
+    <p class="eyebrow">Announcements</p>
     <h1>Public-health updates and service notices.</h1>
     <p class="lede">Public-health items always cite their source. Service notices describe this Vitaliq deployment; those marked “Demo notice” are synthetic examples.</p>
   </div>
@@ -15,7 +15,7 @@
         <li data-reveal>
           <time class="notice-date" datetime="<?= e($a['published_on']) ?>"><?= e(fmt_date($a['published_on'])) ?></time>
           <div>
-            <p class="eyebrow eyebrow--plain mb-0"><?= e(AnnouncementService::CATEGORIES[$a['category']] ?? '') ?></p>
+            <p class="eyebrow mb-0"><?= e(AnnouncementService::CATEGORIES[$a['category']] ?? '') ?></p>
             <h2 class="h3-like"><?= e($a['title']) ?></h2>
             <p><?= e($a['summary']) ?></p>
             <div class="cluster">

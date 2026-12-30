@@ -62,7 +62,7 @@ $max = max(1, ...array_values($c));
             <li>
               <time datetime="<?= e(iso_datetime($a['created_at'])) ?>"><?= e(fmt_date($a['created_at'], 'j M H:i')) ?></time>
               <span><a class="ref" href="<?= e(url('/admin/requests/' . (int) $a['request_id'])) ?>"><?= e($a['reference']) ?></a>
-                → <?= e(status_label($a['to_status'])) ?>
+                <?= icon('arrow-right') ?> <?= e(status_label($a['to_status'])) ?>
                 <span class="muted">· <?= e($a['actor_name'] ?? Labels::get(Labels::ROLES, $a['actor_role'])) ?></span></span>
             </li>
           <?php endforeach; ?>

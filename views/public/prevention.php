@@ -1,6 +1,6 @@
 <header class="page-head">
   <div class="wrap">
-    <p class="eyebrow"><span class="num">Guide</span> Prevention</p>
+    <p class="eyebrow">Prevention</p>
     <h1>Layers of protection add up.</h1>
     <p class="lede">No single measure is perfect. Combined, they lower the chance of catching COVID-19 and of passing it on, particularly to people at higher risk.</p>
   </div>

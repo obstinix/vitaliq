@@ -1,5 +1,5 @@
 <section class="wrap section">
-  <p class="eyebrow"><span class="num"><?= (int) $status ?></span> <?= e($status === 404 ? 'Not found' : 'Error') ?></p>
+  <p class="eyebrow">Error <?= (int) $status ?></p>
   <h1><?= e($title) ?></h1>
   <p class="lede"><?= e($message) ?></p>
   <div class="cluster mt-5">
