@@ -171,8 +171,8 @@
 .layout-app .pipeline a:hover { background: var(--raised); }
 .layout-app .pipeline .n { font-family: var(--font-ui); font-stretch: 100%; font-size: 1.25rem; font-weight: 500; }
 .layout-app .pipeline .l { margin-top: 2px; font-size: var(--fs-small); color: var(--muted); }
-.layout-app .pipeline .bar { height: 2px; margin-top: 10px; background: var(--hair); }
-.layout-app .pipeline .bar i { background: var(--accent); }
+.layout-app .pipeline .stage-bar { height: 2px; margin-top: 10px; background: var(--hair); }
+.layout-app .pipeline .stage-bar i { background: var(--accent); }
 .layout-app .h3-like { font-family: var(--font-ui); font-size: var(--fs-section); font-weight: 600; margin: 0 0 8px; }
 
 /* -------------------------------------------------------------- tables */

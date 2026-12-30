@@ -32,7 +32,7 @@ $max = max(1, ...array_values($c));
     <a href="<?= e(url('/admin/requests', ['status' => $status])) ?>">
       <span class="n"><?= fmt_number($c[$status]) ?></span>
       <span class="l"><?= e(Labels::STATUSES[$status]) ?></span>
-      <span class="bar" aria-hidden="true"><i data-pct="<?= e(number_format($c[$status] / $max * 100, 2, '.', '')) ?>"></i></span>
+      <span class="stage-bar" aria-hidden="true"><i data-pct="<?= e(number_format($c[$status] / $max * 100, 2, '.', '')) ?>"></i></span>
     </a>
   <?php endforeach; ?>
 </nav>

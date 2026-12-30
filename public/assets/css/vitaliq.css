@@ -868,8 +868,8 @@ select.input {
 .pipeline a:hover { background: var(--paper-2); }
 .pipeline .n { display: block; font-family: var(--font-display); font-stretch: 78%; font-weight: 600; font-size: 2rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .pipeline .l { display: block; margin-top: var(--s-2); font-size: 0.8rem; color: var(--ink-2); }
-.pipeline .bar { display: block; height: 3px; margin-top: var(--s-3); background: var(--paper-3); border-radius: 2px; overflow: hidden; }
-.pipeline .bar i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 2px; transition: width 0.6s var(--ease-out); }
+.pipeline .stage-bar { display: block; height: 3px; margin-top: var(--s-3); background: var(--paper-3); border-radius: 2px; overflow: hidden; }
+.pipeline .stage-bar i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 2px; transition: width 0.6s var(--ease-out); }
 
 /* Activity feed */
 .feed { list-style: none; margin: 0; padding: 0; }
