@@ -174,6 +174,9 @@ async function software() {
 }
 async function light() {
   if (await software()) throw new Error('there is no graphics card to draw it with');
+  const trial = document.createElement('canvas').getContext('webgl2'); // before downloading a library that needs it
+  if (!trial) throw new Error('WebGL 2 is not available');
+  trial.getExtension('WEBGL_lose_context')?.loseContext();
   const { FilmScene } = await import('./scene.js');
   const tiles = JSON.parse($('#film-tiles').textContent);
   const made = await FilmScene.create(host, { phone: innerWidth < 760 || !mouseOnly, tiles });
