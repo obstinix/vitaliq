@@ -65,6 +65,7 @@ jobs:
         run: |
           # The seeders print this install's random demo passwords once, to the container's log.
           docker compose --env-file .env.docker logs --no-log-prefix app > "$E2E_LOGINS"
+          grep -q "admin@vitaliq.example" "$E2E_LOGINS" || { echo "The container has no demo data"; exit 1; }
           npm ci --prefix tests/e2e
           cd tests/e2e
           npx playwright install --with-deps chromium
