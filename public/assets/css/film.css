@@ -43,6 +43,7 @@
 .grab:active { cursor: grabbing; }
 .js:not(.flat) .ch { position: absolute; inset: 0 auto 0 clamp(1rem, 6.4vw, 6.5rem); width: min(33rem, 44vw); min-height: 0; padding: 0; background: none; pointer-events: none; }
 .js:not(.flat) .ch--right { left: auto; right: clamp(1rem, 8vw, 8.5rem); }
+.js:not(.flat) .ch--map { width: min(31rem, 36vw); }
 /* Chapters off stage are transparent, not removed: a screen reader and the Tab key still find them. */
 .js:not(.flat) .ch > * { opacity: 0; }
 .js:not(.flat) .ch--open > * { opacity: var(--a, 1); }
@@ -75,7 +76,7 @@
 /* ------------------------------------------------------------- narrower */
 @media (max-width: 47.49rem) {
   .js:not(.flat) .film-rail { display: none; }
-  .js:not(.flat) :is(.ch, .ch--right) { inset: auto 0 0; width: auto; padding: 5rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); gap: 0.7rem; justify-content: flex-end; }
+  .js:not(.flat) :is(.ch, .ch--right, .ch--map) { inset: auto 0 0; width: auto; padding: 5rem 1.25rem max(1.75rem, env(safe-area-inset-bottom)); gap: 0.7rem; justify-content: flex-end; }
   .js:not(.flat) .ch::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--back) 84%, transparent) 30%); opacity: var(--a, 0); }
   .js:not(.flat) .ch > * { position: relative; }
   .ch h1, .ch h2 { font-size: clamp(2.2rem, 10.8vw, 3.4rem); } .ch p { font-size: 1.0625rem; }

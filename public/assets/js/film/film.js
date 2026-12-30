@@ -52,13 +52,20 @@ const written = new Map(); // only touch the page when a value has changed
 const put = (el, name, value) => { const key = `${name}${el.dataset?.ch ?? ''}${el.id || el.className || ''}`; if (written.get(key) === value) return; written.set(key, value); el.style.setProperty(name, value); };
 const lit = [$('[data-bar] .logo'), $('[data-tabs]'), $('.bar__end'), $('#site-menu'), film]; // each turns to its daylight colours in its own time
 
+/** Where the tube stands across the picture at t; close enough to the camera's own curve for the header. */
+const side = (at) => { const i = Math.min(last - 1, Math.floor(at)), k = at - i, a = CHAPTERS[i].cam.side, b = CHAPTERS[i + 1].cam.side; return a + (b - a) * k * k * (3 - 2 * k); };
 function paintColours() {
-  const i = Math.min(last - 1, Math.floor(t)), k = smooth(0.16, 0.84, t - i);
+  const i = Math.min(last - 1, Math.floor(t)), k = i === 5 ? smooth(0.3, 0.75, t - i) : smooth(0.12, 0.88, t - i);
   for (const n of ['back', 'halo', 'rim']) {
     const a = palette[i][n], b = palette[i + 1][n];
     put(root, `--${n}`, `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(' ')})`);
   }
-  for (const el of lit) el.classList.toggle('day', t > 5.5);
+  // Daylight reaches each thing as the doors pass it, on both sides of the tube.
+  const open = smooth(5.2, 5.72, t), centre = innerWidth * (innerWidth < 760 ? 0.5 : 0.5 + side(t) / 2), reach = open * 1.9 * innerWidth / 2;
+  lit.forEach((el, n) => {
+    const x = innerWidth * [0.08, 0.5, 0.94, 0.84, 0.2][n];
+    el.classList.toggle('day', t >= 5.72 || (open > 0 && Math.abs(x - centre) < reach));
+  });
 }
 function paintChapters() {
   chapters.forEach((c, n) => {
@@ -102,7 +109,7 @@ function frame(_, delta) {
   }
   scene.update(dt, t, { still: calm.matches });
   // Keep it smooth: give up pixels before frames.
-  if (++frames > 20 && delta < 250) {
+  if (++frames > 20 && delta < 90) { // a single hitch says nothing about the graphics card
     slow += (delta - slow) * 0.06;
     if (frames > 80 && slow > 20 && scene.ratio > 0.75) { scene.setQuality(Math.max(0.75, scene.ratio * 0.82)); frames = 0; slow = 0; }
   }
