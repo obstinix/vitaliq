@@ -79,7 +79,7 @@ Mobile layout of the request form: [docs/screenshots/mobile-request-form.png](do
 | Motion | GSAP 3.15 with ScrollTrigger, on public pages only and disabled for `prefers-reduced-motion` |
 | Charts | A 78 KB D3 v7 subset, loaded only on chart pages |
 | Fonts | Junicode (display, subset), Geist and Geist Mono. All SIL OFL 1.1 and self-hosted. |
-| Tests | PHPUnit 12 (357 tests), PHPStan level 6, Node tests for the browser rules and charts, and Playwright for the browser journeys and the film |
+| Tests | PHPUnit 12 (358 tests), PHPStan level 6, Node tests for the browser rules and charts, and Playwright for the browser journeys and the film |
 
 Reasons for each choice, and why jQuery, Velocity.js, PixiJS and Snap.svg were not used, are in [docs/TECH_STACK_DECISIONS.md](docs/TECH_STACK_DECISIONS.md).
 
@@ -226,7 +226,7 @@ php bin/qa.php cover build/junit.xml
 
 Latest recorded results are in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md):
 
-- PHPUnit: 357 tests, all passing. PHPStan level 6: no errors.
+- PHPUnit: 358 tests, all passing. PHPStan level 6: no errors.
 - Node: 4 of 4 passing.
 - Browser journeys ([tests/e2e](tests/e2e/README.md)): 5 journeys and 6 film and menu tests, each at desktop and phone size, all passing.
 - Regex suite: 115 of 115 passing after one real defect (DEF-004) was found and fixed.

@@ -6,16 +6,18 @@ Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chro
 
 | Check | Result |
 | --- | --- |
-| PHPUnit | 357 tests, 2,337 assertions, all passing |
+| PHPUnit | 358 tests, 2,342 assertions, all passing |
 | Browser tests, `tests/e2e` | 5 journeys and 6 film and menu tests, at desktop and phone size: 22 of 22 passing. The film tests also pass with software drawing, as in CI |
 | PHPStan level 6, lint, Node, `composer audit` | No errors, no errors, 4 of 4, no advisories |
 | Six lists filled past their old limits (`LongListsTest`) | Every row can be reached, sorted and searched |
 | Reminder job, with appointments booked in a browser | One reminder, once, for the appointment within 24 hours. None for a later one or a cancelled one |
 | Every menu page of six roles, plus the public pages | 107 pages at 390 and 1440px. No script errors, server errors or overflow, and nothing covers a header control |
-| Film reviewed by eye | Every half chapter at 1440, 1024 and 390px, three times, with fixes between |
-| Text contrast over the moving picture | 2,317 lines measured in all chapters, at rest and part-way through a fade, at 1440, 1024, 390 and 320px. The tightest is 1.24 times the WCAG AA minimum |
+| Film reviewed by eye | Every half chapter at 1440, 1024 and 390px, three times, with fixes between, then every quarter point once |
+| Scrolled with the wheel, forwards then backwards | The same state at 12 positions, at 1440 and 390px |
+| Every public page in the route table | All in the drawer, reachable at 320, 390, 768, 1024 and 1440px |
+| Text contrast over the moving picture | 2,317 lines measured in all chapters, at rest and part-way through a fade, at 1440, 1024, 390 and 320px. The tightest is 1.24 times the WCAG AA minimum. Words that are fading between chapters fall below it for a moment |
 | axe-core, WCAG 2.2 A and AA | One issue found and fixed: the phone Menu button had no name. None after |
-| Lighthouse, mobile, homepage with the film | Performance 100, accessibility 100, best practices 100, SEO 100. LCP 1.1s, CLS 0, blocking time 10 to 40ms. Run twice, on a laptop with a graphics card, through a local proxy that compresses as Apache does. Before the shaders were compiled in the background, performance was 71 to 73 |
+| Lighthouse, mobile, homepage with the film | Performance 99 to 100, accessibility 100, best practices 100, SEO 100. LCP 1.1s, CLS 0, blocking time 20 to 90ms. Run three times, on a laptop with a graphics card, through a local proxy that compresses as Apache does. Before the shaders were compiled in the background, performance was 71 to 73 |
 | Fast scrolling, forwards and backwards | 72 moments checked during sudden jumps. Never two chapters at once, and never the wrong header colours |
 | Graphics context lost three times | Rebuilt twice, then shown as sections at the same chapter |
 
@@ -23,8 +25,8 @@ Frame rate while scrolling through every chapter:
 
 | Graphics | Window | Average | 95th percentile frame |
 | --- | --- | --- | --- |
-| NVIDIA RTX 5070 Laptop | 1440 × 900 | 192 fps | 8.4ms |
-| Intel integrated | 1440 × 900 | 97 fps (66 in the slowest chapter) | 16.7ms |
+| NVIDIA RTX 5070 Laptop | 1440 × 900 | 186 fps | 8.4ms |
+| Intel integrated | 1440 × 900 | 102 fps (73 in the slowest chapter) | 16.6ms |
 | Intel integrated | Phone size | 201 fps | 8.4ms |
 
 Not covered: any real phone (the phone figures are a small window on a laptop), Safari, Firefox, screen readers used by hand, and a native speaker's review of the Hindi and Marathi.
