@@ -55,5 +55,19 @@ jobs:
           curl -fsS http://localhost:8080/api/health
           for u in / /statistics /test/new /login /assets/css/app.css; do [ "$(code $u)" = 200 ] || { echo "$u: $(code $u)"; exit 1; }; done
           for u in /.env /router.php /../src/bootstrap.php; do case "$(code $u)" in 403|404) ;; *) echo "$u is served"; exit 1;; esac; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the browser journeys
+        env:
+          E2E_BASE_URL: http://localhost:8080
+          E2E_LOGINS: ${{ runner.temp }}/logins.txt
+        run: |
+          # The seeders print this install's random demo passwords once, to the container's log.
+          docker compose --env-file .env.docker logs --no-log-prefix app > "$E2E_LOGINS"
+          npm ci --prefix tests/e2e
+          cd tests/e2e
+          npx playwright install --with-deps chromium
+          npx playwright test
       - if: failure()
-        run: docker compose --env-file .env.docker logs
+        run: docker compose --env-file .env.docker logs | grep -vE '@vitaliq\.example +[^ ]+$'

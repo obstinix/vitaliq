@@ -1,6 +1,8 @@
 # Dependencies
 /vendor/
 /tools/d3-bundle/node_modules/
+/tests/e2e/node_modules/
+/tests/e2e/test-results/
 
 # Local configuration and secrets
 /.env
