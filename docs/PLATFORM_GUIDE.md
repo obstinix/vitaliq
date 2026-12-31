@@ -1,6 +1,6 @@
 # Platform guide
 
-How each role uses Vitaliq, how to configure it, and what needs outside credentials. Per-feature status and tests are in [FEATURE_STATUS.md](FEATURE_STATUS.md).
+How each role uses Vitaliq, how to configure it, and what needs outside credentials.
 
 ## Finding your way around
 

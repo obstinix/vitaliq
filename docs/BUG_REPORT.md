@@ -130,7 +130,7 @@ There are no open product defects.
 
 ### DEF-012 to DEF-014: security audit of 23 Oct 2026
 
-See [SECURITY_AUDIT_2026-10-23.md](SECURITY_AUDIT_2026-10-23.md) for steps, fixes and regression tests (`AbuseLimitsTest`, `RuntimeCheckTest`).
+Regression tests: `AbuseLimitsTest` and `RuntimeCheckTest`.
 
 ## Test-script defects
 

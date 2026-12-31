@@ -62,7 +62,7 @@ Around these it adds notifications, security controls and integration APIs.
 | Security | TOTP two-step sign-in, session dashboard, encrypted storage, retention and deletion, security alerts |
 | Integrations | Health information assistant (configurable provider), medicine interaction reference, symptom questionnaire, alert rules, report verification codes, FHIR R4 read API, offline portal, versioned public API |
 
-The full list of 60 platform features, with routes and the tests for each, is in [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md). How each role uses them, and how to configure them, is in [docs/PLATFORM_GUIDE.md](docs/PLATFORM_GUIDE.md).
+How each role uses these features, and how to configure them, is in [docs/PLATFORM_GUIDE.md](docs/PLATFORM_GUIDE.md).
 
 | | |
 | --- | --- |
@@ -271,13 +271,10 @@ What was verified, and how, is in [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHE
 | [DATABASE](docs/DATABASE.md) | Tables, relationships, constraints |
 | [TECH_STACK_DECISIONS](docs/TECH_STACK_DECISIONS.md) | Libraries chosen and rejected |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Direction, tokens, logo, buttons, icons and navigation |
-| [FEATURE_AUDIT](docs/FEATURE_AUDIT.md) | What has been checked in a browser, feature by feature |
 | [ASSET_CREDITS](docs/ASSET_CREDITS.md) | Fonts, libraries and data, with licences |
 | [ENVIRONMENT_SETUP](docs/ENVIRONMENT_SETUP.md) | Installing and running |
 | [TEST_PLAN](docs/TEST_PLAN.md), [TEST_CASES](docs/TEST_CASES.md), [TEST_EXECUTION_REPORT](docs/TEST_EXECUTION_REPORT.md), [BUG_REPORT](docs/BUG_REPORT.md) | STQA deliverables |
 | [SECURITY_CHECKLIST](docs/SECURITY_CHECKLIST.md) | Controls and verification |
-| [SECURITY_AUDIT_2026-10-23](docs/SECURITY_AUDIT_2026-10-23.md) | PHP CVE patching, dependency audit, fixes and verification |
-| [FEATURE_STATUS](docs/FEATURE_STATUS.md) | Every feature with its routes and tests |
 | [PLATFORM_GUIDE](docs/PLATFORM_GUIDE.md) | Roles, features, configuration, scheduled jobs and integrations |
 | [SURVEILLANCE_METHODS](docs/SURVEILLANCE_METHODS.md) | How the public-health figures are computed |
 

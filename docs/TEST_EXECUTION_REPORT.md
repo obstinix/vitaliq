@@ -50,7 +50,7 @@ Environment: Windows 11 · PHP 8.4.27 · MariaDB 11.4.13 · Node 22.23.1 · Chro
 | --- | --- |
 | PHPUnit | 350 tests, 2,162 assertions, all passing |
 | Browser journeys, `tests/e2e` | 4 journeys at desktop and phone size, 8 of 8 passing |
-| Features used by hand-written script in a browser | 40 actions, all working. See [FEATURE_AUDIT.md](FEATURE_AUDIT.md) |
+| Features used by hand-written script in a browser | 40 actions, all working. |
 | PHPStan level 6, lint, Node, `composer audit` | No errors, no errors, 4 of 4, no advisories |
 | Every menu page of six roles, plus the public pages | 107 pages. No server errors, script errors or horizontal overflow at 390 and 1440px |
 | Homepage at 320, 390, 768, 1024, 1200, 1440 and 1920px, in English, Hindi and Marathi | No overflow; the header stays on one line; touch targets are at least 44px (measured in English) |

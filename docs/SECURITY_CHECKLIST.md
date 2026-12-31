@@ -71,8 +71,6 @@ What is implemented, and how each control was actually verified. "PHPUnit" means
 | Static analysis | PHPStan level 6 (`phpstan.neon.dist`) | No errors |
 | Registration and guest-request limits | 10 per hour per connection; failed attempts count | `AbuseLimitsTest` (3 tests); mutation check |
 
-Full details: [SECURITY_AUDIT_2026-10-23.md](SECURITY_AUDIT_2026-10-23.md).
-
 ## Configuration and deployment hygiene
 
 | Control | Implementation | Verified by |
