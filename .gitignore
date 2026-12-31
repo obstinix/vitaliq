@@ -1,16 +1,13 @@
-# Dependencies
 /vendor/
 /tools/d3-bundle/node_modules/
 /tools/three-film/node_modules/
 /tests/e2e/node_modules/
 /tests/e2e/test-results/
 
-# Local configuration and secrets
 /.env
 /.env.*
 !/.env.example
 
-# Runtime output
 /storage/logs/*
 !/storage/logs/.gitkeep
 /storage/mail/*
@@ -21,13 +18,11 @@
 /.phpunit.cache/
 /.phpunit.result.cache
 
-# Editor / OS
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
 
-# Assistant tooling (local only)
 /CLAUDE.md
 /.claude/
 /.taste-skill/

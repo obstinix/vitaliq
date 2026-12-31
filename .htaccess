@@ -1,6 +1,3 @@
-# Safety net for installs where the whole repository sits under the web root
-# (for example C:\xampp\htdocs\vitaliq). Requests are sent into public/ and
-# nothing else in the repository (.env, src/, database/, storage/) is served.
 Options -Indexes
 
 <IfModule mod_rewrite.c>

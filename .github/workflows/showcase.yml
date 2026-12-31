@@ -1,6 +1,4 @@
 name: Showcase
-# Builds the static showcase, checks it in a browser and publishes it to GitHub Pages.
-# The built files are never committed. Nothing secret is used: no database, .env file or key.
 on:
   push:
     branches: [main]
