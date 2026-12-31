@@ -6,25 +6,14 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Report verification codes (feature 56). Each released report gets one
- * code, printed with a QR link. Anyone holding the printed report can
- * confirm at /verify that it is genuine and unaltered: the page shows the
- * reference, the test, the outcome, the issue date and the person's
- * initials, nothing more. Codes are random; only their hash is stored.
- * A per-installation HMAC makes codes impossible to forge from a
- * reference number.
- */
 final class ReportVerificationService
 {
     public function __construct(private readonly App $app)
     {
     }
 
-    /** The code for a report, created on first use. Shown as XXXX-XXXX-XXXX-XXXX. */
     public function codeFor(string $kind, int $refId): string
     {
-        // Derived, so the same report always shows the same code without storing it.
         $raw = \Vitaliq\Auth\Totp::base32Encode(substr(hash_hmac('sha256', $kind . ':' . $refId, 'report-verify|' . $this->app->config['key'], true), 0, 10));
         $code = implode('-', str_split($raw, 4));
         $this->app->db->execute(
@@ -39,7 +28,7 @@ final class ReportVerificationService
         return $this->app->config['url'] . '/verify/' . str_replace('-', '', $code);
     }
 
-    /** @return array<string,mixed>|null what a verifier may see */
+    /** @return array<string,mixed>|null */
     public function check(string $code): ?array
     {
         $raw = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $code));

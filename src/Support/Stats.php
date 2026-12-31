@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Small, dependency-free statistics used by the surveillance screens.
- * Methods are standard and documented in docs/SURVEILLANCE_METHODS.md.
- */
 final class Stats
 {
-    /** Two-sided 95% normal quantile. */
     public const Z95 = 1.959963984540054;
 
     /**
-     * Wilson score interval for a proportion (95%).
-     *
      * @return array{p:?float,low:?float,high:?float}
      */
     public static function wilson(int $successes, int $n, float $z = self::Z95): array
@@ -32,12 +25,7 @@ final class Stats
     }
 
     /**
-     * Log-linear trend of daily counts: ln(y + 0.5) = a + b t, ordinary least
-     * squares. Returns the daily growth rate with a 95% interval, the
-     * doubling (or halving) time, and a projection with a 95% prediction
-     * interval for $ahead days. Needs at least 7 points.
-     *
-     * @param list<int|float> $counts consecutive daily counts, oldest first
+     * @param list<int|float> $counts
      * @return array{n:int,growth:float,growth_low:float,growth_high:float,doubling_days:?float,projection:list<array{t:int,value:float,low:float,high:float}>}|null
      */
     public static function logLinearTrend(array $counts, int $ahead = 7): ?array
@@ -87,7 +75,6 @@ final class Stats
         ];
     }
 
-    /** Student t 97.5% quantile (two-sided 95%) for small df, normal beyond 30. */
     public static function tQuantile975(int $df): float
     {
         $table = [1 => 12.706, 2 => 4.303, 3 => 3.182, 4 => 2.776, 5 => 2.571, 6 => 2.447, 7 => 2.365, 8 => 2.306, 9 => 2.262, 10 => 2.228,
@@ -97,8 +84,6 @@ final class Stats
     }
 
     /**
-     * Mean and sample standard deviation.
-     *
      * @param list<int|float> $xs
      * @return array{mean:float,sd:float}
      */
@@ -114,8 +99,6 @@ final class Stats
     }
 
     /**
-     * Trailing moving average; the first ($window - 1) entries are null.
-     *
      * @param list<int|float> $xs
      * @return list<?float>
      */

@@ -1,9 +1,3 @@
-<?php
-/**
- * Scope row for surveillance screens: disease, period and state.
- * Expects $base, $disease, $days, $state, $diseases, $states; $noState hides the state select.
- */
-?>
 <form class="cluster scope-row" method="get" action="<?= e(url($base)) ?>">
   <label class="visually-hidden" for="s-disease">Disease</label>
   <select class="input" id="s-disease" name="disease"><?php foreach ($diseases as $k => $l): ?><option value="<?= e($k) ?>"<?= selected($disease, $k) ?>><?= e($l) ?></option><?php endforeach; ?></select>

@@ -6,15 +6,6 @@ namespace Vitaliq\Validation;
 
 use InvalidArgumentException;
 
-/**
- * The single registry of input-format rules. The same pattern source is
- * compiled by PCRE on the server (/.../u) and by the browser
- * (new RegExp(source, "u")), so patterns avoid constructs whose meaning
- * differs between the engines: \d, \w, \s and \b are Unicode-aware in PHP
- * with /u but ASCII-only in JavaScript. Use explicit classes instead.
- *
- * Client-side checks are a convenience; the server always re-validates.
- */
 final class Rules
 {
     /**
@@ -116,7 +107,6 @@ final class Rules
             ],
             'ct_value' => [
                 'label' => 'Ct value',
-                // 0–44.9 with an optional decimal, or exactly 45 / 45.0 (see DEF-004).
                 'pattern' => '^(?:(?:[0-9]|[1-3][0-9]|4[0-4])(?:\\.[0-9])?|45(?:\\.0)?)$',
                 'description' => 'Optional RT-PCR cycle threshold between 0 and 45, with at most one decimal place.',
                 'format' => '24.5',
@@ -179,10 +169,6 @@ final class Rules
         };
     }
 
-    /**
-     * Check an already-normalised value. Returns null when valid, otherwise
-     * a message that does not echo the input back.
-     */
     public static function check(string $key, string $value): ?string
     {
         $rule = self::get($key);
@@ -208,7 +194,6 @@ final class Rules
         return null;
     }
 
-    /** Raw regex test, used by the QA lab to report match / no match. */
     public static function matches(string $key, string $value): bool
     {
         $pattern = '/' . self::get($key)['pattern'] . '/u';
@@ -216,7 +201,6 @@ final class Rules
         return $result === 1;
     }
 
-    /** Canonical stored form, applied after a successful check. */
     public static function canonical(string $key, string $value): string
     {
         return match ($key) {
@@ -226,8 +210,6 @@ final class Rules
     }
 
     /**
-     * Rule data for the browser: label, pattern source, limits and hints.
-     *
      * @return array<string,array<string,mixed>>
      */
     public static function forClient(): array

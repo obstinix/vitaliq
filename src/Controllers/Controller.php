@@ -89,8 +89,6 @@ abstract class Controller
     }
 
     /**
-     * What a short list's view needs: the page of rows, and the search and sort in the address.
-     *
      * @param list<array<string,mixed>> $rows
      * @param list<string> $searchIn
      * @param array<string,callable(array<string,mixed>):mixed> $sorts
@@ -103,7 +101,6 @@ abstract class Controller
         return ['list' => Listing::of($rows, $q, $searchIn, $sort, $sorts, $this->page($request)), 'q' => $q, 'sort' => $sort];
     }
 
-    /** Issue a one-time submission token for a form (duplicate-submit guard). */
     protected function formToken(string $form): string
     {
         $tokens = (array) $this->app->session()->get('form_tokens', []);

@@ -10,8 +10,8 @@ final class Request
      * @param array<string,mixed> $query
      * @param array<string,mixed> $body
      * @param array<string,mixed> $server
-     * @param array<string,string> $headers lower-cased header names
-     * @param array<string,array<string,mixed>> $files single-file entries from $_FILES
+     * @param array<string,string> $headers
+     * @param array<string,array<string,mixed>> $files
      */
     public function __construct(
         public readonly string $method,
@@ -67,7 +67,6 @@ final class Request
         return '/' . trim($path, '/');
     }
 
-    /** String input from the body (POST) falling back to the query string. */
     public function input(string $key, string $default = ''): string
     {
         $value = $this->body[$key] ?? $this->query[$key] ?? $default;

@@ -12,11 +12,6 @@ use Vitaliq\Services\ReportVerificationService;
 use Vitaliq\Services\SurveillanceService;
 use Vitaliq\Support\Stats;
 
-/**
- * Public versioned API (feature 60) and FHIR R4 read endpoints (feature 57).
- * Every call needs a bearer API key with the right scope, except the FHIR
- * capability statement and the API index. Errors are JSON with a status.
- */
 final class OpenApiController extends Controller
 {
     private function guard(Request $request, string $scope, bool $fhir = false): ?Response
@@ -88,8 +83,6 @@ final class OpenApiController extends Controller
         $r = $this->app->service(ReportVerificationService::class)->check($code);
         return $r === null ? Response::json(['valid' => false, 'reason' => 'Unknown code.'], 404) : Response::json($r);
     }
-
-    /* ---------------------------------------------------------------- FHIR */
 
     public function metadata(Request $request): Response
     {

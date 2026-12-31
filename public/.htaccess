@@ -1,9 +1,7 @@
-# Apache (e.g. XAMPP) configuration for the public web root.
 Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # Serve real asset files directly; route everything else to index.php.
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^assets/ - [L]
     RewriteRule ^ index.php [L,QSA]
@@ -13,9 +11,6 @@ Options -Indexes
     <FilesMatch "\.(css|js|woff2|svg|png|webp|avif|json)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
-    # A script imports others by plain name, with no version in the address. The
-    # browser therefore asks each time whether they changed, so that an update
-    # never mixes old and new files. Libraries carry their version in the name.
     <FilesMatch "(?<!\.min)\.js$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
@@ -27,7 +22,6 @@ AddType image/avif .avif
     AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
 </IfModule>
 
-# Never serve dotfiles or the dev-server router script.
 <FilesMatch "^(\.|router\.php$)">
     Require all denied
 </FilesMatch>

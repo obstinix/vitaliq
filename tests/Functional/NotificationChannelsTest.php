@@ -27,7 +27,6 @@ final class NotificationChannelsTest extends HttpTestCase
         parent::tearDown();
     }
 
-    /** @param array<string,mixed> $overrides */
     private function appWith(array $overrides): App
     {
         return new App(array_replace_recursive(Config::fromEnv(), $overrides), $this->db, $this->clock);

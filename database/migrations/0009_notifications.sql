@@ -1,7 +1,3 @@
--- Notification channels, preferences and broadcasts (features 31-37). Additive only.
-
--- Per-user opt-in for each delivery channel and category. In-app
--- notifications are always on; a missing row means "off".
 CREATE TABLE notification_preferences (
   user_id INT UNSIGNED NOT NULL,
   category VARCHAR(20) NOT NULL,
@@ -12,8 +8,6 @@ CREATE TABLE notification_preferences (
   CONSTRAINT fk_prefs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- One row per notification per outside channel, worked by bin/notify-worker.php.
--- 'simulated' = the log driver wrote the message locally; nothing left the server.
 CREATE TABLE notification_deliveries (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   notification_id INT UNSIGNED NOT NULL,

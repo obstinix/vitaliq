@@ -2,10 +2,6 @@
 use Vitaliq\Services\AppointmentService;
 use Vitaliq\Support\Labels;
 
-/*
- * Question: "What is happening with my tests, and what is next?"
- * Biggest block: requests in progress, each drawn on the sample's path.
- */
 $steps = ['submitted' => t('Requested'), 'sample_collected' => t('Collected'), 'in_progress' => t('Testing'), 'completed' => t('Recorded'), 'result_available' => t('Released')];
 $order = ['submitted' => 0, 'assigned' => 0, 'sample_collected' => 1, 'in_progress' => 2, 'completed' => 3, 'result_available' => 4];
 $next = $appointments[0] ?? null;

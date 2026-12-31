@@ -1,8 +1,3 @@
-/*
- * Homepage only. Pins the chapters over the 3D set and plays them with the
- * scroll position. The page is complete without it: if WebGL 2 is missing or
- * the scene fails, <html> gets "flat" and the chapters read as sections.
- */
 import { CHAPTERS } from './story.js';
 import { tabs, logo } from '../bar.js';
 
@@ -16,7 +11,6 @@ const px = (n) => `${n.toFixed(1)}px`;
 const isFlat = () => root.classList.contains('flat');
 const { gsap, ScrollTrigger } = window;
 
-/* ------------------------------------------------------------ position */
 let scene = null, t = 0, goal = 0, speed = 0, lastY = scrollY, inView = true, shown = -1, held = null, slow = 0, frames = 0, lost = 0, used = 0;
 const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, glow = { ...mouse }, lens = { ...mouse };
 const top = () => film.getBoundingClientRect().top + scrollY;
@@ -39,20 +33,17 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (a.matches('.skip-link')) $('#begin a').focus({ preventScroll: true });
 });
-// A chapter that takes the keyboard's focus is brought into view.
 set.addEventListener('focusin', (e) => {
   const c = e.target.closest('[data-ch]');
   if (c && !isFlat() && CHAPTERS[Math.round(goal)].id !== c.id) jump(c.id, 'instant');
 });
 
-/* --------------------------------------------------------------- paint */
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const palette = CHAPTERS.map((c) => ({ back: rgb(c.back), halo: rgb(c.halo), rim: rgb(c.rim) }));
-const written = new Map(); // only touch the page when a value has changed
+const written = new Map();
 const put = (el, name, value) => { const key = `${name}${el.dataset?.ch ?? ''}${el.id || el.className || ''}`; if (written.get(key) === value) return; written.set(key, value); el.style.setProperty(name, value); };
-const lit = [$('[data-bar] .logo'), $('[data-tabs]'), $('.bar__end'), $('#site-menu'), film]; // each turns to its daylight colours in its own time
+const lit = [$('[data-bar] .logo'), $('[data-tabs]'), $('.bar__end'), $('#site-menu'), film];
 
-/** Where the tube stands across the picture at t; close enough to the camera's own curve for the header. */
 const side = (at) => { const i = Math.min(last - 1, Math.floor(at)), k = at - i, a = CHAPTERS[i].cam.side, b = CHAPTERS[i + 1].cam.side; return a + (b - a) * k * k * (3 - 2 * k); };
 function paintColours() {
   const i = Math.min(last - 1, Math.floor(t)), k = i === 5 ? smooth(0.3, 0.75, t - i) : smooth(0.12, 0.88, t - i);
@@ -60,14 +51,13 @@ function paintColours() {
     const a = palette[i][n], b = palette[i + 1][n];
     put(root, `--${n}`, `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(' ')})`);
   }
-  // Daylight reaches each thing as the doors pass it, on both sides of the tube.
   const open = smooth(5.2, 5.72, t), centre = innerWidth * (innerWidth < 760 ? 0.5 : 0.5 + side(t) / 2), reach = open * 1.9 * innerWidth / 2;
   lit.forEach((el, n) => {
     const x = innerWidth * [0.08, 0.5, 0.94, 0.84, 0.2][n];
     el.classList.toggle('day', t >= 5.72 || (open > 0 && Math.abs(x - centre) < reach));
   });
 }
-function paintChapters() { // on a phone the words sit at the foot of the screen, so they travel less
+function paintChapters() {
   chapters.forEach((c, n) => {
     const d = t - n, end = (n === 0 && d < 0) || (n === last && d > 0), a = end ? 1 : 1 - smooth(0.2, 0.36, Math.abs(d));
     c.classList.toggle('is-on', a > 0.01);
@@ -93,12 +83,11 @@ function paintCursor(dt) {
   put(glowEl, 'transform', `translate3d(${px(glow.x)},${px(glow.y)},0)`); put(lensEl, 'transform', `translate3d(${px(lens.x)},${px(lens.y)},0)`);
 }
 
-/* ---------------------------------------------------------------- loop */
 function frame(_, delta) {
   if (document.hidden) return;
   const dt = Math.min(delta, 50) / 1000, dy = scrollY - lastY; lastY = scrollY;
   speed += (dy / Math.max(dt, 0.004) - speed) * Math.min(1, dt * 8);
-  t = calm.matches ? Math.round(goal) : Math.abs(goal - t) < 0.0004 ? goal : t + (goal - t) * (1 - Math.exp(-dt * 5.5)); // weight, like a camera on a dolly
+  t = calm.matches ? Math.round(goal) : Math.abs(goal - t) < 0.0004 ? goal : t + (goal - t) * (1 - Math.exp(-dt * 5.5));
   paintCursor(dt);
   if (!isFlat()) { paintColours(); paintChapters(); logo?.set(t / last, calm.matches ? 0 : clamp(speed * 0.012, -20, 20)); }
   if (!scene || !inView) return;
@@ -108,18 +97,15 @@ function frame(_, delta) {
     scene.pointer[0] = calm.matches ? 0 : mouse.x / innerWidth * 2 - 1; scene.pointer[1] = calm.matches ? 0 : mouse.y / innerHeight * 2 - 1;
   }
   scene.update(dt, t, { still: calm.matches });
-  // Keep it smooth: give up pixels before frames. Only judged while someone is using the page,
-  // because browsers slow a covered or idle window down on purpose.
-  if (dy) used = 500; // milliseconds
+  if (dy) used = 500;
   if (used <= 0) return;
   used -= delta;
   if (++frames <= 20) return;
-  slow += (Math.min(delta, 120) - slow) * 0.06; // capped, because one hitch says nothing about the graphics card
+  slow += (Math.min(delta, 120) - slow) * 0.06;
   if (frames > 80 && slow > 20 && scene.ratio > 0.75) { scene.setQuality(Math.max(0.75, scene.ratio * 0.82)); frames = 0; slow = 0; }
   else if (frames > 80 && slow > 70) flatten(new Error('this device draws it too slowly'));
 }
 
-/* ------------------------------------------------------------- pointer */
 const glowEl = $('[data-glow]'), lensEl = $('[data-lens]');
 addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse' && !held) return;
@@ -132,7 +118,7 @@ addEventListener('pointermove', (e) => {
   if (!held || !scene || e.pointerId !== held.id) return;
   const m = scene.motion, reach = scene.scale * 7, lean = held.lean + (e.clientX - held.x) / reach;
   m.target[0] = lean; m.target[1] = held.tip + (e.clientY - held.y) / reach * 0.5;
-  m.spinTarget = held.spin + Math.sign(lean) * Math.max(0, Math.abs(lean) - 0.24) * 3.2; // past its limit it rolls instead
+  m.spinTarget = held.spin + Math.sign(lean) * Math.max(0, Math.abs(lean) - 0.24) * 3.2;
 }, { passive: true });
 document.addEventListener('pointerleave', () => root.classList.remove('has-cursor'));
 grab.addEventListener('pointerdown', (e) => {
@@ -146,7 +132,6 @@ for (const n of ['pointerup', 'pointercancel']) grab.addEventListener(n, () => {
   held = null; scene?.motion.setMode('release');
   setTimeout(() => { if (!held) scene?.motion.setMode('pointer'); }, 1400);
 });
-// The two main buttons at the end lean slightly towards the pointer.
 if (mouseOnly) $$('[data-magnet]').forEach((b) => {
   b.addEventListener('pointermove', (e) => {
     if (calm.matches) return;
@@ -156,7 +141,6 @@ if (mouseOnly) $$('[data-magnet]').forEach((b) => {
   b.addEventListener('pointerleave', () => b.style.removeProperty('translate'));
 });
 
-/* --------------------------------------------------------------- start */
 function flatten(error) {
   if (error) console.info('The film is shown as sections:', error.message);
   const here = CHAPTERS[Math.round(goal)].id, inside = inFilm();
@@ -167,9 +151,8 @@ function flatten(error) {
   if (inside && goal > 0.5) document.getElementById(here).scrollIntoView();
   ScrollTrigger?.refresh();
 }
-/** True when WebGL is drawn by the processor: possible, but far too slow for this scene. */
 async function software() {
-  const name = await new Promise((tell) => { // asked in a worker, because the first answer can take half a second
+  const name = await new Promise((tell) => {
     if (!window.Worker || !window.OffscreenCanvas) { tell(''); return; }
     const probe = new Worker(new URL('./probe.js', import.meta.url)), done = (answer) => { probe.terminate(); tell(answer); };
     probe.onmessage = (e) => done(e.data); probe.onerror = () => done(''); setTimeout(done, 4000, '');
@@ -178,7 +161,7 @@ async function software() {
 }
 async function light() {
   if (await software()) throw new Error('there is no graphics card to draw it with');
-  const trial = document.createElement('canvas').getContext('webgl2'); // before downloading a library that needs it
+  const trial = document.createElement('canvas').getContext('webgl2');
   if (!trial) throw new Error('WebGL 2 is not available');
   trial.getExtension('WEBGL_lose_context')?.loseContext();
   const { FilmScene } = await import('./scene.js');

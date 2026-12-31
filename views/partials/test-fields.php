@@ -1,8 +1,4 @@
 <?php
-/**
- * Test details fieldsets shared by the guest and patient request forms.
- * Expects $old, $errors, $states, $today, $maxDate, $n (first section number).
- */
 use Vitaliq\Support\Labels;
 
 $n = $n ?? 1;

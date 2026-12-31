@@ -10,7 +10,6 @@ use Vitaliq\Tests\HttpTestCase;
 
 final class PublicSiteTest extends HttpTestCase
 {
-    /** @return iterable<string,array{string}> */
     public static function publicPages(): iterable
     {
         foreach (['/', '/covid-19', '/symptoms', '/prevention', '/testing', '/faq', '/announcements', '/statistics',
@@ -32,7 +31,6 @@ final class PublicSiteTest extends HttpTestCase
         $this->assertSame('DENY', $response->header('X-Frame-Options'));
         $this->assertNotNull($response->header('Referrer-Policy'));
         $this->assertStringNotContainsString(' style="', $response->body, 'Inline style attributes would be blocked by the CSP');
-        // Every <script> must load a file or be an inert JSON data block.
         $this->assertSame(0, preg_match('/<script(?![^>]*(?:\bsrc=|type="application\/json"))[^>]*>/i', $response->body), 'No inline scripts');
     }
 

@@ -4,16 +4,9 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Outgoing mail for account emails (password reset, invitations):
- *  - "outbox" writes RFC 822 files to storage/mail for local development;
- *  - "smtp" delivers through the configured SMTP server;
- *  - "none" drops messages.
- * The UI never claims a message reached an inbox.
- */
 final class Mailer
 {
-    /** @param array<string,mixed> $smtp host, port, encryption, username, password */
+    /** @param array<string,mixed> $smtp */
     public function __construct(
         private readonly string $driver,
         private readonly string $from,
@@ -27,7 +20,7 @@ final class Mailer
         return $this->driver;
     }
 
-    /** @return bool true when the message was written to the local outbox */
+    /** @return bool */
     public function send(string $to, string $subject, string $text): bool
     {
         if ($this->driver === 'smtp') {

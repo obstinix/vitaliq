@@ -6,9 +6,6 @@ namespace Vitaliq\Core;
 
 use InvalidArgumentException;
 
-/**
- * Plain PHP templates. Templates must escape every dynamic value with e().
- */
 final class View
 {
     /** @var array<string,mixed> */

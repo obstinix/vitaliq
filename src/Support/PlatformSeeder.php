@@ -12,13 +12,6 @@ use Vitaliq\Services\AppointmentService;
 use Vitaliq\Services\LaboratoryService;
 use Vitaliq\Services\LabResourcesService;
 
-/**
- * Synthetic demonstration data for the platform features added after the
- * first release: facilities, laboratory staff, the test catalogue, lab
- * stock, equipment, lab orders driven through the real workflow, and
- * appointments. Runs once per database (app_settings marker), after the
- * base demo data, and never in production.
- */
 final class PlatformSeeder
 {
     /** @var list<array{role:string,name:string,email:string,password:string}> */
@@ -28,7 +21,6 @@ final class PlatformSeeder
     {
     }
 
-    /** Runs each part that has not run yet; each part records its own marker. */
     public function run(): void
     {
         $db = $this->app->db;
@@ -103,7 +95,6 @@ final class PlatformSeeder
                 'calibration_interval_days' => (string) $interval, 'last_calibrated_on' => $now->modify($last)->format('Y-m-d')], $techA);
         }
 
-        // Lab orders for existing demo patients, moved through the real workflow.
         $patients = $db->all('SELECT id FROM patients ORDER BY id LIMIT 40');
         $panels = [['HB', 'WBC', 'PLT'], ['GLUF', 'HBA1C'], ['CREA', 'CRP'], ['DENNS1', 'PLT'], ['COVPCR'], ['HB', 'GLUF', 'CREA']];
         $codes = array_column($db->all('SELECT id, code FROM lab_tests'), 'id', 'code');
@@ -122,7 +113,7 @@ final class PlatformSeeder
                 $clock->freeze($start->modify('+20 minutes'));
                 $lab->moveSample((int) $s['id'], 'collected', $a);
                 if ($last && $k === 0) {
-                    continue; // still on its way
+                    continue;
                 }
                 $clock->freeze($start->modify('+' . (60 + mt_rand(0, 90)) . ' minutes'));
                 if ($i === 5 || $i === 11) {
@@ -150,7 +141,6 @@ final class PlatformSeeder
             }
         }
 
-        // Appointments for the demo patient account.
         $clock->freeze($now);
         $demo = $db->one("SELECT u.id AS user_id, p.id AS patient_id FROM users u JOIN patients p ON p.user_id = u.id WHERE u.email = 'patient@vitaliq.example'");
         if ($demo !== null) {
@@ -161,11 +151,6 @@ final class PlatformSeeder
         }
     }
 
-    /**
-     * Two years of synthetic daily returns for five states, loaded through
-     * the real importer (dengue with a monsoon peak, COVID-19 with small
-     * waves), an officer account and three outbreak rules.
-     */
     private function seedSurveillance(): void
     {
         mt_srand(20261102);
@@ -177,13 +162,11 @@ final class PlatformSeeder
         for ($d = $now->modify('-730 days'); $d < $now; $d = $d->modify('+1 day')) {
             $doy = (int) $d->format('z');
             foreach ($states as $code => $scale) {
-                // Dengue: monsoon season peaking in late September, with a recent rise in Kerala.
                 $season = exp(-(($doy - 265) ** 2) / (2 * 35 ** 2));
                 $recent = $code === 'KL' && $d > $now->modify('-12 days') ? 2.2 : 1.0;
                 $tests = (int) round((40 + 60 * $season) * $scale + mt_rand(0, 12));
                 $pos = min($tests, $this->poisson((2 + 22 * $season) * $scale * $recent));
                 $csv .= sprintf("dengue,%s,%s,%d,%d\n", $d->format('Y-m-d'), $code, $tests, $pos);
-                // COVID-19: low background with two small waves.
                 $wave = 1 + 3 * exp(-(($d->getTimestamp() - $now->modify('-400 days')->getTimestamp()) / 86400) ** 2 / (2 * 20 ** 2))
                           + 2 * exp(-(($d->getTimestamp() - $now->modify('-120 days')->getTimestamp()) / 86400) ** 2 / (2 * 15 ** 2));
                 $ct = (int) round(30 * $scale + mt_rand(0, 10));
@@ -203,7 +186,6 @@ final class PlatformSeeder
         $outbreak->evaluate();
     }
 
-    /** Knuth's Poisson sampler; fine for the small means used here. */
     private function poisson(float $lambda): int
     {
         $l = exp(-$lambda);
@@ -227,7 +209,6 @@ final class PlatformSeeder
         return $id;
     }
 
-    /** A plausible result for a demo order; about one in six falls outside the range. */
     private function value(string $code): string
     {
         $out = mt_rand(1, 6) === 1;

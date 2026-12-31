@@ -1,7 +1,3 @@
-/*
- * The sample's film: one tube, relit and handled chapter by chapter. Everything
- * is a function of the position t, so scrolling back undoes it exactly.
- */
 import * as T from '../../vendor/three-film-0.185.1.min.js';
 import * as glsl from './shaders.js';
 import { DOOR_SPAN } from './shaders.js';
@@ -12,14 +8,9 @@ import { CHAPTERS } from './story.js';
 const CAP_Y = 7.15, NECK_Y = 8.32, TABLE_Y = -0.56, FLOOR_Y = -1.42, TABLE_R = 2.55, LEVEL = 5.42, FOV = 18, STEP = 6.3, HOME = 'MH';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const breathe = () => new Promise((r) => setTimeout(r, 16)); // let the page answer between heavy steps
+const breathe = () => new Promise((r) => setTimeout(r, 16));
 const DAY_STAND = new T.Color(0xcdd3ca), NIGHT_STAND = new T.Color(0x0b1211), WHITE = new T.Color(1, 1, 1);
 
-/**
- * A turned solid from [radius, y] points; `shape(point, angle)` may cut detail
- * into it. The detail repeats every `period` segments, so only one period is
- * worked out and the rest are turned copies of it.
- */
 function turned(points, segments, shape = (p) => p, period = 1) {
   const rows = points.length, across = segments + 1, pos = new Float32Array(rows * across * 3), nor = new Float32Array(rows * across * 3), idx = [], u = new T.Vector3(), v = new T.Vector3(), e = 1e-3;
   const at = (i, a) => { const [r, y] = shape(points[i], a); return new T.Vector3(r * Math.sin(a), y, r * Math.cos(a)); };
@@ -53,13 +44,12 @@ const capGeometry = (segments) => turned(outline([
 ]), segments, ([r, y], a) => {
   const band = smooth(CAP_Y + 0.33, CAP_Y + 0.50, y) * (1 - smooth(CAP_Y + 1.62, CAP_Y + 1.80, y)), c = Math.cos(a * 44);
   return [r + band * 0.022 * (Math.sign(c) * Math.abs(c) ** 0.6 - 0.2) * (r > 1 ? 1 : 0), y];
-}, segments / 44); // 44 ridges
+}, segments / 44);
 const standGeometry = (segments, socketed = true) => {
   const socket = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.acos(-TABLE_Y / 1.045 + 0.05); socket.unshift([1.045 * Math.sin(a), -1.045 * Math.cos(a)]); }
   const foot = [[TABLE_R - 0.14, FLOOR_Y], [TABLE_R - 0.04, FLOOR_Y + 0.06, 0.03], [TABLE_R, TABLE_Y, 0.13]];
   return socketed ? turned([...outline([...foot, [socket[0][0] + 0.07, TABLE_Y, 0.05], socket[0]]), ...socket.slice(1)], segments) : turned(outline([...foot, [0, TABLE_Y]]), segments);
 };
-/** The raised thread on the neck that the cap turns on. */
 function threadGeometry(segments = 220) {
   const pos = [], idx = [], profile = [[0.985, -0.10], [1.065, -0.025], [1.065, 0.025], [0.985, 0.10]];
   for (let i = 0; i <= segments; i++) {
@@ -69,13 +59,10 @@ function threadGeometry(segments = 220) {
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-/** A curve through the chapters' values with no kink at a chapter: it slows there, but does not stop dead. */
 function through(a, b, c, d, k) { const m0 = (c - a) * 0.28, m1 = (d - b) * 0.28, k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * b + (k3 - 2 * k2 + k) * m0 + (3 * k2 - 2 * k3) * c + (k3 - k2) * m1; }
 
-/** How far the studio doors stand open at t: shut until 5.2, wide by 5.72. */
 export const doors = (t) => smooth(5.2, 5.72, t);
 
-/** An out-of-focus tube for the laboratory behind: drawn soft, so no depth-of-field pass is needed. */
 function blurredTube(hue) {
   const c = document.createElement('canvas'); c.width = 128; c.height = 384; const g = c.getContext('2d'); g.filter = 'blur(7px)';
   g.fillStyle = 'rgba(150,240,240,.26)'; g.beginPath(); g.roundRect(44, 90, 40, 250, 20); g.fill();
@@ -92,7 +79,6 @@ export class FilmScene {
     film.#sample(label); await breathe();
     film.#set(); film.#map(); film.#post(); film.resize(); await breathe();
     await film.renderer.compileAsync(film.scene, film.camera); await film.#prepare([film.quad.material], [film.bloom.materialHighPassFilter, ...film.bloom.separableBlurMaterials, film.bloom.compositeMaterial, film.bloom.blendMaterial]);
-    // Draw one frame of each kind of shot now, small and unseen, so nothing is prepared mid-scroll.
     const ratio = film.ratio; film.setQuality(0.25);
     for (const t of [0, 2.4, 3, 4.1, 5, 5.3, 7]) { film.update(0, t, { still: true }); await breathe(); }
     film.setQuality(ratio);
@@ -106,10 +92,8 @@ export class FilmScene {
     this.canvas = r.domElement; this.canvas.setAttribute('aria-hidden', 'true');
     this.maxRatio = Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75); this.ratio = this.maxRatio;
     this.motion = new TubeMotion(); this.time = 0; this.pointer = [0, 0]; this.swing = 0; this.last = -1;
-    // Chapter colours in linear light, blended as light rather than as CSS.
     this.marks = CHAPTERS.map((c) => ({ ...c, back: new T.Color(c.back), halo: new T.Color(c.halo), rim: new T.Color(c.rim) }));
     this.look = { back: new T.Color(), halo: new T.Color(), rim: new T.Color(), key: 0, field: 0, shaft: 0, rack: 0, cam: {} };
-    // Reused every frame, so drawing allocates nothing.
     this.scratch = { axis: new T.Vector3(), up: new T.Vector3(), world: new T.Matrix4(), toTube: new T.Matrix4(), place: new T.Matrix4(), paint: new T.Color() };
 
     const val = (value) => ({ value }), L = this.look;
@@ -125,11 +109,6 @@ export class FilmScene {
 
   #shader(vertexShader, fragmentShader, extra = {}) { return new T.ShaderMaterial({ uniforms: this.u, vertexShader, fragmentShader, ...extra }); }
 
-  /**
-   * Compiles shaders without holding up the page; drawing with them first would
-   * wait for each in turn. A shader belongs to a kind of geometry as well as a
-   * material: full-screen passes have no normals, so they are asked for bare.
-   */
   async #prepare(solid, bare) {
     const bench = new T.Scene(), square = new T.PlaneGeometry(2, 2), plain = new T.PlaneGeometry(2, 2); plain.deleteAttribute('normal');
     for (const m of solid) bench.add(new T.Mesh(square, m));
@@ -137,27 +116,23 @@ export class FilmScene {
     await this.renderer.compileAsync(bench, this.camera); square.dispose(); plain.dispose();
   }
 
-  /** Reflections for the cap and stands, baked once from the paper set, and the lamps. */
   async #studio() {
     const { renderer } = this, scene = this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(FOV, 1, 4, 420); this.eyeBelow = new T.PerspectiveCamera(FOV, 1, 4, 420); this.eyeBelow.layers.set(1);
     const day = Object.fromEntries(Object.entries({ uBack: new T.Color('#fafaf7'), uHalo: new T.Color(0, 0, 0), uRim: new T.Color('#d9e6dd'), uKeyCol: new T.Color(1, 1, 1), uField: 1, uCursor: 0, uDoor: 0 }).map(([k, value]) => [k, { value }]));
     const dome = new T.Mesh(new T.SphereGeometry(5, 48, 32), new T.ShaderMaterial({ uniforms: day, vertexShader: glsl.envVertex, fragmentShader: glsl.envFragment, side: T.BackSide, depthWrite: false }));
     const room = new T.Scene(); room.add(dome); const pmrem = new T.PMREMGenerator(renderer);
-    // The generator makes its own two shaders when it is given a size. The library is pinned, so its inner names are safe to use; without them it only starts slower.
     pmrem._setSize?.(256); pmrem._allocateTargets?.().dispose(); await this.#prepare([dome.material, new T.MeshBasicMaterial({ side: T.BackSide, depthWrite: false, depthTest: false })], [pmrem._ggxMaterial]);
     this.env = pmrem.fromScene(room, 0, 0.1, 20); pmrem.dispose(); dome.geometry.dispose(); dome.material.dispose(); scene.environment = this.env.texture;
     const lamp = (colour, power, x, y, z) => { const l = new T.DirectionalLight(colour, power); l.position.set(x, y, z); l.layers.enable(1); scene.add(l); return l; };
     this.key = lamp(0xfffaf2, 1, -6, 9, 9); this.rimA = lamp(0xffffff, 0, -9, 5, -7); this.rimB = lamp(0xffffff, 0, 9, 4, -6);
   }
 
-  /** Everything that stands on the floor is on layer 1 too, so the floor can mirror it. */
   #sample(label) {
     const { renderer, scene, u } = this, tex = new T.CanvasTexture(label);
     tex.colorSpace = T.SRGBColorSpace; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); u.uLabel.value = tex;
     const profile = []; for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI / 2; profile.push(new T.Vector2(Math.sin(a), -Math.cos(a))); } profile.push(new T.Vector2(1, NECK_Y));
     const glass = new T.Mesh(new T.LatheGeometry(profile, 160), this.#shader(glsl.tubeVertex, glsl.tubeFragment, { side: T.DoubleSide }));
     this.cap = new T.Mesh(capGeometry(this.phone ? 264 : 528), new T.MeshPhysicalMaterial({ color: 0x0f5b44, roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.25 }));
-    // The neck is only seen while the cap is off.
     const clear = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide });
     const lip = new T.Mesh(new T.TorusGeometry(0.936, 0.066, 12, 120), clear); lip.rotation.x = Math.PI / 2; lip.position.y = NECK_Y;
     this.neck = new T.Group(); this.neck.add(lip, new T.Mesh(threadGeometry(), clear)); this.neckGlass = clear;
@@ -165,12 +140,10 @@ export class FilmScene {
     this.cotton = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshStandardMaterial({ color: 0xfaf8f2, roughness: 1 })); this.cotton.scale.set(0.19, 0.55, 0.19);
     this.tube = new T.Group(); this.tube.add(glass, this.cap, this.neck, this.shaft, this.cotton);
     this.stand = new T.Mesh(standGeometry(128), new T.MeshPhysicalMaterial({ color: 0xcdd3ca, roughness: 0.6 }));
-    // Two checks: rings that close around the sample, one for each person.
     this.rings = [2.1, 5.9].map((y) => { const m = new T.Mesh(new T.TorusGeometry(1.72, 0.022, 10, 200), new T.MeshBasicMaterial({ transparent: true })); m.rotation.x = Math.PI / 2; m.position.y = y; m.visible = false; return m; });
     for (const o of [this.tube, this.stand, ...this.rings]) { o.traverse((x) => x.layers.enable(1)); scene.add(o); }
   }
 
-  /** Backdrop, floor, haze in the light, and the laboratory out of focus behind. */
   #set() {
     const { scene } = this, back = new T.Mesh(new T.PlaneGeometry(2, 2), this.#shader(glsl.backVertex, glsl.backFragment, { depthTest: false, depthWrite: false })); back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
     const soft = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
@@ -186,7 +159,6 @@ export class FilmScene {
     scene.add(this.rack);
   }
 
-  /** The country: every state is the same kind of stand the sample began on. */
   #map() {
     const others = this.tiles.filter(([c]) => c !== HOME), [, homeRow, homeColumn] = this.tiles.find(([c]) => c === HOME) || [HOME, 4, 2], paint = ['#dfe4dc', '#c3dccb', '#8cbd9f', '#3f8f6d', '#125a45'];
     this.paper = new T.Color('#f4f5f1');
@@ -213,27 +185,22 @@ export class FilmScene {
     this.camera.aspect = w / h; this.tall = w < 760; this.u.uAspect.value = w / h; this.u.uSize.value = ph / 900;
   }
   setQuality(r) { this.ratio = r; this.resize(); }
-  /** CSS pixels per tube radius, for turning a drag into a lean. */
   get scale() { return this.h / 12.35; }
 
-  /** t is the position in the film: 0 is the first chapter, 1 the second, and so on. */
   update(dt, t, { still = false } = {}) {
     const m = this.motion, L = this.look; if (!still) { this.time += dt; m.step(dt); }
     this.swing += ((still ? 0 : this.pointer[0]) * 26 - this.swing) * Math.min(1, dt * 4);
-    // On the paper sets nothing drifts by itself: once everything rests there is nothing new to draw.
     if (t === this.last && L.field === 1 && this.#resting()) return; this.last = t;
     this.#light(t, still); this.#handle(t, still); this.#pose(); this.#country(t); this.#shoot(L.cam, t); this.#draw(1 - L.field);
   }
   #resting() { const m = this.motion; return Math.abs(this.pointer[0] * 26 - this.swing) + Math.abs(m.vel[0]) + Math.abs(m.vel[1]) + Math.abs(m.slope[0]) + Math.abs(m.slope[1]) + Math.abs(m.slopeVel[0]) * 0.1 + Math.abs(m.slopeVel[1]) * 0.1 + Math.abs(m.spinVel) + Math.abs(m.ripple) * 4 < 0.012; }
 
-  /** Colours, lamps and camera values for this moment. */
   #light(t, still) {
     const u = this.u, L = this.look, end = this.marks.length - 1, i = Math.min(end - 1, Math.floor(t)), f = clamp(t - i), A = this.marks[i], B = this.marks[i + 1], P = this.marks[Math.max(0, i - 1)], N = this.marks[Math.min(end, i + 2)];
-    const dawn = i === 5, door = dawn ? doors(t) : 0, k = dawn ? smooth(0.80, 0.97, f) : smooth(0.12, 0.88, f); // behind the doors the gold set stays gold until they have passed
+    const dawn = i === 5, door = dawn ? doors(t) : 0, k = dawn ? smooth(0.80, 0.97, f) : smooth(0.12, 0.88, f);
     L.back.copy(A.back).lerp(B.back, k); L.halo.copy(A.halo).lerp(B.halo, k); L.rim.copy(A.rim).lerp(B.rim, k);
     const g = dawn ? door : k; L.key = mix(A.key, B.key, g); L.field = mix(A.field, B.field, k); L.shaft = mix(A.shaft, B.shaft, g); L.rack = mix(A.rack, B.rack, smooth(0.05, 0.6, f));
     for (const n in A.cam) L.cam[n] = still ? mix(A.cam[n], B.cam[n], k) : through(P.cam[n], A.cam[n], B.cam[n], N.cam[n], f);
-    // Between the map and the last chapter there are no words: the picture takes the middle until they arrive.
     if (i === 7 && !this.tall && !still) L.cam.side -= 0.5 * smooth(0.3, 0.5, f) * (1 - smooth(0.5, 0.72, f));
     const day = this.day = Math.max(L.field, door), dark = 1 - day;
     u.uTime.value = this.time; u.uField.value = L.field; u.uDoor.value = door; u.uShaft.value = L.shaft; u.uCursor.value = this.swing; u.uKeyCol.value.setRGB(1, 0.99, 0.96).multiplyScalar(L.key);
@@ -244,19 +211,16 @@ export class FilmScene {
     for (const s of this.rack.children) s.material.opacity = L.rack * (s.userData.far ? 0.2 : 0.4) * (this.tall ? 0.7 : smooth(-11, 3, (s.position.x + (L.cam.side > 0 ? 0 : 6)) * (L.cam.side > 0 ? 1 : -1)));
   }
 
-  /** What happens to the sample. */
   #handle(t, still) {
     const u = this.u, time = still ? 0 : this.time, wave = still ? 0 : 1;
     u.uPrint.value = smooth(0.5, 0.98, t);
     u.uDew.value = smooth(1.35, 1.9, t) * (1 - smooth(2.1, 2.45, t));
 
-    // Cap: two turns up the thread, then away. The same in reverse to seal it.
     const o = clamp((t - 2.12) / 0.42) * (1 - clamp((t - 3.24) / 0.36)), turning = smooth(0, 0.62, o), away = smooth(0.58, 1, o), open = o > 0.001;
     this.cap.position.y = turning * 0.80 + away * 7.6; this.cap.visible = away < 0.995; this.unscrew = turning * Math.PI * 2 * 2.2 + away * 0.9;
     this.neck.visible = turning > 0.02; this.neckGlass.color.copy(this.look.rim).lerp(WHITE, 0.45); this.neckGlass.opacity = 0.34 * smooth(0.02, 0.3, turning);
     u.uCapY.value = open ? 99 : CAP_Y; u.uStopY.value = open ? 99 : CAP_Y - 0.22; u.uSeal.value = 1 - smooth(0, 0.2, o);
 
-    // Swab: in, a slow stir, and out; the surface clings to it, a drop falls back, and the ring spreads.
     const dip = smooth(2.46, 2.80, t) * (1 - smooth(3.06, 3.26, t)), tip = mix(23, 2.3, dip) + Math.sin(time * 1.3) * 0.12 * dip * wave;
     u.uSwab.value = tip; this.shaft.visible = this.cotton.visible = dip > 0.001; this.shaft.position.y = Math.max(tip + 0.9, NECK_Y - 0.4) + 8; this.cotton.position.y = tip + 0.55; this.cotton.visible &&= tip > NECK_Y - 0.5;
     const full = smooth(2.66, 3.02, t); u.uLevel.value = mix(-1.3, LEVEL, full); u.uFull.value = full;
@@ -264,14 +228,12 @@ export class FilmScene {
     const fall = (t - 3.165) / 0.055; u.uDrop.value = fall > 0 && fall < 1 ? mix(LEVEL + 1.9, LEVEL + 0.05, fall * fall) : 0;
     const ring = clamp((t - 3.22) / 0.16); this.splash = ring > 0 && ring < 1 ? 0.085 * (1 - ring) ** 2 * Math.cos(ring * 26) : 0;
 
-    // Mixer, then what it leaves behind: bubbles that rise and a film that drains.
     const spin = this.spin = smooth(3.62, 3.9, t) * (1 - smooth(4.12, 4.36, t)); u.uVortex.value = spin * (1.9 + Math.sin(time * 9) * 0.05 * wave);
     u.uFoam.value = smooth(3.95, 4.2, t) * (1 - smooth(4.55, 4.95, t)); u.uFilm.value = smooth(3.9, 4.12, t) * (1 - smooth(4.3, 5.0, t));
     u.uScanA.value = smooth(3.8, 3.95, t) * (1 - smooth(4.25, 4.45, t)); u.uScan.value = still ? 3.6 : 3.1 + Math.sin(time * 0.9) * 2.6;
     this.rings.forEach((r, n) => { const draw = smooth(4.55 + n * 0.17, 4.84 + n * 0.17, t), out = 1 - smooth(5.06, 5.2, t); r.visible = draw > 0 && out > 0; r.scale.setScalar(mix(1.5, 1, draw)); r.material.opacity = out * draw; r.material.color.copy(this.look.rim).multiplyScalar(1.5); });
   }
 
-  /** The tube's lean, its liquid and its label, from the physics. */
   #pose() {
     const u = this.u, m = this.motion, X = this.scratch, [lx, lz] = m.lean, angle = Math.hypot(lx, lz), shake = this.spin * 0.02;
     if (angle > 1e-6) this.tube.quaternion.setFromAxisAngle(X.axis.set(lz / angle, 0, -lx / angle), angle); else this.tube.quaternion.identity();
@@ -281,7 +243,6 @@ export class FilmScene {
     const up = X.up.set(-m.slope[0], 1, -m.slope[1]).normalize().applyMatrix4(X.toTube); u.uSlope.value.set(-up.x / up.y, -up.z / up.y); u.uSpin.value = turn; u.uRipple.value = m.ripple + this.splash; u.uLean.value.set(lx, lz);
   }
 
-  /** States rise out of the paper around the sample, nearest first; the last shot clears its foreground. */
   #country(t) {
     const rise = smooth(6.2, 6.92, t), near = smooth(7.06, 7.4, t), X = this.scratch; this.u.uMap.value = rise; this.states.visible = rise > 0;
     if (rise === 0 && !this.codes[0]?.visible) return;
@@ -298,11 +259,8 @@ export class FilmScene {
     const c = this.camera, u = this.u, tall = this.tall, far = cam.dist > 58 ? smooth(56, 140, cam.dist) : 0, dist = cam.dist * (tall ? mix(1.62, 1.62 * Math.max(1, 0.62 / c.aspect), far) : Math.max(1, mix(1, (c.aspect < 1.5 ? 2.02 : 1.84) / c.aspect, far)));
     const el = cam.el - (this.pointer[1] || 0) * 0.02, z = 0.9 * (1 - far) + 3 * far, x = (tall ? 9.45 : c.aspect < 1.5 ? 5.6 : 7.2) * far;
     c.position.set(x + this.swing * 0.02, cam.ty + Math.sin(el) * dist, z + Math.cos(el) * dist); c.lookAt(x, cam.ty, z);
-    // Move the picture, not the lens, so the glass keeps its lighting wherever it stands.
-    // On a phone it makes room for the words, and takes it back between them.
     const ox = tall ? 0 : cam.side * 0.5, oy = tall ? mix(0.17, mix(0.07, -0.05, far), smooth(0.2, 0.5, Math.abs(t - Math.round(t)))) : 0; c.setViewOffset(this.w, this.h, -ox * this.w, oy * this.h, this.w, this.h); c.updateMatrixWorld();
     u.uCentre.value.set(ox * 2, oy * 2 + 0.05); this.tube.updateMatrixWorld();
-    // The floor's own view: the same shot from under it.
     const b = this.eyeBelow, y2 = 2 * FLOOR_Y; b.position.set(c.position.x, y2 - c.position.y, c.position.z); b.up.set(0, -1, 0); b.lookAt(x, y2 - cam.ty, z); b.updateMatrixWorld(); b.projectionMatrix.copy(c.projectionMatrix); b.projectionMatrixInverse.copy(c.projectionMatrixInverse);
     u.uMirror.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(b.projectionMatrix).multiply(b.matrixWorldInverse);
     u.uDoorW.value = u.uDoor.value * +DOOR_SPAN * u.uAspect.value * Math.tan(FOV * Math.PI / 360) * (dist + 30);
@@ -314,7 +272,7 @@ export class FilmScene {
     u.uMirrorA.value = 0;
     if (lit > 0.02 && dark > 0.02) { this.#look(this.eyeBelow); r.setRenderTarget(this.mirror); r.clear(); r.render(this.scene, this.eyeBelow); u.uReflection.value = this.mirror.texture; u.uMirrorA.value = dark; }
     this.#look(this.camera); r.setRenderTarget(this.frame); r.clear(); r.render(this.scene, this.camera);
-    const glow = 0.42 * dark * (1 - smooth(0.0, 0.09, u.uDoor.value)); // a crack of daylight may flare; an open door must not
+    const glow = 0.42 * dark * (1 - smooth(0.0, 0.09, u.uDoor.value));
     if (glow > 0.005) { this.bloom.strength = glow; this.bloom.render(r, null, this.frame, 0, false); }
     const q = this.quad.material.uniforms; q.uMap.value = this.frame.texture; q.uField.value = this.day; r.setRenderTarget(null); r.render(this.quad, this.flat);
   }

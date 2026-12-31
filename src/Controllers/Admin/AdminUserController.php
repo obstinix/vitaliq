@@ -74,7 +74,6 @@ final class AdminUserController extends Controller
         return $this->redirect('/admin/users');
     }
 
-    /** The raw link is kept only in the session flash, shown once, never stored. */
     private function showLinkOnce(string $token): void
     {
         $this->app->session()->flash('invite_link', rtrim((string) $this->app->config['url'], '/') . '/reset-password/' . $token);

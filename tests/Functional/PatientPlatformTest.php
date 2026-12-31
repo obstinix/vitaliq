@@ -44,7 +44,6 @@ final class PatientPlatformTest extends HttpTestCase
         $this->assertSame($holder, (int) $this->db->value('SELECT managed_by_user_id FROM patients WHERE id = :id', ['id' => $childId]));
 
         $this->assertSame(200, $this->get('/patient/passport', ['for' => (string) $childId])->status);
-        // Another account's own record is not reachable by id.
         $this->assertSame(404, $this->get('/patient/passport', ['for' => (string) $this->selfPatientId($other)])->status);
 
         $this->post('/patient/family/' . $childId . '/remove');
@@ -97,7 +96,6 @@ final class PatientPlatformTest extends HttpTestCase
         $fac = $this->facility();
         $svc = $this->app->service(AppointmentService::class);
 
-        // Today 10:00 is "now": an earlier slot today is refused.
         try {
             $svc->book($user, $pid, ['kind' => 'consultation', 'facility_id' => (string) $fac, 'date' => '2026-10-10', 'slot' => '09:00']);
             $this->fail('A past slot was accepted');
@@ -111,7 +109,6 @@ final class PatientPlatformTest extends HttpTestCase
         } catch (ValidationFailed $e) {
             $this->assertStringContainsString('already has an appointment', $e->errors['slot']);
         }
-        // Facility capacity: three per slot.
         for ($i = 0; $i < 2; $i++) {
             $u = $this->createPatient("p{$i}@example.com");
             $svc->book($u, $this->selfPatientId($u), ['kind' => 'consultation', 'facility_id' => (string) $fac, 'date' => '2026-10-12', 'slot' => '09:00']);
@@ -123,7 +120,6 @@ final class PatientPlatformTest extends HttpTestCase
         } catch (ValidationFailed $e) {
             $this->assertStringContainsString('fully booked', $e->errors['slot']);
         }
-        // Teleconsultation: no facility, a private room link.
         $tele = $svc->book($user, $pid, ['kind' => 'teleconsultation', 'date' => '2026-10-13', 'slot' => '18:00']);
         $this->assertMatchesRegularExpression('#^https://meet\.jit\.si/Vitaliq-[0-9a-f]{32}$#', (string) $svc->find($tele)['meeting_url']);
 
@@ -134,7 +130,6 @@ final class PatientPlatformTest extends HttpTestCase
         $this->assertStringContainsString('/patient/appointments/' . $id, $cal->body);
         $this->assertSame(404, $this->get('/patient/appointments/' . $this->db->value('SELECT id FROM appointments WHERE patient_id <> :p LIMIT 1', ['p' => $pid]))->status);
 
-        // Reminders go once, for the next 24 hours only.
         $this->clock->freeze(new DateTimeImmutable('2026-10-11 10:00:00'));
         $this->assertSame(3, $svc->sendReminders(24));
         $this->assertSame(0, $svc->sendReminders(24));
@@ -204,7 +199,6 @@ final class PatientPlatformTest extends HttpTestCase
         $this->assertSame(404, $this->get('/h/' . $token)->status);
         $this->assertSame(404, $this->get('/h/' . str_repeat('A', 32))->status);
 
-        // Expiry.
         $svc = $this->app->service(HealthIdService::class);
         $issued = $svc->issue($pid, $user, 'Short', 1);
         $this->clock->freeze(new DateTimeImmutable('2026-10-12 10:00:00'));

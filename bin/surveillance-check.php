@@ -2,14 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Evaluate every active outbreak rule for the window ending yesterday and
- * notify officers of new alerts. Safe to run repeatedly: an alert is raised
- * once per rule, state and window. Schedule daily, for example:
- *
- *   15 6 * * *  php /path/to/vitaliq/bin/surveillance-check.php
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

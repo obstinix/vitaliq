@@ -1,7 +1,3 @@
-/*
- * Homepage: the WHO chart can switch between cases and deaths. Without this
- * file the chart shows cases, and the statistics page has the full table.
- */
 const measures = document.querySelector('[data-measure-switch]');
 if (measures && window.d3) {
   measures.hidden = false;

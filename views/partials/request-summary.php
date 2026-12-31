@@ -1,5 +1,4 @@
 <?php
-/** Key facts about a request, for patient-facing views. Expects $request. */
 use Vitaliq\Support\Labels;
 ?>
 <dl class="details">

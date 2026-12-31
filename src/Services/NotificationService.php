@@ -6,12 +6,6 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Persistent in-app notifications. The browser learns about new ones from a
- * short-lived server-sent event stream (GET /api/notifications/stream),
- * falling back to polling GET /api/notifications. Outside channels (email,
- * SMS, WhatsApp) are queued by DeliveryService when the user opted in.
- */
 final class NotificationService
 {
     public function __construct(private readonly App $app)
@@ -37,13 +31,7 @@ final class NotificationService
     }
 
     /**
-
-     * Ids and unread count newer than $afterId, for the event stream.
-
-     *
-
      * @return array{last:int,unread:int,new:int}
-
      */
     public function since(int $userId, int $afterId): array
     {
@@ -54,7 +42,6 @@ final class NotificationService
         return ['last' => (int) ($row['last'] ?? 0), 'unread' => (int) ($row['unread'] ?? 0), 'new' => (int) ($row['new'] ?? 0)];
     }
 
-    /** Fan out to every active user with the given role. Returns the count. */
     public function notifyRole(string $role, string $type, string $title, string $body, ?string $link = null): int
     {
         $ids = $this->app->db->all('SELECT id FROM users WHERE role = :r AND is_active = 1', ['r' => $role]);
@@ -98,7 +85,6 @@ final class NotificationService
         return ['rows' => $rows, 'total' => $total];
     }
 
-    /** Marks one notification read. Ownership is part of the WHERE clause. */
     public function markRead(int $userId, int $id): bool
     {
         $exists = $this->app->db->value(

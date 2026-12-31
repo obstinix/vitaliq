@@ -2,16 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Write an encrypted backup of the configured database to storage/backups
- * and keep the newest 14. Schedule daily, for example:
- *
- *   30 2 * * *  php /path/to/vitaliq/bin/backup.php
- *
- * Copy the files off the server as well: a backup on the same disk does
- * not survive the loss of that disk.
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

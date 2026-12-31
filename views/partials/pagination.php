@@ -1,7 +1,4 @@
 <?php
-/**
- * Expects: $total, $page, $perPage, $path, $query (current filters).
- */
 $pages = max(1, (int) ceil($total / max(1, $perPage)));
 if ($pages <= 1) {
     return;

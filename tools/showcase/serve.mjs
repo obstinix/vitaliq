@@ -1,9 +1,3 @@
-/*
- * Serves the built showcase the way GitHub Pages does: under /vitaliq/, and
- * nothing outside it. For checking only.
- *
- *   node tools/showcase/serve.mjs [folder] [port]
- */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';

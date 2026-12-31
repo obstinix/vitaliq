@@ -1,8 +1,4 @@
 <?php
-/**
- * Month grid. Expects $grid (AppointmentService::monthGrid), $base (page
- * path), $query (extra query for the month links) and $link (event URL prefix).
- */
 use Vitaliq\Services\AppointmentService;
 
 $query = $query ?? [];

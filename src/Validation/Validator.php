@@ -6,9 +6,6 @@ namespace Vitaliq\Validation;
 
 use DateTimeImmutable;
 
-/**
- * Collects normalised values and per-field error messages for one form.
- */
 final class Validator
 {
     /** @var array<string,string> */
@@ -30,7 +27,6 @@ final class Validator
         return !Rules::matches('required', $value);
     }
 
-    /** Validate against a registered rule. Returns the canonical value or null. */
     public function rule(string $field, string $rule, bool $required = true, ?string $label = null): ?string
     {
         $label ??= Rules::get($rule)['label'];
@@ -50,12 +46,9 @@ final class Validator
         return Rules::canonical($rule, $value);
     }
 
-    /** Free text: trimmed, control characters removed, length-checked. */
     public function text(string $field, string $label, int $max, bool $required = true, int $min = 0): ?string
     {
         $raw = $this->raw($field);
-        // Drop control characters (keeping newlines and tabs). Format characters
-        // such as ZWJ/ZWNJ are kept because Indic scripts depend on them.
         $value = trim((string) preg_replace('/[^\P{Cc}\n\t]/u', '', $raw));
         if (self::isBlank($value)) {
             if ($required) {
@@ -75,7 +68,7 @@ final class Validator
         return $value;
     }
 
-    /** @param array<array-key,string> $allowed whitelist (keys are valid values) */
+    /** @param array<array-key,string> $allowed */
     public function choice(string $field, array $allowed, string $label, bool $required = true): ?string
     {
         $value = trim($this->raw($field));

@@ -11,10 +11,6 @@ use Vitaliq\Core\DatabaseUnavailable;
 use Vitaliq\Core\Env;
 use Vitaliq\Core\Migrator;
 
-/*
- * Point every test at the isolated test database. DB host, user and password
- * come from .env (or real environment variables); only the name changes.
- */
 $testDb = (string) Env::get('TEST_DB_NAME', 'vitaliq_test');
 if (!str_ends_with($testDb, '_test')) {
     fwrite(STDERR, "TEST_DB_NAME must end in _test (got '{$testDb}'). Refusing to run.\n");

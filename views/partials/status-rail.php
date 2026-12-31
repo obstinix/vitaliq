@@ -1,8 +1,4 @@
 <?php
-/**
- * Progress through the normal workflow for one request.
- * Expects $request (with status and history).
- */
 use Vitaliq\Services\TestingService;
 use Vitaliq\Support\Labels;
 

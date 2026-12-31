@@ -7,10 +7,6 @@ namespace Vitaliq\Services;
 use Vitaliq\Core\App;
 use Vitaliq\Support\Labels;
 
-/**
- * Aggregates computed from the database on every request. Nothing here is
- * hard-coded or randomised; an empty database yields zeros.
- */
 final class StatsService
 {
     public function __construct(private readonly App $app)
@@ -60,9 +56,6 @@ final class StatsService
     }
 
     /**
-     * Requests submitted and results released per day, oldest first, with
-     * zero-filled days so charts show gaps honestly.
-     *
      * @return list<array{date:string,submitted:int,released:int}>
      */
     public function dailySeries(int $days = 30): array
@@ -115,9 +108,6 @@ final class StatsService
     }
 
     /**
-     * Requests grouped by the state of the collection address. Uses only the
-     * state actually recorded on each request.
-     *
      * @return list<array{code:string,name:string,requests:int,released:int,positive:int}>
      */
     public function stateSummary(): array

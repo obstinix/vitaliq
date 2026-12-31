@@ -13,7 +13,6 @@ use Vitaliq\Services\RetentionService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
-/** Account security page (features 46, 47, 49, 50) and the admin retention screen. */
 final class SecurityController extends Controller
 {
     private function sec(): AccountSecurityService
@@ -107,8 +106,6 @@ final class SecurityController extends Controller
         }
         return $this->redirect('/account/security');
     }
-
-    /* ----------------------------------------------------- admin retention */
 
     /** @param array<string,string> $errors */
     public function retention(Request $request, array $errors = [], int $status = 200): Response

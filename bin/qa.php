@@ -2,16 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * STQA laboratory command line.
- *
- *   php bin/qa.php sync                   add new catalogue cases from database/qa/*.json
- *   php bin/qa.php run                    execute the regex suite and record a run
- *   php bin/qa.php import-junit <file>    record a PHPUnit JUnit XML report as a run
- *   php bin/qa.php cover <file>           mark catalogue cases automated by PHPUnit
- *                                         (database/qa/automation-map.json) from the report
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

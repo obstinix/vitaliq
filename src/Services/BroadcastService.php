@@ -7,11 +7,6 @@ namespace Vitaliq\Services;
 use Vitaliq\Core\App;
 use Vitaliq\Validation\Validator;
 
-/**
- * Broadcast messages to a chosen audience (feature 37). Each recipient gets
- * an in-app notification of type "broadcast"; outside channels follow their
- * own preferences for the "broadcast" category. Ten broadcasts a day.
- */
 final class BroadcastService
 {
     public const AUDIENCES = ['everyone' => 'Everyone with an active account', 'patients' => 'All patients', 'staff' => 'All staff', 'role' => 'One role', 'state' => 'Patients in one state'];

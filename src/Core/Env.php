@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Minimal .env reader. Real environment variables win over file values,
- * so deployment platforms can inject configuration without a file.
- */
 final class Env
 {
     /** @var array<string,string> */
@@ -56,7 +52,6 @@ final class Env
         return in_array(strtolower((string) $value), ['1', 'true', 'yes', 'on'], true);
     }
 
-    /** Override a value for the current process (used by tests and CLI). */
     public static function set(string $key, string $value): void
     {
         self::$values[$key] = $value;

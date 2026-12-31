@@ -2,14 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Notification worker (features 31-36). Sends appointment reminders for the
- * next 24 hours, then works the outside-delivery queue (email, SMS,
- * WhatsApp) with retries. Run every few minutes, for example:
- *
- *   * /5 * * * *  php /path/to/vitaliq/bin/notify-worker.php
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

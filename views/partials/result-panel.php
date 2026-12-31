@@ -1,8 +1,4 @@
 <?php
-/**
- * Released result for patients. Renders nothing unless the request has
- * reached result_available. Expects $request; optional $reportUrl.
- */
 use Vitaliq\Support\Labels;
 
 if ($request['status'] !== 'result_available' || empty($request['result'])) {

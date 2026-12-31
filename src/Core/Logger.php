@@ -6,10 +6,6 @@ namespace Vitaliq\Core;
 
 use Throwable;
 
-/**
- * Append-only file logger. Callers must never pass passwords, tokens or
- * other secrets in the message or context.
- */
 final class Logger
 {
     public function __construct(private readonly string $directory)

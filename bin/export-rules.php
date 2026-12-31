@@ -2,14 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Print, as JSON, the client rule export plus every catalogue input with the
- * PHP format-level verdict (Rules::check). Used by tests/js/rules.test.mjs to
- * prove the browser and server engines agree.
- *
- *   php bin/export-rules.php
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Validation\Rules;
@@ -33,8 +25,6 @@ foreach ($inputs as &$item) {
     $item['php_accepts'] = $item['rule'] === 'required'
         ? Rules::matches('required', $normalised)
         : Rules::check($item['rule'], $normalised) === null;
-    // filter_var() is an extra server-only check for email; record it so the
-    // test can tell a regex disagreement from that deliberate extra step.
     $length = mb_strlen($normalised);
     $item['server_only_extra'] = $item['rule'] === 'email'
         && $length >= Rules::get('email')['min'] && $length <= Rules::get('email')['max']

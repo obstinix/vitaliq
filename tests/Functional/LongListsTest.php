@@ -8,10 +8,8 @@ use Vitaliq\Services\DefectService;
 use Vitaliq\Support\Listing;
 use Vitaliq\Tests\HttpTestCase;
 
-/** Lists that used to stop at a fixed number of rows: every row can now be found. */
 final class LongListsTest extends HttpTestCase
 {
-    /** @param array<string,mixed> $columns */
     private function add(string $table, array $columns): int
     {
         $names = array_keys($columns);
@@ -24,7 +22,6 @@ final class LongListsTest extends HttpTestCase
         return $this->add('defects', ['code' => sprintf('T-%04d', $n), 'title' => $title, 'severity' => $severity, 'priority' => 'low', 'module' => 'lists', 'origin' => 'demo', 'created_at' => '2026-10-01 10:00:00'] + $text);
     }
 
-    /** The first cell of each row, in order. @return list<string> */
     private function firstCells(string $html): array
     {
         preg_match_all('~<tbody>.*</tbody>~sU', $html, $bodies);

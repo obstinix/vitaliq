@@ -1,5 +1,4 @@
 <?php
-/** The showcase's page around the exported homepage. Expects $content, $demo and $video. */
 use Vitaliq\Support\Icon;
 use Vitaliq\Support\SampleFilm;
 

@@ -1,5 +1,4 @@
 <?php
-/** Admin list of requests. Expects $rows, and $sort, $path and $query for headings that sort. */
 use Vitaliq\Support\Labels;
 
 $th = static fn (string $label, string $key): string => sort_heading($label, $key, $sort, $path, $query);

@@ -7,11 +7,6 @@ namespace Vitaliq\Auth;
 use Vitaliq\Core\App;
 use Vitaliq\Services\AuditLog;
 
-/**
- * Single-use, expiring tokens for password reset and staff invitations.
- * The raw token exists only in the link given to the user; the database
- * stores its SHA-256 hash.
- */
 final class PasswordTokens
 {
     public const RESET_TTL_MINUTES = 30;
@@ -21,7 +16,6 @@ final class PasswordTokens
     {
     }
 
-    /** Issue a token, superseding earlier unused tokens for the same purpose. */
     public function issue(int $userId, string $purpose): string
     {
         $raw = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
@@ -49,8 +43,6 @@ final class PasswordTokens
     }
 
     /**
-     * Look up a usable token without consuming it.
-     *
      * @return array{token_id:int,user_id:int,email:string,full_name:string,purpose:string}|null
      */
     public function find(string $raw): ?array
@@ -72,10 +64,6 @@ final class PasswordTokens
         return $row;
     }
 
-    /**
-     * Set a new password and consume the token atomically. Signs the user
-     * out of every existing session by bumping session_version.
-     */
     public function consume(string $raw, string $newPassword): bool
     {
         return $this->app->db->transaction(function ($db) use ($raw, $newPassword): bool {

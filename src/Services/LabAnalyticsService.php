@@ -7,10 +7,6 @@ namespace Vitaliq\Services;
 use DateTimeImmutable;
 use Vitaliq\Core\App;
 
-/**
- * Lab workload (feature 19) and performance analytics (feature 20).
- * Every figure is computed from the lab tables when the page loads.
- */
 final class LabAnalyticsService
 {
     public function __construct(private readonly App $app)
@@ -121,7 +117,7 @@ final class LabAnalyticsService
         ];
     }
 
-    /** @param list<int> $sorted ascending */
+    /** @param list<int> $sorted */
     public static function percentile(array $sorted, float $p): float
     {
         $n = count($sorted);

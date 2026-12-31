@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Server-rendered SVG charts for app screens: no script, so they work under
- * the strict CSP and without JavaScript. Straight segments, 4-5 faint
- * horizontal gridlines, round ticks above the maximum, one hue on the main
- * series (CSS class .s1), grey for the rest. Every chart carries a role="img"
- * label; callers put the exact figures in a table beside or under it.
- */
 final class SvgChart
 {
     private const W = 640;
@@ -18,9 +11,7 @@ final class SvgChart
     private const M = ['t' => 12, 'r' => 12, 'b' => 26, 'l' => 40];
 
     /**
-     * Round step so that 4-5 ticks cover $max.
-     *
-     * @return array{0:float,1:float} [top, step]
+     * @return array{0:float,1:float}
      */
     public static function niceScale(float $max, int $ticks = 4): array
     {
@@ -49,8 +40,6 @@ final class SvgChart
     }
 
     /**
-     * Columns over time or categories.
-     *
      * @param list<array{label:string,value:float|int,highlight?:bool}> $data
      */
     public static function bars(array $data, string $title, int $labelEvery = 0): string
@@ -81,9 +70,6 @@ final class SvgChart
     }
 
     /**
-     * One line, with an optional uncertainty band and a forecast tail.
-     * Points after $forecastFrom are dashed; band holds [low, high] per point.
-     *
      * @param list<array{label:string,value:?float,low?:?float,high?:?float}> $data
      */
     public static function line(array $data, string $title, ?int $forecastFrom = null, ?float $reference = null, string $referenceLabel = ''): string
@@ -150,11 +136,6 @@ final class SvgChart
         return $out . '</svg>';
     }
 
-    /**
-     * An interval bar for a proportion: the 95% interval as a band, the
-     * estimate as a tick, and an optional reference (the overall rate) as a
-     * red hairline. Values are proportions; $max sets the right edge.
-     */
     public static function ciBar(?float $p, ?float $low, ?float $high, float $max, ?float $reference = null): string
     {
         if ($p === null || $low === null || $high === null || $max <= 0) {

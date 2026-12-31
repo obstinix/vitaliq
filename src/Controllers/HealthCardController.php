@@ -8,10 +8,6 @@ use Vitaliq\Core\Request;
 use Vitaliq\Core\Response;
 use Vitaliq\Services\HealthIdService;
 
-/**
- * Public emergency card behind a QR health ID (feature 6). Rate-limited per
- * connection so tokens cannot be guessed at speed; never indexed or cached.
- */
 final class HealthCardController extends Controller
 {
     public function show(Request $request, string $token): Response

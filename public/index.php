@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Front controller. The web server's document root must be this public/
- * directory so that .env, src/, database/ and storage/ are never served.
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

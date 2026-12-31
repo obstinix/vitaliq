@@ -9,10 +9,6 @@ use Vitaliq\Core\App;
 use Vitaliq\Core\Database;
 use Vitaliq\Validation\Validator;
 
-/**
- * Lab inventory by lot with expiry (feature 12) and equipment with
- * calibration and maintenance logs (feature 15).
- */
 final class LabResourcesService
 {
     public const CATEGORIES = ['reagent' => 'Reagent', 'consumable' => 'Consumable', 'kit' => 'Test kit', 'control' => 'Quality control'];
@@ -25,9 +21,7 @@ final class LabResourcesService
     {
     }
 
-    /* ----------------------------------------------------------- inventory */
-
-    /** @return list<array<string,mixed>> items with stock, nearest expiry and a state */
+    /** @return list<array<string,mixed>> */
     public function inventory(): array
     {
         $today = $this->app->clock->now()->format('Y-m-d');
@@ -93,7 +87,7 @@ final class LabResourcesService
         return $id;
     }
 
-    /** @param array<string,mixed> $input lot_no, expires_on, quantity */
+    /** @param array<string,mixed> $input */
     public function receive(int $itemId, array $input, int $actorId): void
     {
         $v = new Validator($input);
@@ -126,9 +120,7 @@ final class LabResourcesService
     }
 
     /**
-     * Take stock out, earliest expiry first (FEFO). Expired lots are never used.
-     *
-     * @param array<string,mixed> $input quantity, reason, note
+     * @param array<string,mixed> $input
      */
     public function consume(int $itemId, array $input, int $actorId): void
     {
@@ -164,7 +156,6 @@ final class LabResourcesService
         });
     }
 
-    /** Write off every expired lot. Returns units written off. */
     public function writeOffExpired(int $actorId): int
     {
         return $this->app->db->transaction(function (Database $db) use ($actorId): int {
@@ -201,8 +192,6 @@ final class LabResourcesService
             ['i' => $itemId, 'l' => $lotId, 'q' => $change, 'r' => $reason, 'n' => $note ?: null, 'a' => $actorId, 't' => $this->app->clock->nowSql()]
         );
     }
-
-    /* ----------------------------------------------------------- equipment */
 
     /** @return list<array<string,mixed>> */
     public function equipment(): array
@@ -258,9 +247,7 @@ final class LabResourcesService
     }
 
     /**
-     * Record calibration, maintenance, a repair, a QC failure or a status change.
-     *
-     * @param array<string,mixed> $input kind, performed_on, notes, status
+     * @param array<string,mixed> $input
      */
     public function log(int $equipmentId, array $input, int $actorId): void
     {
@@ -283,7 +270,6 @@ final class LabResourcesService
                 $db->execute("UPDATE lab_equipment SET last_calibrated_on = :l, calibration_due_on = :d,
                                 status = IF(status = 'maintenance', 'operational', status) WHERE id = :id", ['l' => $on, 'd' => $due, 'id' => $equipmentId]);
             } elseif ($kind === 'qc_failure') {
-                // A failed quality control takes the analyser out of use until it is checked.
                 $db->execute("UPDATE lab_equipment SET status = 'out_of_service' WHERE id = :id AND status = 'operational'", ['id' => $equipmentId]);
                 $this->app->service(NotificationService::class)->notifyRole('lab', 'equipment', 'QC failure on ' . $e['name'], (string) $notes, '/lab/equipment/' . $equipmentId);
             } elseif ($kind === 'status_change' && $status !== null) {

@@ -28,7 +28,7 @@ final class AdminReportController extends Controller
         ], 200, 'app');
     }
 
-    /** @return array<int,string> includes inactive phlebotomists for historical filtering */
+    /** @return array<int,string> */
     private function allPhlebotomists(): array
     {
         $rows = $this->app->db->all('SELECT id, full_name, employee_code FROM phlebotomists ORDER BY full_name');

@@ -1,9 +1,3 @@
-/*
- * Vitaliq front-end behaviour. Progressive enhancement only: every form and
- * link works without JavaScript, and the server re-validates everything.
- * No HTML strings are built from data; dynamic text uses textContent.
- */
-
 import { compile, normalise, check } from './validation.js';
 import { initDrawer } from './drawer.js';
 import './bar.js';
@@ -18,7 +12,6 @@ const csrfToken = () => $('meta[name="csrf-token"]')?.content || '';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const appUrl = (path) => base + path;
 
-/* ---------------------------------------------------------------- widths */
 function applyWidths(root = document) {
   $$('[data-pct]', root).forEach((el) => {
     const pct = Math.max(0, Math.min(100, parseFloat(el.dataset.pct) || 0));
@@ -26,7 +19,6 @@ function applyWidths(root = document) {
   });
 }
 
-/* -------------------------------------------------------------- popovers */
 function initPopover(wrapper, toggleSel, onOpen) {
   const button = $(toggleSel, wrapper);
   const panel = button && document.getElementById(button.getAttribute('aria-controls'));
@@ -55,7 +47,6 @@ function initPopover(wrapper, toggleSel, onOpen) {
   });
 }
 
-/* ------------------------------------------------- notifications (polling) */
 function initBell() {
   const wrap = $('[data-bell]');
   if (!wrap) return;
@@ -129,7 +120,6 @@ function initBell() {
       if (res.status === 401) { stopped = true; return; }
       if (res.ok) render(await res.json());
     } catch (_) {
-      /* Network hiccup: keep the last known state and try again later. */
     }
   };
 
@@ -138,8 +128,6 @@ function initBell() {
     if (document.visibilityState === 'visible') timer = setInterval(poll, interval);
   };
 
-  // Server-sent events where the browser has them; each short stream says
-  // whether anything changed, and the list is fetched only then.
   if ('EventSource' in window) {
     const source = new EventSource(appUrl('/api/notifications/stream'), { withCredentials: true });
     const onState = (e) => {
@@ -178,9 +166,6 @@ function initBell() {
   });
 }
 
-/* --------------------------------------------------------------- offline */
-// Feature 58: the service worker keeps a few patient pages readable offline.
-// Signing out tells it to forget every stored page.
 function initOffline() {
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register(appUrl('/sw.js'), { scope: appUrl('/') || '/' }).catch(() => {});
@@ -189,7 +174,6 @@ function initOffline() {
   }));
 }
 
-/* ----------------------------------------------------------- validation */
 function loadRules() {
   const el = document.getElementById('vq-rules');
   if (!el) return {};
@@ -202,7 +186,6 @@ function loadRules() {
 const RULES = loadRules();
 const VISIBLE = /[\p{L}\p{M}\p{N}\p{P}\p{S}]/u;
 
-/** Mirrors Rules::check() on the server. Returns a message or null. */
 export const checkRule = (key, raw) => check(RULES, key, raw);
 
 function labelFor(field) {
@@ -269,7 +252,6 @@ function initValidation() {
         if (f.type === 'radio') return;
         if (validateField(f, true) && !first) first = f;
       });
-      // Required radio groups
       const groups = new Set(fields.filter((f) => f.type === 'radio' && f.required).map((f) => f.name));
       groups.forEach((name) => {
         const radios = fields.filter((f) => f.name === name);
@@ -302,7 +284,6 @@ function initValidation() {
   });
 }
 
-/* ------------------------------------------------ double-submit protection */
 function initOnce() {
   $$('form[data-once]').forEach((form) => {
     form.addEventListener('submit', (e) => {
@@ -314,16 +295,14 @@ function initOnce() {
       form.dataset.submitting = '1';
       form.setAttribute('aria-busy', 'true');
       $$('button[type="submit"], button:not([type])', form).forEach((b) => {
-        if (b === (e.submitter || b)) { // the pressed button shows progress; its label keeps its place
+        if (b === (e.submitter || b)) {
           b.dataset.loading = '';
           if (b.dataset.busyLabel) b.setAttribute('aria-label', b.dataset.busyLabel);
         }
-        // Disable after the browser has captured the submitter's name/value.
         setTimeout(() => { b.disabled = true; }, 0);
       });
     });
   });
-  // Pages restored from the back/forward cache should be usable again.
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     $$('form[data-once]').forEach((form) => {
@@ -337,7 +316,6 @@ function initOnce() {
   });
 }
 
-/* --------------------------------------------------- conditional fields */
 function initConditional() {
   const conditions = {
     symptoms: () => $$('[data-symptom]').some((c) => c.checked) || $('#f-reason')?.value === 'symptoms',
@@ -356,7 +334,6 @@ function initConditional() {
   update();
 }
 
-/* ----------------------------------------------------------- utilities */
 function initUtilities() {
   $$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
   $$('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form?.requestSubmit()));
@@ -365,7 +342,6 @@ function initUtilities() {
   if (summary) summary.focus();
 }
 
-/* ------------------------------------------------------------- motion */
 function initMotion() {
   const root = document.documentElement;
   const gsap = window.gsap;
@@ -393,9 +369,6 @@ function initMotion() {
   }
 }
 
-/* ---------------------------------------------------------------- boot */
-// Shared with page scripts (qa-lab.js). Exposed on window rather than via
-// import, because app.js is loaded with a cache-busting query string.
 window.Vitaliq = Object.freeze({ appUrl, checkRule, normalise });
 
 applyWidths();

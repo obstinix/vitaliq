@@ -24,7 +24,7 @@ final class DefectService
     ];
 
     /**
-     * @param array<string,string> $f status, severity, origin, q
+     * @param array<string,string> $f
      * @return array{rows:list<array<string,mixed>>,total:int}
      */
     public function list(array $f, int $page = 1, int $perPage = 25, string $sort = ''): array
@@ -69,9 +69,6 @@ final class DefectService
     }
 
     /**
-     * The newest defects, for a menu, and always the one already linked: left
-     * out, it would be unlinked the next time the form is saved.
-     *
      * @return array<int,string>
      */
     public function options(int $linked = 0): array
@@ -86,7 +83,6 @@ final class DefectService
 
     /**
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function create(array $input, int $userId): int
     {
@@ -121,8 +117,7 @@ final class DefectService
     }
 
     /**
-     * @param array<string,mixed> $input status, resolution_notes
-     * @throws ValidationFailed
+     * @param array<string,mixed> $input
      */
     public function updateStatus(int $id, array $input): void
     {

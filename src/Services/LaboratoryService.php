@@ -10,12 +10,6 @@ use Vitaliq\Core\Database;
 use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Validator;
 
-/**
- * Laboratory workflow (features 11, 13, 14, 16, 17, 18): the test catalogue
- * and reference ranges, multi-test orders, sample barcodes and lifecycle,
- * result entry with range validation, two-person verification, rejection
- * and release. Every state change runs in a transaction on a locked row.
- */
 final class LaboratoryService
 {
     public const SECTIONS = ['haematology' => 'Haematology', 'biochemistry' => 'Biochemistry', 'microbiology' => 'Microbiology', 'serology' => 'Serology', 'molecular' => 'Molecular'];
@@ -26,7 +20,6 @@ final class LaboratoryService
         'awaiting_collection' => 'Awaiting collection', 'collected' => 'Collected', 'in_transit' => 'In transit', 'received' => 'Received',
         'in_analysis' => 'In analysis', 'stored' => 'Stored', 'disposed' => 'Disposed', 'rejected' => 'Rejected',
     ];
-    /** Allowed sample moves. Rejection is possible until analysis starts. */
     public const SAMPLE_FLOW = [
         'awaiting_collection' => ['collected', 'rejected'],
         'collected' => ['in_transit', 'received', 'rejected'],
@@ -43,7 +36,6 @@ final class LaboratoryService
     ];
     public const FLAGS = ['normal' => 'Normal', 'low' => 'Low', 'high' => 'High', 'critical_low' => 'Critically low', 'critical_high' => 'Critically high', 'abnormal' => 'Abnormal'];
 
-    /** Sort keys accepted from the address, and the fixed SQL each one means. "" is the working order: most urgent first. */
     public const ORDER_SORTS = [
         '' => "FIELD(o.priority, 'stat', 'urgent', 'routine'), o.created_at DESC, o.id DESC",
         'order' => 'o.order_no {dir}', 'patient' => 'p.full_name {dir}, o.id DESC', 'status' => 'o.status {dir}, o.id DESC', 'ordered' => 'o.created_at {dir}, o.id {dir}',
@@ -57,9 +49,6 @@ final class LaboratoryService
     {
     }
 
-    /* ----------------------------------------------------------- catalogue */
-
-    /** Load database/seeds/lab-tests.json; existing codes are left untouched. Returns tests added. */
     public function syncCatalogue(?string $file = null): int
     {
         $data = json_decode((string) file_get_contents($file ?? VQ_ROOT . '/database/seeds/lab-tests.json'), true, 512, JSON_THROW_ON_ERROR);
@@ -164,9 +153,6 @@ final class LaboratoryService
     }
 
     /**
-     * The most specific range for a patient: a sex-specific row beats "any",
-     * then the narrowest age band.
-     *
      * @return array<string,mixed>|null
      */
     public function resolveRange(int $testId, string $sex, int $ageYears): ?array
@@ -180,8 +166,6 @@ final class LaboratoryService
     }
 
     /**
-     * Validate a raw result against the test definition and range.
-     *
      * @param array<string,mixed> $test
      * @param array<string,mixed>|null $range
      * @return array{value_numeric:?string,value_text:?string,flag:string}
@@ -218,8 +202,6 @@ final class LaboratoryService
         return ['value_numeric' => number_format($v, $decimals, '.', ''), 'value_text' => null, 'flag' => $flag];
     }
 
-    /* ---------------------------------------------------------- barcodes */
-
     public static function luhnCheckDigit(string $digits): int
     {
         $sum = 0;
@@ -255,10 +237,8 @@ final class LaboratoryService
         throw new RuntimeException('Could not allocate a sample barcode.');
     }
 
-    /* -------------------------------------------------------------- orders */
-
     /**
-     * @param array<string,mixed> $input patient_id, tests[], priority, clinical_notes, request_id
+     * @param array<string,mixed> $input
      * @param array{id:int,role:string} $actor
      */
     public function createOrder(array $input, array $actor): int
@@ -394,8 +374,6 @@ final class LaboratoryService
         });
     }
 
-    /* ------------------------------------------------------------- samples */
-
     /** @return array<string,mixed>|null */
     public function sampleByBarcode(string $barcode): ?array
     {
@@ -429,7 +407,7 @@ final class LaboratoryService
         if ($q !== '') {
             $like = '%' . Database::likeEscape($q) . '%';
             $where[] = '(s.barcode LIKE :q1 OR p.full_name LIKE :q2 OR o.order_no LIKE :q3)';
-            $digits = (string) preg_replace('/\D/', '', $q); // barcodes are printed in groups of four
+            $digits = (string) preg_replace('/\D/', '', $q);
             $params += ['q1' => strlen($digits) >= 4 ? '%' . $digits . '%' : $like, 'q2' => $like, 'q3' => $like];
         }
         $from = 'FROM lab_samples s JOIN lab_orders o ON o.id = s.order_id JOIN patients p ON p.id = o.patient_id WHERE ' . implode(' AND ', $where);
@@ -447,7 +425,7 @@ final class LaboratoryService
 
     /**
      * @param array{id:int,role:string} $actor
-     * @param array<string,mixed> $extra storage_location, rejection_reason, rejection_note
+     * @param array<string,mixed> $extra
      */
     public function moveSample(int $sampleId, string $to, array $actor, string $note = '', array $extra = []): void
     {
@@ -491,7 +469,6 @@ final class LaboratoryService
                 $set[] = 'rejection_reason = :rr';
                 $set[] = 'rejection_note = :rn';
                 $params += ['rr' => $reason, 'rn' => $rnote !== '' ? $rnote : null];
-                // Results not yet verified wait for a recollected sample.
                 $db->execute("UPDATE lab_order_items SET status = 'pending', value_numeric = NULL, value_text = NULL, flag = NULL, entered_by_user_id = NULL, entered_at = NULL
                                WHERE sample_id = :s AND status IN ('pending','entered')", ['s' => $sampleId]);
                 $note = $note !== '' ? $note : self::REJECTION_REASONS[$reason];
@@ -514,8 +491,6 @@ final class LaboratoryService
     }
 
     /**
-     * Create a replacement sample for a rejected one and move its open tests to it.
-     *
      * @param array{id:int,role:string} $actor
      */
     public function recollect(int $sampleId, array $actor): int
@@ -545,8 +520,6 @@ final class LaboratoryService
             ['s' => $sampleId, 'f' => $from, 't' => $to, 'a' => $actorId, 'n' => $note !== '' ? mb_substr($note, 0, 300) : null, 'c' => $this->app->clock->nowSql()]
         );
     }
-
-    /* ------------------------------------------------------------- results */
 
     /** @param array{id:int,role:string} $actor */
     public function enterResult(int $itemId, string $raw, string $comment, array $actor): string
@@ -589,8 +562,6 @@ final class LaboratoryService
     }
 
     /**
-     * Second-person verification (feature 17).
-     *
      * @param array{id:int,role:string} $actor
      */
     public function verifyItem(int $itemId, array $actor): void
@@ -624,8 +595,6 @@ final class LaboratoryService
     }
 
     /**
-     * Send an entered result back for re-entry (feature 18).
-     *
      * @param array{id:int,role:string} $actor
      */
     public function returnItem(int $itemId, array $actor, string $reason): void
@@ -650,8 +619,6 @@ final class LaboratoryService
     }
 
     /**
-     * The test cannot be reported on this order.
-     *
      * @param array{id:int,role:string} $actor
      */
     public function rejectItem(int $itemId, array $actor, string $reason): void
@@ -701,7 +668,7 @@ final class LaboratoryService
         });
     }
 
-    /** @return list<array<string,mixed>> results awaiting a second person */
+    /** @return list<array<string,mixed>> */
     public function verificationQueue(int $excludeEnteredBy = 0): array
     {
         return $this->app->db->all(
@@ -716,8 +683,6 @@ final class LaboratoryService
     }
 
     /**
-     * Released orders for the patient portal.
-     *
      * @param list<int> $patientIds
      * @return list<array<string,mixed>>
      */

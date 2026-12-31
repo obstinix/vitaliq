@@ -9,10 +9,6 @@ use PDOException;
 use PDOStatement;
 use Throwable;
 
-/**
- * Thin PDO wrapper. Every query goes through a prepared statement;
- * native (non-emulated) prepares keep parameters out of the SQL text.
- */
 class Database
 {
     private ?PDO $pdo = null;
@@ -40,7 +36,6 @@ class Database
                     PDO::ATTR_STRINGIFY_FETCHES => false,
                     PDO::ATTR_TIMEOUT => 5,
                 ]);
-                // Keep DATETIME values in the same offset PHP uses for the app.
                 $this->pdo->exec("SET time_zone = '" . date('P') . "'");
                 $this->pdo->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
             } catch (PDOException $e) {
@@ -112,9 +107,6 @@ class Database
     }
 
     /**
-     * Run $work inside a transaction. Nested calls join the outer
-     * transaction so services can compose without partial commits.
-     *
      * @template T
      * @param callable(Database):T $work
      * @return T
@@ -151,7 +143,6 @@ class Database
         return $this->depth > 0;
     }
 
-    /** Escape LIKE wildcards in user input before wrapping it in %...%. */
     public static function likeEscape(string $value): string
     {
         return addcslashes($value, '\\%_');

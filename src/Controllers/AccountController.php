@@ -70,7 +70,6 @@ final class AccountController extends Controller
         return $this->redirect('/account/password');
     }
 
-    /** Language, accessibility mode and outside notification channels (features 35, 38, 59). */
     public function preferences(Request $request): Response
     {
         $delivery = $this->app->service(\Vitaliq\Services\DeliveryService::class);

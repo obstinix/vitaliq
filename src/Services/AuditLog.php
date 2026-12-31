@@ -6,10 +6,6 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Append-only audit trail for security-relevant and administrative events.
- * Details must never contain passwords, tokens or full health results.
- */
 final class AuditLog
 {
     public function __construct(private readonly App $app)

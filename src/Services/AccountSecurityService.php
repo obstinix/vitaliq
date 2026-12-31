@@ -8,10 +8,6 @@ use Vitaliq\Auth\Totp;
 use Vitaliq\Core\App;
 use Vitaliq\Support\Crypto;
 
-/**
- * Two-factor authentication (feature 46), the session register (feature 47)
- * and security alerts (feature 50).
- */
 final class AccountSecurityService
 {
     private const PURPOSE = 'totp';
@@ -25,14 +21,11 @@ final class AccountSecurityService
         return new Crypto((string) $this->app->config['key']);
     }
 
-    /* ------------------------------------------------------------- 2FA */
-
     public function twoFactorEnabled(int $userId): bool
     {
         return $this->app->db->value('SELECT enabled_at FROM user_two_factor WHERE user_id = :u AND enabled_at IS NOT NULL', ['u' => $userId]) !== null;
     }
 
-    /** Start (or restart) enrolment; returns the plain secret to show once. */
     public function beginEnrolment(int $userId): string
     {
         if ($this->twoFactorEnabled($userId)) {
@@ -54,9 +47,6 @@ final class AccountSecurityService
     }
 
     /**
-     * Confirm enrolment with a code from the app. Returns ten recovery codes,
-     * shown once.
-     *
      * @return list<string>
      */
     public function confirmEnrolment(int $userId, string $code): array
@@ -82,7 +72,6 @@ final class AccountSecurityService
         return $codes;
     }
 
-    /** Check a code or a recovery code at sign-in. Used codes cannot be replayed. */
     public function verifyLogin(int $userId, string $input): bool
     {
         $row = $this->app->db->one('SELECT * FROM user_two_factor WHERE user_id = :u AND enabled_at IS NOT NULL', ['u' => $userId]);
@@ -129,9 +118,6 @@ final class AccountSecurityService
         return $raw === null ? 0 : count(json_decode((string) $raw, true) ?: []);
     }
 
-    /* -------------------------------------------------------- sessions */
-
-    /** Describe a user agent in a few words, e.g. "Chrome on Android". */
     public static function device(string $ua): string
     {
         $browser = match (true) {
@@ -154,7 +140,6 @@ final class AccountSecurityService
         return $browser . ' on ' . $os;
     }
 
-    /** Record a new session; returns the key to keep in the session store. */
     public function startSession(int $userId): string
     {
         $key = bin2hex(random_bytes(32));
@@ -173,7 +158,6 @@ final class AccountSecurityService
         return $key;
     }
 
-    /** False when the session has been ended from another device. */
     public function touch(int $userId, string $key): bool
     {
         $row = $this->app->db->one('SELECT id, revoked_at, last_seen_at FROM user_sessions WHERE key_hash = :k AND user_id = :u', ['k' => hash('sha256', $key), 'u' => $userId]);
@@ -217,14 +201,11 @@ final class AccountSecurityService
         $this->app->db->execute('UPDATE user_sessions SET revoked_at = :t WHERE key_hash = :k AND revoked_at IS NULL', ['t' => $this->app->clock->nowSql(), 'k' => hash('sha256', $key)]);
     }
 
-    /* ---------------------------------------------------------- alerts */
-
     public function alert(int $userId, string $title, string $body): void
     {
         $this->app->service(NotificationService::class)->notify($userId, 'security', $title, $body, '/account/security');
     }
 
-    /** Called after a failed password for a known account; alerts at most once an hour. */
     public function failedLogin(int $userId, int $failures): void
     {
         if ($failures >= 5 && $this->app->rateLimiter()->hit('security-alert:' . $userId, 1, 3600)) {

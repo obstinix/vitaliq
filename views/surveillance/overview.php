@@ -1,10 +1,6 @@
 <?php
 use Vitaliq\Support\SvgChart;
 
-/*
- * Question: "Is this disease rising, and where?"
- * Biggest block: positives per day in the period, with the states beside it.
- */
 $d = $data;
 $c = $d['current'];
 $p = $d['previous'];

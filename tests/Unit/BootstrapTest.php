@@ -6,7 +6,6 @@ namespace Vitaliq\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
-/** PHPUnit loads Composer itself, so this checks a separate process that starts the way the site does. */
 final class BootstrapTest extends TestCase
 {
     public function testTheApplicationCanDrawQrCodes(): void

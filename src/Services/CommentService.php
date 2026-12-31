@@ -8,12 +8,6 @@ use Vitaliq\Core\App;
 use Vitaliq\Support\Labels;
 use Vitaliq\Validation\Validator;
 
-/**
- * Public comments with pre-moderation: nothing is shown publicly until an
- * administrator approves it. Spam controls: a hidden honeypot field, a
- * signed form timestamp (too-fast or stale submissions are refused), a
- * per-IP rate limit and a cap on links.
- */
 final class CommentService
 {
     public const MIN_SECONDS = 3;
@@ -47,11 +41,9 @@ final class CommentService
      * @param array<string,mixed> $input
      * @param array<string,mixed>|null $user
      * @return 'pending'|'discarded'
-     * @throws ValidationFailed
      */
     public function submit(array $input, ?array $user): string
     {
-        // Honeypot: real visitors never see or fill this field. Pretend success.
         if (trim((string) ($input['website'] ?? '')) !== '') {
             return 'discarded';
         }

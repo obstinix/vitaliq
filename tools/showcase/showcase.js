@@ -1,14 +1,9 @@
-/*
- * Starts the showcase page. The application's app.js is not used, because it
- * talks to a server: notifications, forms and the offline worker.
- */
 import { initDrawer } from './drawer.js';
 import './bar.js';
 
 document.documentElement.classList.add('motion-started');
 document.querySelectorAll('[data-drawer]').forEach((panel) => initDrawer(panel));
 
-/* The tour scrolls sideways by itself; with scripts, the four names lead to its screens. */
 const strip = document.querySelector('[data-tour]'), stops = document.querySelector('[data-tour-stops]');
 if (strip && stops) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');

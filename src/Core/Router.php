@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Small pattern router. Placeholders: {id} matches digits, {token} matches
- * URL-safe characters, {ref} matches a testing reference.
- */
 final class Router
 {
     /** @var list<array{method:string,regex:string,handler:array{0:class-string,1:string},middleware:list<string>,pattern:string}> */
@@ -56,7 +52,6 @@ final class Router
 
     /**
      * @return array{route:array{method:string,regex:string,handler:array{0:class-string,1:string},middleware:list<string>,pattern:string},params:array<string,string>}
-     * @throws HttpException 404 or 405
      */
     public function match(string $method, string $path): array
     {

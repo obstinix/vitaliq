@@ -9,12 +9,6 @@ use Vitaliq\Core\Database;
 use Vitaliq\Core\HttpException;
 use Vitaliq\Validation\Validator;
 
-/**
- * Patient-side records: family profiles, health passport, immunisations,
- * emergency contacts, the health timeline and feedback (features 2, 3, 8,
- * 9, 10). Every method that takes a patient id first checks that the
- * signed-in account holder owns or manages that profile.
- */
 final class PatientPlatformService
 {
     public const RELATIONSHIPS = [
@@ -34,8 +28,6 @@ final class PatientPlatformService
     }
 
     /**
-     * The holder's own record first, then the family profiles they manage.
-     *
      * @return list<array<string,mixed>>
      */
     public function profiles(int $userId): array
@@ -50,9 +42,6 @@ final class PatientPlatformService
     }
 
     /**
-     * Resolve the profile to work on: the requested one if the user owns or
-     * manages it, otherwise the user's own record. A foreign id is a 404.
-     *
      * @return array<string,mixed>
      */
     public function profile(int $userId, ?int $patientId = null): array
@@ -98,12 +87,9 @@ final class PatientPlatformService
         if ($p['rel'] === 'self') {
             throw new WorkflowException('Your own record cannot be removed here.');
         }
-        // Detach rather than delete: test history must survive.
         $this->app->db->execute('UPDATE patients SET managed_by_user_id = NULL WHERE id = :id', ['id' => $patientId]);
         $this->app->service(AuditLog::class)->record('family.removed', 'patient', $patientId);
     }
-
-    /* ------------------------------------------------------------ passport */
 
     /** @return array<string,mixed> */
     public function passport(int $patientId): array
@@ -173,8 +159,6 @@ final class PatientPlatformService
         return $this->app->db->execute('DELETE FROM immunisations WHERE id = :id AND patient_id = :p', ['id' => $id, 'p' => $patientId]) === 1;
     }
 
-    /* ------------------------------------------------- emergency contacts */
-
     /** @return list<array<string,mixed>> */
     public function contacts(int $patientId): array
     {
@@ -230,11 +214,7 @@ final class PatientPlatformService
         });
     }
 
-    /* ------------------------------------------------------------ timeline */
-
     /**
-     * One dated list of everything on a profile, newest first (feature 9).
-     *
      * @return list<array{at:string,kind:string,title:string,detail:string,link:?string}>
      */
     public function timeline(int $patientId, int $limit = 100): array
@@ -263,8 +243,6 @@ final class PatientPlatformService
         usort($events, static fn ($a, $b) => strcmp((string) $b['at'], (string) $a['at']));
         return array_slice($events, 0, $limit);
     }
-
-    /* ------------------------------------------------------------ feedback */
 
     /** @param array<string,mixed> $input */
     public function submitFeedback(int $userId, array $input): int
@@ -298,11 +276,10 @@ final class PatientPlatformService
         return $this->app->db->all('SELECT f.*, r.reference FROM patient_feedback f LEFT JOIN test_requests r ON r.id = f.request_id WHERE f.user_id = :u ORDER BY f.id DESC LIMIT 20', ['u' => $userId]);
     }
 
-    /** Each choice names its own direction, so the list offers it as one menu. */
     public const FEEDBACK_SORTS = ['' => 'f.id DESC', 'oldest' => 'f.id ASC', 'lowest' => 'f.rating ASC, f.id DESC'];
 
     /**
-     * @param string $q part of the message, the patient's name or the reference
+     * @param string $q
      * @return array{rows:list<array<string,mixed>>,total:int,summary:array<string,mixed>}
      */
     public function feedbackForAdmin(string $status = '', string $q = '', int $page = 1, int $perPage = 25, string $sort = ''): array

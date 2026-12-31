@@ -16,7 +16,6 @@ $age = PatientService::age($r['date_of_birth'], new DateTimeImmutable($r['submit
 
 <div class="grid-2">
   <div class="stack">
-    <?php /* ---------- Actions for the current status ---------- */ ?>
     <?php if (in_array($s, ['submitted', 'assigned'], true)): ?>
       <section class="panel" aria-labelledby="assign-title">
         <div class="panel__head"><h2 id="assign-title"><?= $s === 'submitted' ? 'Assign a phlebotomist' : 'Reassign' ?></h2></div>

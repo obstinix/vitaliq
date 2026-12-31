@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Search, sorting and paging for short lists whose columns are worked out in
- * PHP, such as stock state. Lists that grow with use do this in SQL instead.
- */
 final class Listing
 {
     /**
      * @param list<array<string,mixed>> $rows
-     * @param list<string> $in columns the search text may appear in
-     * @param array<string,callable(array<string,mixed>):mixed> $sorts heading key to the value it sorts by; empty values go last
+     * @param list<string> $in
+     * @param array<string,callable(array<string,mixed>):mixed> $sorts
      * @return array{rows:list<array<string,mixed>>,total:int,page:int}
      */
     public static function of(array $rows, string $q, array $in, string $sort, array $sorts, int $page, int $perPage = 25): array

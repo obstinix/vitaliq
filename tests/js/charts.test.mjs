@@ -1,7 +1,3 @@
-/*
- * The charts use a trimmed D3 build. Every d3.* name in charts.js must be
- * exported by it, or the chart stops drawing without any server-side error.
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -11,16 +11,13 @@ use Vitaliq\Core\App;
 use Vitaliq\Support\Labels;
 use Vitaliq\Validation\Validator;
 
-/**
- * Patient accounts and demographic records.
- */
 final class PatientService
 {
     public function __construct(private readonly App $app)
     {
     }
 
-    /** @return array<string,string> code => name */
+    /** @return array<string,string> */
     public function states(): array
     {
         $rows = $this->app->db->all('SELECT code, name FROM states ORDER BY name');
@@ -28,8 +25,6 @@ final class PatientService
     }
 
     /**
-     * Shared demographic validation for registration, profile and guest forms.
-     *
      * @param array<string,mixed> $input
      * @return array<string,?string>
      */
@@ -49,10 +44,7 @@ final class PatientService
     }
 
     /**
-     * Create a patient account and its demographic record in one transaction.
-     *
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function register(array $input): int
     {
@@ -98,7 +90,6 @@ final class PatientService
             });
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') {
-                // A concurrent registration won the unique key race.
                 throw new ValidationFailed(['email' => 'An account with these details already exists.']);
             }
             throw $e;
@@ -121,7 +112,7 @@ final class PatientService
         ) !== null;
     }
 
-    /** @return array<string,mixed>|null patient row joined with user email */
+    /** @return array<string,mixed>|null */
     public function forUser(int $userId): ?array
     {
         return $this->app->db->one(
@@ -135,7 +126,6 @@ final class PatientService
 
     /**
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function updateProfile(int $userId, array $input): void
     {
@@ -165,10 +155,7 @@ final class PatientService
     }
 
     /**
-     * Staff profile (name and mobile only).
-     *
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function updateStaffProfile(int $userId, array $input): void
     {
@@ -188,11 +175,7 @@ final class PatientService
     }
 
     /**
-     * Change password after verifying the current one. Other sessions are
-     * signed out; the current session is kept.
-     *
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function changePassword(int $userId, array $input): void
     {
@@ -225,7 +208,6 @@ final class PatientService
         $this->app->service(AuditLog::class)->record('auth.password_changed', 'user', $userId);
     }
 
-    /** Age in whole years for display on reports. */
     public static function age(string $dob, DateTimeImmutable $on): int
     {
         return (new DateTimeImmutable($dob))->diff($on)->y;

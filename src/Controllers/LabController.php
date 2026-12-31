@@ -15,7 +15,6 @@ use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 use Vitaliq\Support\Sort;
 
-/** Laboratory workspace (features 11-20). Routes require role lab or admin plus a lab.* permission. */
 final class LabController extends Controller
 {
     private function lab(): LaboratoryService
@@ -34,7 +33,6 @@ final class LabController extends Controller
         return $this->view('lab/' . $template, $data + ['title' => $title], $status, 'app');
     }
 
-    /** Run a workflow action and come back with a flash message. */
     private function act(callable $fn, string $ok, string $back): Response
     {
         try {
@@ -61,8 +59,6 @@ final class LabController extends Controller
         ]);
     }
 
-    /* ------------------------------------------------------------- samples */
-
     public function samples(Request $request): Response
     {
         $status = $request->query('status');
@@ -74,7 +70,6 @@ final class LabController extends Controller
 
     public function scanForm(Request $request): Response
     {
-        // The camera is allowed on this page only, for browser barcode scanning.
         return $this->screen('scan', 'Scan a barcode', ['scripts' => ['lab-scan']])
             ->withHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()');
     }
@@ -137,8 +132,6 @@ final class LabController extends Controller
         }
         return $this->view('lab/label', ['title' => 'Label ' . $s['barcode'], 'sample' => $s, 'qr' => HealthIdService::qrSvg((string) $s['barcode'])], 200, 'print');
     }
-
-    /* -------------------------------------------------------------- orders */
 
     public function orders(Request $request): Response
     {
@@ -259,8 +252,6 @@ final class LabController extends Controller
         return $this->screen('verify', 'Awaiting verification', ['rows' => $this->lab()->verificationQueue($this->userId())]);
     }
 
-    /* ----------------------------------------------------------- catalogue */
-
     public function catalogue(Request $request): Response
     {
         $tests = $this->lab()->tests(false);
@@ -296,8 +287,6 @@ final class LabController extends Controller
         $this->flash('success', 'Reference range saved. It applies to results entered from now on.');
         return $this->redirect('/lab/catalogue/' . (int) $id);
     }
-
-    /* ----------------------------------------------------------- inventory */
 
     /**
      * @param array<string,string> $errors
@@ -368,8 +357,6 @@ final class LabController extends Controller
         return $this->redirect('/lab/inventory');
     }
 
-    /* ----------------------------------------------------------- equipment */
-
     /**
      * @param array<string,string> $errors
      * @param array<string,mixed> $old
@@ -420,8 +407,6 @@ final class LabController extends Controller
         $this->flash('success', 'Log entry saved.');
         return $this->redirect('/lab/equipment/' . (int) $id);
     }
-
-    /* --------------------------------------------------------- performance */
 
     public function performance(Request $request): Response
     {

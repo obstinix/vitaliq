@@ -1,6 +1,3 @@
--- Advanced capabilities (features 51-60). Additive only.
-
--- Health information assistant conversations (feature 51).
 CREATE TABLE assistant_messages (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -12,7 +9,6 @@ CREATE TABLE assistant_messages (
   CONSTRAINT fk_assistant_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Symptom questionnaire results (feature 54).
 CREATE TABLE triage_assessments (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -23,7 +19,6 @@ CREATE TABLE triage_assessments (
   CONSTRAINT fk_triage_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Configurable alert rules (feature 55).
 CREATE TABLE alert_rules (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
@@ -50,7 +45,6 @@ CREATE TABLE alert_rule_hits (
   CONSTRAINT fk_hits_rule FOREIGN KEY (rule_id) REFERENCES alert_rules (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Report verification codes (feature 56). Only a hash of each code is stored.
 CREATE TABLE report_verifications (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   kind ENUM('test_request','lab_order') NOT NULL,
@@ -63,7 +57,6 @@ CREATE TABLE report_verifications (
   UNIQUE KEY uq_verify_ref (kind, ref_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Public API keys (features 57, 60). Only a hash of each key is stored.
 CREATE TABLE api_keys (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(80) NOT NULL,

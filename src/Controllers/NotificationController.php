@@ -21,7 +21,6 @@ final class NotificationController extends Controller
         ], 200, 'app');
     }
 
-    /** Opening a notification marks it read and follows its link. */
     public function open(Request $request, string $id): Response
     {
         $service = $this->app->service(NotificationService::class);
@@ -56,12 +55,6 @@ final class NotificationController extends Controller
         return $this->redirect('/notifications');
     }
 
-    /**
-     * Server-sent events (feature 34). The stream answers at once with the
-     * current state and a retry hint, then closes; EventSource reconnects
-     * after the hint, sending Last-Event-ID. Short-lived streams keep a
-     * worker free on servers that cannot hold many open connections.
-     */
     public function stream(Request $request): Response
     {
         $last = (int) ($request->header('last-event-id') ?: $request->query('last', '0'));
@@ -78,7 +71,6 @@ final class NotificationController extends Controller
         ]));
     }
 
-    /** Polled by the notification bell. */
     public function poll(Request $request): Response
     {
         $service = $this->app->service(NotificationService::class);

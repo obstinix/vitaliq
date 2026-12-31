@@ -10,13 +10,6 @@ use Vitaliq\Core\Database;
 use Vitaliq\Support\Labels;
 use Vitaliq\Validation\Validator;
 
-/**
- * Testing requests and their lifecycle. All status changes go through
- * move(), which enforces TRANSITIONS, uses a compare-and-set UPDATE, writes
- * status history and sends notifications, inside the caller's transaction.
- *
- * Actor arrays have the shape ['id' => ?int, 'role' => string].
- */
 final class TestingService
 {
     public const TRANSITIONS = [
@@ -30,7 +23,6 @@ final class TestingService
         'rejected' => [],
     ];
 
-    /** Normal path, used for progress timelines. */
     public const STAGES = ['submitted', 'assigned', 'sample_collected', 'in_progress', 'completed', 'result_available'];
     public const ACTIVE = ['submitted', 'assigned', 'sample_collected', 'in_progress', 'completed'];
     public const TERMINAL = ['result_available', 'cancelled', 'rejected'];
@@ -54,10 +46,6 @@ final class TestingService
         }
         return 'VQ-' . $this->app->clock->now()->format('ymd') . '-' . $suffix;
     }
-
-    // ------------------------------------------------------------------
-    // Submission
-    // ------------------------------------------------------------------
 
     /**
      * @param array<string,mixed> $input
@@ -104,11 +92,8 @@ final class TestingService
     }
 
     /**
-     * New-patient (guest) request: demographics and test details together.
-     *
      * @param array<string,mixed> $input
      * @return array{id:int,reference:string}
-     * @throws ValidationFailed
      */
     public function submitGuest(array $input, string $idempotencyKey): array
     {
@@ -149,11 +134,8 @@ final class TestingService
     }
 
     /**
-     * Existing-patient request: demographics come from the account.
-     *
      * @param array<string,mixed> $input
      * @return array{id:int,reference:string}
-     * @throws ValidationFailed
      */
     public function submitForUser(int $userId, array $input, string $idempotencyKey): array
     {
@@ -193,8 +175,6 @@ final class TestingService
         );
         if ($active !== null) {
             $type = Labels::TEST_TYPES_SHORT[$test['test_type']];
-            // Only account holders see the existing reference; guests could be
-            // anyone who knows a name, mobile number and date of birth.
             $message = $channel === 'account'
                 ? "You already have an active {$type} request ({$active['reference']}). Track it from your dashboard, or cancel it before requesting another."
                 : "An active {$type} request already exists for this person. Use the tracking page with the reference you received, or contact the helpdesk.";
@@ -250,10 +230,6 @@ final class TestingService
 
         return ['id' => $id, 'reference' => $reference];
     }
-
-    // ------------------------------------------------------------------
-    // Workflow
-    // ------------------------------------------------------------------
 
     /**
      * @param array{id:?int,role:string} $actor
@@ -312,9 +288,8 @@ final class TestingService
     }
 
     /**
-     * @param array<string,mixed> $input specimen, barcode, note
+     * @param array<string,mixed> $input
      * @param array{id:?int,role:string} $actor
-     * @throws ValidationFailed
      */
     public function recordCollection(int $requestId, array $input, array $actor): void
     {
@@ -375,9 +350,8 @@ final class TestingService
     }
 
     /**
-     * @param array<string,mixed> $input outcome, ct_value, remarks
+     * @param array<string,mixed> $input
      * @param array{id:?int,role:string} $actor
-     * @throws ValidationFailed
      */
     public function recordResult(int $requestId, array $input, array $actor): void
     {
@@ -440,8 +414,6 @@ final class TestingService
     }
 
     /**
-     * Cancel by the owning patient (before collection) or by an admin.
-     *
      * @param array{id:?int,role:string} $actor
      */
     public function cancel(int $requestId, array $actor, string $reason = ''): void
@@ -465,11 +437,6 @@ final class TestingService
         });
     }
 
-    /**
-     * Attach a guest request to the signed-in patient's account. The guest
-     * record must have the same mobile number as the account and the date of
-     * birth must match.
-     */
     public function linkToAccount(int $userId, string $reference, string $dob): ?string
     {
         $patient = $this->app->service(PatientService::class)->forUser($userId);
@@ -491,10 +458,6 @@ final class TestingService
             return (string) $row['reference'];
         });
     }
-
-    // ------------------------------------------------------------------
-    // Queries
-    // ------------------------------------------------------------------
 
     /** @return array<string,mixed>|null */
     public function detail(int $requestId): ?array
@@ -541,8 +504,6 @@ final class TestingService
     }
 
     /**
-     * Detail only if the request belongs to this patient account.
-     *
      * @return array<string,mixed>|null
      */
     public function detailForPatient(int $userId, int $requestId): ?array
@@ -573,7 +534,6 @@ final class TestingService
         );
     }
 
-    /** Guest tracking: the reference, mobile and date of birth must all match. */
     public function trackGuest(string $reference, string $mobile, string $dob): ?int
     {
         $id = $this->app->db->value(
@@ -584,11 +544,10 @@ final class TestingService
         return $id === null ? null : (int) $id;
     }
 
-    /** @return list<array<string,mixed>> current assignments for a phlebotomist user */
+    /** @return list<array<string,mixed>> */
     public function tasksForPhlebotomistUser(int $userId, bool $open = true): array
     {
         if ($open) {
-            // Current assignments still waiting for collection, in visit order.
             return $this->app->db->all(
                 "SELECT r.id, r.reference, r.status, r.test_type, r.collection_mode, r.collection_address, r.city, r.pincode,
                         r.preferred_date, r.preferred_slot, r.notes, p.full_name AS patient_name, p.mobile AS patient_mobile,
@@ -603,7 +562,6 @@ final class TestingService
                 ['u' => $userId]
             );
         }
-        // Samples this phlebotomist collected, newest first.
         return $this->app->db->all(
             'SELECT r.id, r.reference, r.status, r.test_type, sc.collected_at
                FROM sample_collections sc
@@ -616,10 +574,6 @@ final class TestingService
         );
     }
 
-    // ------------------------------------------------------------------
-    // Internals
-    // ------------------------------------------------------------------
-
     /** @return array<string,mixed> */
     private function lock(Database $db, int $requestId): array
     {
@@ -631,7 +585,7 @@ final class TestingService
     }
 
     /**
-     * @param array<string,mixed> $request locked row
+     * @param array<string,mixed> $request
      * @param array{id:?int,role:string} $actor
      */
     private function move(Database $db, array $request, string $to, array $actor, ?string $note, ?string $closedReason = null): void

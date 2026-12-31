@@ -1,10 +1,5 @@
-/*
- * The floating bar on public pages: the lens that slides along the tabs, the
- * liquid in the logo, and the liquid that rises in the main buttons.
- */
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ----------------------------------------------------------------- tabs */
 export function initTabs(nav) {
   const lens = nav.querySelector('.tabs__lens');
   const links = [...nav.querySelectorAll('a')];
@@ -23,7 +18,6 @@ export function initTabs(nav) {
   nav.addEventListener('focusout', () => rest(current));
   window.addEventListener('resize', () => rest(current));
   return {
-    /** Marks the tab for this chapter, or none. */
     show(chapter) {
       const next = links.find((a) => a.dataset.chapter === chapter) || null;
       if (next === current) return;
@@ -34,12 +28,9 @@ export function initTabs(nav) {
   };
 }
 
-/* ----------------------------------------------------------------- logo */
-// The tube and its liquid are two damped springs. The surface is drawn level
-// with the page whatever the tube's lean, and overshoots when either moves.
 const HALF = 3.6, FLOOR = 6.6, LEAN = 19.5;
 function surface(level, angle) {
-  if (level > FLOOR) { // only the round end holds liquid
+  if (level > FLOOR) {
     const y = Math.min(level, FLOOR + HALF - 0.05), w = Math.sqrt(HALF * HALF - (y - FLOOR) ** 2);
     return `M${-w.toFixed(2)} ${y.toFixed(2)}H${w.toFixed(2)}A${HALF} ${HALF} 0 0 1 ${-w.toFixed(2)} ${y.toFixed(2)}Z`;
   }
@@ -50,8 +41,8 @@ function surface(level, angle) {
 export function initLogo(logo) {
   const tube = logo.querySelector('.logo__tube'), liquid = logo.querySelector('.logo__liquid'), stem = logo.querySelector('.logo__stem');
   const { x, y } = tube.dataset;
-  liquid.dataset.rest = liquid.getAttribute('d'); // the drawing itself, for the tube's printed label
-  const full = (share) => 9.4 - 16 * share; // 0 is nearly empty, 1 nearly to the rim
+  liquid.dataset.rest = liquid.getAttribute('d');
+  const full = (share) => 9.4 - 16 * share;
   let share = 0.55, push = 0, last = 0, running = false;
   const level = { at: 10, v: 0 }, lean = { at: LEAN, v: 0 }, slosh = { at: 0, v: 0 };
   const held = () => logo.matches(':hover, :focus-visible');
@@ -65,7 +56,7 @@ export function initLogo(logo) {
   function tick(now) {
     const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now;
     const goal = held() ? 6 : LEAN, before = lean.v;
-    for (let i = 0; i < 2; i++) { // two half steps keep the springs steady at 30 frames a second
+    for (let i = 0; i < 2; i++) {
       spring(lean, goal, 90, 9, dt / 2);
       slosh.v += (lean.v - before) * -0.9;
       spring(slosh, push, 130, 5.5, dt / 2);
@@ -81,9 +72,8 @@ export function initLogo(logo) {
     running = true; last = performance.now(); requestAnimationFrame(tick);
   };
   ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach((n) => logo.addEventListener(n, wake));
-  draw(); window.setTimeout(wake, calm.matches ? 0 : 500); // after the stem has drawn itself
+  draw(); window.setTimeout(wake, calm.matches ? 0 : 500);
   return {
-    /** How full (0 to 1) and how hard the page is pushing the liquid (degrees). */
     set(nextShare, nextPush = 0) {
       if (Math.abs(nextShare - share) < 0.002 && Math.abs(nextPush - push) < 0.4) return;
       share = nextShare; push = nextPush; wake();
@@ -91,8 +81,6 @@ export function initLogo(logo) {
   };
 }
 
-/* -------------------------------------------------------------- buttons */
-// Amber rises from the side the pointer came in; the stylesheet does the rest.
 export function initButtons() {
   document.addEventListener('pointerover', (e) => {
     const button = e.target.closest?.('.btn--primary');
@@ -101,9 +89,6 @@ export function initButtons() {
   }, { passive: true });
 }
 
-/* ----------------------------------------------------------------- tone */
-// Below the film, and on every other page, the bar takes the tone of the
-// section beneath it, and the tabs follow the four environments.
 const SECTIONS = { care: 'submitted', labs: 'testing', intelligence: 'map', control: 'recorded' };
 function initTone(bar, show) {
   const parts = [...bar.children], dark = [...document.querySelectorAll('[data-tone]')], film = document.querySelector('[data-film]');

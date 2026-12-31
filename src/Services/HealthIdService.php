@@ -10,12 +10,6 @@ use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Vitaliq\Core\App;
 
-/**
- * Revocable QR health IDs (feature 6). A token opens a read-only emergency
- * card (name, age, blood group, allergies, conditions, medicines, emergency
- * contacts) at /h/{token}. Only a SHA-256 hash of the token is stored, so
- * the plain token is shown once, at creation, as a QR code and a link.
- */
 final class HealthIdService
 {
     public const MAX_ACTIVE = 3;
@@ -68,9 +62,6 @@ final class HealthIdService
     }
 
     /**
-     * Resolve a presented token to its emergency card, or null when unknown,
-     * revoked or expired. Each successful view is counted and audited.
-     *
      * @return array<string,mixed>|null
      */
     public function resolve(string $token): ?array
@@ -100,7 +91,6 @@ final class HealthIdService
         ];
     }
 
-    /** Inline SVG of a QR code for $data. */
     public static function qrSvg(string $data): string
     {
         $options = new QROptions([

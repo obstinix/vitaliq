@@ -16,7 +16,6 @@ use Vitaliq\Tests\DatabaseTestCase;
 
 final class CommunityAndAdminTest extends DatabaseTestCase
 {
-    /** @return array<string,string> */
     private function comment(array $overrides = []): array
     {
         $comments = $this->app->service(CommentService::class);
@@ -55,14 +54,13 @@ final class CommunityAndAdminTest extends DatabaseTestCase
     {
         $service = $this->app->service(CommentService::class);
         $fast = $this->comment();
-        $fast['stamp'] = $service->formStamp(); // issued "now", so 0 seconds old
+        $fast['stamp'] = $service->formStamp();
         try {
             $service->submit($fast, null);
             $this->fail('Too-fast comment accepted');
         } catch (ValidationFailed $e) {
             $this->assertStringContainsString('quick', $e->errors['body']);
         }
-        // (Each comment() call advances the clock, so build these after the fast case.)
         foreach ([$this->comment(['stamp' => '1791500000.' . str_repeat('a', 64)]), $this->comment(['stamp' => 'garbage'])] as $input) {
             try {
                 $service->submit($input, null);
@@ -112,11 +110,9 @@ final class CommunityAndAdminTest extends DatabaseTestCase
             $this->assertArrayHasKey('mobile', $e->errors);
         }
 
-        // Unused record: hard delete.
         $this->assertSame('deleted', $service->delete($b));
         $this->assertNull($this->db->value('SELECT id FROM phlebotomists WHERE id = :id', ['id' => $b]));
 
-        // Record with an open assignment: cannot deactivate or delete.
         $id = $this->app->service(TestingService::class)->submitGuest($this->guestInput(), 'p1')['id'];
         $this->app->service(TestingService::class)->assign($id, $a, $this->adminActor());
         foreach ([fn () => $service->setActive($a, false), fn () => $service->delete($a)] as $attempt) {
@@ -128,7 +124,6 @@ final class CommunityAndAdminTest extends DatabaseTestCase
             }
         }
 
-        // Once the request is cancelled, the record is archived (it has history), not deleted.
         $this->app->service(TestingService::class)->cancel($id, $this->adminActor($this->createAdmin('x@vitaliq.test')), 'test');
         $this->assertSame('archived', $service->delete($a));
         $row = $this->db->one('SELECT is_active, deleted_at FROM phlebotomists WHERE id = :id', ['id' => $a]);

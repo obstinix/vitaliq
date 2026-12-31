@@ -8,11 +8,6 @@ use Vitaliq\Core\App;
 use Vitaliq\Services\AccountSecurityService;
 use Vitaliq\Services\AuditLog;
 
-/**
- * Session authentication. The session stores only the user id and the
- * user's session_version; every request re-reads the user row so that
- * deactivation and "sign out everywhere" take effect immediately.
- */
 final class Auth
 {
     public const LOGIN_MAX_PER_ACCOUNT = 5;
@@ -48,7 +43,6 @@ final class Auth
             $session->invalidate();
             return null;
         }
-        // A session ended from the security page (or another device) stops here.
         $key = $session->get('sk');
         if (is_string($key) && !$this->app->service(AccountSecurityService::class)->touch((int) $row['id'], $key)) {
             $session->invalidate();
@@ -109,10 +103,6 @@ final class Auth
     }
 
     /**
-     * Verify credentials. Error messages never reveal whether the email exists.
-     * When the account has two-step sign-in, the password only opens the code
-     * step: 'mfa' is true and nobody is signed in yet.
-     *
      * @return array{ok:bool,error:?string,mfa?:bool}
      */
     public function attempt(string $email, string $password): array
@@ -131,9 +121,6 @@ final class Auth
             'SELECT id, role, email, password_hash, is_active, session_version FROM users WHERE email = :e',
             ['e' => $email]
         );
-        // Verify against a dummy hash when the user is missing so response
-        // time does not reveal which emails are registered.
-        // (The dummy is a real Argon2id hash of a random, discarded value.)
         $hash = $user['password_hash'] ?? '$argon2id$v=19$m=65536,t=4,p=1$L2EybEhmYmk5eTFmT3A0Yw$7nWtn4BH6fUzRJnCkzcfeUhBP2IxvBDaFilrtRvM4Bs';
         $valid = Passwords::verify($password, (string) $hash);
 
@@ -163,7 +150,6 @@ final class Auth
         return ['ok' => true, 'error' => null];
     }
 
-    /** True while a password has been accepted and the second step is waiting (5 minutes). */
     public function mfaPending(): bool
     {
         $p = $this->app->session()->get('mfa_pending');
@@ -171,8 +157,6 @@ final class Auth
     }
 
     /**
-     * Second step of sign-in. Five tries per password, then start again.
-     *
      * @return array{ok:bool,error:?string}
      */
     public function completeMfa(string $code): array
@@ -231,7 +215,6 @@ final class Auth
         $this->user = null;
     }
 
-    /** Forget the cached user so the next call re-reads the database. */
     public function refresh(): void
     {
         $this->resolved = false;

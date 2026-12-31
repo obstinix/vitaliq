@@ -1,6 +1,3 @@
-// The film as data: how each chapter is lit and shot. The scene moves between
-// them; the words, status names and map levels come from the page itself.
-// Camera: el (radians up), dist, ty (height looked at), side (-1..1, where the tube stands), spin.
 export const CHAPTERS = [
   { id: 'open',        back: '#040b09', halo: '#0f3a2d', rim: '#8fe6c8', key: 0.34, field: 0, shaft: 1.0, rack: 0,    cam: { el: 0.045, dist: 43, ty: 4.45, side: 0.42, spin: 0.0 } },
   { id: 'submitted',   back: '#05100f', halo: '#14493c', rim: '#a5f0d6', key: 0.74, field: 0, shaft: 0.6, rack: 0,    cam: { el: 0.13, dist: 23, ty: 3.2, side: -0.42, spin: 0.10 } },

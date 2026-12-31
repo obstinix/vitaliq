@@ -9,13 +9,6 @@ use RuntimeException;
 use Vitaliq\Core\App;
 use Vitaliq\Support\Crypto;
 
-/**
- * Encrypted document vault (feature 7). Uploads are checked by content
- * (not by name or browser-supplied type), encrypted with a vault-specific
- * key and written under storage/vault with a random name. Downloads are
- * decrypted only after the caller's ownership check and verified against
- * the stored SHA-256 of the plaintext.
- */
 final class DocumentVaultService
 {
     public const MAX_BYTES = 5 * 1024 * 1024;
@@ -40,7 +33,7 @@ final class DocumentVaultService
     }
 
     /**
-     * @param array{name?:string,tmp_name?:string,size?:int,error?:int}|null $file an entry from $_FILES
+     * @param array{name?:string,tmp_name?:string,size?:int,error?:int}|null $file
      * @param array<string,mixed> $input
      */
     public function store(int $patientId, int $userId, ?array $file, array $input): int
@@ -129,7 +122,6 @@ final class DocumentVaultService
         return ['meta' => $meta, 'bytes' => $bytes];
     }
 
-    /** Soft-delete the record and destroy the encrypted file. */
     public function delete(int $patientId, int $id): bool
     {
         $meta = $this->app->db->one('SELECT storage_name FROM patient_documents WHERE id = :id AND patient_id = :p AND deleted_at IS NULL', ['id' => $id, 'p' => $patientId]);

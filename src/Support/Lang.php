@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Interface translations (feature 38): English, Hindi and Marathi. Keys are
- * the English strings, so an untranslated string shows in English rather
- * than as a key. Catalogues live in lang/{hi,mr}.php.
- */
 final class Lang
 {
     public const LOCALES = ['en' => 'English', 'hi' => 'हिन्दी', 'mr' => 'मराठी'];
@@ -27,7 +22,7 @@ final class Lang
         return self::$locale;
     }
 
-    /** @param array<string,string|int> $params replaces {name} placeholders */
+    /** @param array<string,string|int> $params */
     public static function get(string $text, array $params = []): string
     {
         $out = $text;
@@ -49,7 +44,6 @@ final class Lang
         return is_array($data) ? $data : [];
     }
 
-    /** Pick a locale from an Accept-Language header, for visitors who have not chosen one. */
     public static function negotiate(string $header): string
     {
         foreach (explode(',', strtolower($header)) as $part) {

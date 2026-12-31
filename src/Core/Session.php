@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Session facade over an array. The web front controller binds it to
- * $_SESSION via NativeSession; tests use a plain array.
- */
 class Session
 {
     /** @var array<string,mixed> */
@@ -40,7 +36,6 @@ class Session
         unset($this->data[$key]);
     }
 
-    /** Value available on the next request only. */
     public function flash(string $key, mixed $value): void
     {
         $this->data['_flash_new'][$key] = $value;
@@ -57,13 +52,11 @@ class Session
         $this->data['_flash_new'] = [];
     }
 
-    /** New session identifier, same data. Called after login and privilege changes. */
     public function regenerate(): void
     {
         $this->regenerations++;
     }
 
-    /** Destroy all session data and issue a new identifier. */
     public function invalidate(): void
     {
         foreach (array_keys($this->data) as $key) {

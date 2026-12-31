@@ -1,9 +1,3 @@
-/*
- * Data-driven charts (D3 subset). Each chart reads its data from an inert
- * <script type="application/json"> block rendered by the server, so the
- * chart and its fallback table always show the same numbers.
- */
-
 const d3 = window.d3;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
@@ -43,7 +37,6 @@ function showTip(tip, x, y, lines) {
   tip.hidden = false;
 }
 
-/* Daily line chart: submitted vs released. */
 function drawDaily(container, data) {
   const width = Math.max(280, container.clientWidth);
   const height = Math.round(Math.min(300, Math.max(200, width * 0.45)));
@@ -71,7 +64,6 @@ function drawDaily(container, data) {
     .attr('transform', `translate(${m.left},0)`)
     .call(d3.axisLeft(y).ticks(4).tickFormat((v) => (Number.isInteger(v) ? v : '')).tickSizeOuter(0));
 
-  // Inside the app released results are drawn in grey ink.
   const inApp = document.body.classList.contains('layout-app');
   const green = inApp ? css('--accent') : css('--green');
   const coral = inApp ? css('--muted') : css('--coral');
@@ -114,13 +106,11 @@ function drawDaily(container, data) {
     .on('pointerleave', () => { tip.hidden = true; focus.style('opacity', 0); });
 }
 
-/* Convert a pointer event to SVG user units (the SVG scales with its container). */
 function pointer(event, svgNode, viewWidth) {
   const rect = svgNode.getBoundingClientRect();
   return [((event.clientX - rect.left) / rect.width) * viewWidth];
 }
 
-/* Monthly bar chart: WHO historical cases for India. */
 function drawMonthly(container, data) {
   const width = Math.max(280, container.clientWidth);
   const height = Math.round(Math.min(320, Math.max(220, width * 0.38)));

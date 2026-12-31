@@ -10,7 +10,6 @@ use Vitaliq\Services\AssistantService;
 use Vitaliq\Services\ClinicalReferenceService;
 use Vitaliq\Services\ValidationFailed;
 
-/** Patient tools: assistant (51), medicine checker (52) and symptom questionnaire (54). */
 final class CareToolsController extends Controller
 {
     /** @param array<string,string> $errors */

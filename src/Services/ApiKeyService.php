@@ -6,11 +6,6 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * API keys for the versioned public API and FHIR endpoints (features 57,
- * 60). A key looks like vq_<12-char prefix>_<secret>; only its SHA-256 is
- * stored. Keys carry scopes and can expire or be revoked.
- */
 final class ApiKeyService
 {
     public const SCOPES = [
@@ -26,7 +21,7 @@ final class ApiKeyService
     }
 
     /**
-     * @param array<string,mixed> $input name, scopes[], days
+     * @param array<string,mixed> $input
      * @return array{id:int,key:string}
      */
     public function issue(array $input, int $actorId): array
@@ -73,8 +68,6 @@ final class ApiKeyService
     }
 
     /**
-     * Check a bearer key for a scope.
-     *
      * @return array{ok:bool,status:int,error:?string,key_id:?int}
      */
     public function authorise(string $authorization, string $scope): array

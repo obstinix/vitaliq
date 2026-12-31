@@ -2,17 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Restore an encrypted backup into an EMPTY database.
- *
- *   php bin/backup-restore.php storage/backups/<file>.sql.gz.enc --into=<database>
- *   php bin/backup-restore.php <file> --sql > restored.sql      (decrypt only)
- *
- * Uses APP_KEY and the DB_* connection details from .env; only the database
- * name is replaced. Refuses a database that already has any table, so a
- * restore can never overwrite live data.
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\Config;

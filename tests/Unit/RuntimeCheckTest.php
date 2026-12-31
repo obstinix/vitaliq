@@ -8,10 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vitaliq\Support\RuntimeCheck;
 
-/** Regression: refuse PHP releases affected by CVE-2026-109618 / CVE-2026-109619. */
 final class RuntimeCheckTest extends TestCase
 {
-    /** @return iterable<string,array{string,bool}> */
     public static function versions(): iterable
     {
         yield 'previously installed 8.4.25' => ['8.4.25', false];

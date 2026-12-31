@@ -6,12 +6,6 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Medicine interaction reference (feature 52) and the symptom questionnaire
- * (feature 54). Both are deliberately conservative: the interaction list is
- * small and says so; the questionnaire sorts answers into four kinds of
- * next step and never names a condition.
- */
 final class ClinicalReferenceService
 {
     public const TRIAGE_OUTCOMES = [
@@ -95,11 +89,7 @@ final class ClinicalReferenceService
     }
 
     /**
-     * Rule-based next-step guidance. Red flags win; otherwise severity,
-     * duration and risk factors decide between same-day care, testing and
-     * self-care.
-     *
-     * @param array<string,mixed> $input red_flags[], symptoms[], days, risks[], worse
+     * @param array<string,mixed> $input
      * @return array{outcome:string,reasons:list<string>}
      */
     public static function triage(array $input): array

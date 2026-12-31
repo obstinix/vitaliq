@@ -8,10 +8,6 @@ use DateTimeImmutable;
 use Vitaliq\Core\App;
 use Vitaliq\Validation\Validator;
 
-/**
- * Staff shifts (feature 42). A person cannot hold overlapping shifts; a
- * shift lasts 1 to 14 hours and can be booked up to 90 days ahead.
- */
 final class ScheduleService
 {
     public const DUTIES = ['bench' => 'Laboratory bench', 'collection' => 'Sample collection', 'reception' => 'Reception', 'on_call' => 'On call', 'surveillance' => 'Surveillance desk', 'admin' => 'Administration'];
@@ -52,7 +48,7 @@ final class ScheduleService
         $from = new DateTimeImmutable("{$date} {$start}:00");
         $to = new DateTimeImmutable("{$date} {$end}:00");
         if ($to <= $from) {
-            $to = $to->modify('+1 day'); // a night shift ends the next morning
+            $to = $to->modify('+1 day');
         }
         $hours = ($to->getTimestamp() - $from->getTimestamp()) / 3600;
         if ($hours < 1 || $hours > 14) {
@@ -88,8 +84,6 @@ final class ScheduleService
     }
 
     /**
-     * A week from Monday: people down the side, days across.
-     *
      * @return array{start:string,days:list<string>,rows:list<array<string,mixed>>,prev:string,next:string}
      */
     public function week(string $anyDay, ?int $userId = null): array

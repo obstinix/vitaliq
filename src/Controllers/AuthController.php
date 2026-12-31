@@ -29,8 +29,6 @@ final class AuthController extends Controller
     public function register(Request $request): Response
     {
         $input = $request->body;
-        // Every attempt counts, so the form cannot be scripted to create
-        // accounts or to probe which emails and mobile numbers are registered.
         if (!$this->app->rateLimiter()->hit('register-ip:' . $this->app->ipHash(), self::REGISTER_MAX_PER_IP, 3600)) {
             unset($input['password'], $input['password_confirmation']);
             return $this->view('auth/register', [
@@ -104,7 +102,6 @@ final class AuthController extends Controller
         $intended = (string) $this->app->session()->get('intended', '');
         $this->app->session()->remove('intended');
         $home = $this->app->auth()->homePath();
-        // Only follow an internal path that the role's area owns, never an absolute URL.
         $target = preg_match('#^/[A-Za-z0-9/_-]*$#', $intended) && str_starts_with($intended, $home) ? $intended : $home;
         return $this->redirect($target);
     }
@@ -149,8 +146,6 @@ final class AuthController extends Controller
                     . " minutes to choose a new password:\n{$link}\n\nIf you did not ask for this, ignore this message.");
             }
         }
-        // Same response whether or not the account exists, and whether or not
-        // the request was rate-limited, so the page cannot be used to probe.
         $this->flash('success', 'If an account exists for that address, a reset link has been prepared. It expires in '
             . PasswordTokens::RESET_TTL_MINUTES . ' minutes and can be used once.');
         return $this->redirect('/forgot-password');

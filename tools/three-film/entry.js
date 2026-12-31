@@ -1,4 +1,3 @@
-// Only what the sample film uses. Add a class here when the scene needs it, then rebuild.
 export {
   WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Group, Mesh, InstancedMesh, Points, Sprite, SpriteMaterial,
   BufferGeometry, BufferAttribute, LatheGeometry, PlaneGeometry, SphereGeometry, CylinderGeometry, TorusGeometry,

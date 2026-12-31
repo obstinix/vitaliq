@@ -1,7 +1,3 @@
--- Laboratory operations (features 11-20). Additive only.
-
--- Test catalogue. Reference intervals live in lab_reference_ranges so they
--- can differ by sex and age; the most specific matching row wins.
 CREATE TABLE lab_tests (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(16) NOT NULL,
@@ -38,7 +34,6 @@ CREATE TABLE lab_reference_ranges (
   CONSTRAINT ck_ranges_order CHECK (low IS NULL OR high IS NULL OR low <= high)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Multi-test orders (feature 11).
 CREATE TABLE lab_orders (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   order_no CHAR(14) NOT NULL COMMENT 'LO-YYMMDD-NNNN',
@@ -62,7 +57,6 @@ CREATE TABLE lab_orders (
   CONSTRAINT fk_lab_orders_rel FOREIGN KEY (released_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Samples and their lifecycle (features 13, 14, 18).
 CREATE TABLE lab_samples (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   order_id INT UNSIGNED NOT NULL,
@@ -97,10 +91,6 @@ CREATE TABLE lab_sample_events (
   CONSTRAINT fk_sample_events_actor FOREIGN KEY (actor_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- One row per test on an order; results, validation flags and the
--- two-person verification (features 16, 17). The verifier must differ from
--- the person who entered the result; LaboratoryService::verifyItem() enforces
--- it (MariaDB does not allow a CHECK on columns with ON DELETE SET NULL).
 CREATE TABLE lab_order_items (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   order_id INT UNSIGNED NOT NULL,
@@ -129,7 +119,6 @@ CREATE TABLE lab_order_items (
   CONSTRAINT fk_lab_items_verifier FOREIGN KEY (verified_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Inventory with lots and expiry (feature 12). Stock is the sum of lots.
 CREATE TABLE lab_inventory_items (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   sku VARCHAR(24) NOT NULL,
@@ -169,7 +158,6 @@ CREATE TABLE lab_inventory_movements (
   CONSTRAINT fk_movements_actor FOREIGN KEY (actor_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Equipment, calibration and maintenance (feature 15).
 CREATE TABLE lab_equipment (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   asset_tag VARCHAR(20) NOT NULL,

@@ -11,18 +11,6 @@ use Vitaliq\Support\Sort;
 use Vitaliq\Support\Stats;
 use Vitaliq\Validation\Validator;
 
-/**
- * Outbreak threshold alerts (feature 23). Three rule types, each evaluated
- * per state over a rolling window that ends yesterday (today is still
- * filling):
- *  - count:       positives in the window >= threshold;
- *  - positivity:  positive share (%) >= threshold, with at least min_tests;
- *  - baseline:    positives exceed the mean of the previous four windows by
- *                 more than threshold standard deviations (an EARS-style
- *                 comparison; at least one positive above the mean).
- * An alert is raised once per rule, state and window end, and notifies
- * public-health officers and administrators.
- */
 final class OutbreakService
 {
     public const METHODS = ['count' => 'Positive count', 'positivity' => 'Positivity (%)', 'baseline' => 'Above recent baseline (SDs)'];
@@ -81,9 +69,6 @@ final class OutbreakService
     }
 
     /**
-     * Evaluate every active rule for the window ending on $end (default
-     * yesterday). Returns the alerts raised in this run.
-     *
      * @return list<array<string,mixed>>
      */
     public function evaluate(?DateTimeImmutable $end = null): array
@@ -121,7 +106,6 @@ final class OutbreakService
                     $past = array_values(array_replace([1 => 0, 2 => 0, 3 => 0, 4 => 0], $history[$state] ?? []));
                     $ms = Stats::meanSd($past);
                     $expected = $ms['mean'];
-                    // A floor of 1 on the SD stops a quiet history from turning one case into an alert.
                     $fire = $c['positives'] >= $ms['mean'] + 1 && $c['positives'] > $ms['mean'] + $threshold * max(1.0, $ms['sd']);
                 }
                 if (!$fire) {
@@ -169,8 +153,8 @@ final class OutbreakService
     ];
 
     /**
-     * @param string $q part of a state's or a disease's name
-     * @return array{rows:list<array<string,mixed>>,total:int,open:int} open counts every open alert, whatever is listed
+     * @param string $q
+     * @return array{rows:list<array<string,mixed>>,total:int,open:int}
      */
     public function alerts(string $status = '', string $q = '', int $page = 1, int $perPage = 25, string $sort = ''): array
     {

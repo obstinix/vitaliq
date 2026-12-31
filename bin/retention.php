@@ -2,13 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Remove records past their retention period (feature 49). Clinical
- * records are never touched. Schedule daily, for example:
- *
- *   45 2 * * *  php /path/to/vitaliq/bin/retention.php
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

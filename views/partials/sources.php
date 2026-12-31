@@ -1,6 +1,3 @@
-<?php
-/** Source box for information pages. Expects $sources: list of [title, url, publisher, updated]. */
-?>
 <aside class="sources-box" aria-labelledby="sources-heading">
   <h2 id="sources-heading">Sources</h2>
   <ul class="source-list">

@@ -8,13 +8,8 @@ use Vitaliq\Core\Request;
 use Vitaliq\Core\Response;
 use Vitaliq\Core\Session;
 
-/**
- * Drives the real kernel in-process, like a browser with one cookie jar:
- * the session array persists across requests within a test.
- */
 abstract class HttpTestCase extends DatabaseTestCase
 {
-    /** @var array<string,mixed> */
     protected array $jar = [];
 
     protected function newBrowser(): void
@@ -34,7 +29,6 @@ abstract class HttpTestCase extends DatabaseTestCase
         return $this->request('GET', $path, $query, [], $headers);
     }
 
-    /** POST with the session's CSRF token unless $withToken is false. */
     protected function post(string $path, array $body = [], bool $withToken = true, array $headers = []): Response
     {
         if ($withToken) {

@@ -1,4 +1,3 @@
-/* Only the showcase's own parts. Everything else is the application's stylesheets, unchanged. */
 .ch .showcase-note { margin-top: 0.25rem; opacity: 0.92; }
 .shot-note { margin-top: var(--s-3); font-size: 0.875rem; color: var(--ink-2); }
 .after--labs .shot-note { margin: calc(var(--s-5) * -1) 0 var(--s-6); color: rgb(243 247 243 / 0.82); }
@@ -7,7 +6,6 @@
 @media (max-width: 47.49rem) { .drawer__go { grid-template-columns: 1fr; } }
 @media (min-width: 64rem) { .footer-grid--showcase { grid-template-columns: 2.2fr 1fr 1fr; } }
 
-/* The tour: four lit stages side by side, each in the light of its chapter. */
 .tour { overflow: clip; }
 .tour__head { display: grid; gap: var(--s-4) var(--s-8); align-items: end; }
 @media (min-width: 64rem) { .tour__head { grid-template-columns: 7fr 5fr; } .tour__head .lede { margin: 0; } }

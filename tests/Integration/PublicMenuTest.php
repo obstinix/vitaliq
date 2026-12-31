@@ -13,7 +13,6 @@ use Vitaliq\Support\SampleFilm;
 use Vitaliq\Support\TileMap;
 use Vitaliq\Tests\HttpTestCase;
 
-/** The bar, drawer, icons, and the homepage's film. */
 final class PublicMenuTest extends HttpTestCase
 {
     private function between(string $html, string $from, string $to): string
@@ -25,7 +24,6 @@ final class PublicMenuTest extends HttpTestCase
         return substr($html, $start, $end - $start);
     }
 
-    /** @return list<string> */
     private function links(string $html): array
     {
         preg_match_all('/<a [^>]*href="([^"]+)"/', $html, $m);
@@ -46,10 +44,8 @@ final class PublicMenuTest extends HttpTestCase
         }
     }
 
-    /** Read from the route table, so a new public page cannot be forgotten. */
     public function testEveryPublicPageIsInTheDrawer(): void
     {
-        // Not destinations: files for browsers, data for other systems (api, fhir), and pages that only follow from another one.
         $not = ['/', '/offline', '/sw.js', '/manifest.webmanifest', '/login/verify', '/forgot-password'];
         $pages = [];
         foreach ($this->app->router->list() as $r) {
@@ -129,7 +125,6 @@ final class PublicMenuTest extends HttpTestCase
         }
     }
 
-    /** @return iterable<string,array{string}> */
     public static function roles(): iterable
     {
         foreach (['patient', 'phlebotomist', 'lab', 'officer', 'admin', 'qa'] as $role) {

@@ -6,12 +6,6 @@ namespace Vitaliq\Support;
 
 use RuntimeException;
 
-/**
- * Authenticated symmetric encryption for data at rest (feature 48).
- * XSalsa20-Poly1305 (libsodium secretbox). Each purpose gets its own key
- * derived from APP_KEY with HKDF, so a key for one purpose never decrypts
- * another. Output: "v1:" . base64(nonce . ciphertext).
- */
 final class Crypto
 {
     private const PREFIX = 'v1:';
@@ -54,7 +48,6 @@ final class Crypto
         return $plain;
     }
 
-    /** Binary file variant: raw nonce . ciphertext, no base64. */
     public function encryptBytes(string $plaintext, string $purpose): string
     {
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);

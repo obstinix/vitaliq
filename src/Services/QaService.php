@@ -12,13 +12,6 @@ use Vitaliq\Support\Labels;
 use Vitaliq\Validation\Rules;
 use Vitaliq\Validation\Validator;
 
-/**
- * STQA laboratory: test-case catalogue, executions and summaries.
- *
- * Catalogue definitions (database/qa/*.json) carry no results. Results only
- * exist after a run: the regex suite executed here, a manual execution
- * recorded by a QA analyst, or a PHPUnit JUnit report imported from the CLI.
- */
 final class QaService
 {
     public const MAX_INPUT = 500;
@@ -26,10 +19,6 @@ final class QaService
     public function __construct(private readonly App $app)
     {
     }
-
-    // ------------------------------------------------------------------
-    // Rule evaluation (tester + suite)
-    // ------------------------------------------------------------------
 
     /** @return array{rule:string,input_length:int,normalised:string,regex_match:bool,accepted:bool,message:?string,duration_ms:float} */
     public function evaluate(string $rule, string $input): array
@@ -62,11 +51,6 @@ final class QaService
         ];
     }
 
-    // ------------------------------------------------------------------
-    // Catalogue
-    // ------------------------------------------------------------------
-
-    /** Insert catalogue cases that are not in the database yet. Returns inserted count. */
     public function syncCatalogue(?string $directory = null): int
     {
         $directory ??= VQ_ROOT . '/database/qa';
@@ -77,7 +61,6 @@ final class QaService
             $path = $directory . '/' . $file;
             $cases = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
             foreach ($cases as $c) {
-                // A repeated code would otherwise be skipped silently below (see DEF-003).
                 if (isset($seen[$c['code']])) {
                     throw new RuntimeException('Duplicate test case code in catalogue: ' . $c['code']);
                 }
@@ -111,7 +94,7 @@ final class QaService
     private const LATEST = '(SELECT MAX(rr.id) FROM qa_run_results rr WHERE rr.test_case_id = c.id)';
 
     /**
-     * @param array<string,string> $f module, kind, type, status, q
+     * @param array<string,string> $f
      * @return array{rows:list<array<string,mixed>>,total:int}
      */
     public function catalogue(array $f, int $page, int $perPage = 40): array
@@ -182,7 +165,6 @@ final class QaService
 
     /**
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function createCase(array $input, int $userId): int
     {
@@ -242,17 +224,12 @@ final class QaService
         $this->app->db->execute('UPDATE qa_test_cases SET defect_id = :d WHERE id = :id', ['d' => $defectId, 'id' => $caseId]);
     }
 
-    // ------------------------------------------------------------------
-    // Execution
-    // ------------------------------------------------------------------
-
     private function environment(): string
     {
         $db = (string) $this->app->db->value('SELECT VERSION()');
         return 'PHP ' . PHP_VERSION . ' · ' . PHP_OS_FAMILY . ' · DB ' . $db;
     }
 
-    /** Execute every regex case in the catalogue and record actual outcomes. */
     public function runRegexSuite(?int $userId, string $from): int
     {
         $cases = $this->app->db->all("SELECT id, case_code, module, title, rule_key, input_value, expected_match FROM qa_test_cases WHERE kind = 'regex' ORDER BY id");
@@ -297,10 +274,7 @@ final class QaService
     }
 
     /**
-     * Record the outcome of a manual execution performed by a QA analyst.
-     *
-     * @param array<string,mixed> $input status, actual_result
-     * @throws ValidationFailed
+     * @param array<string,mixed> $input
      */
     public function recordManual(int $caseId, array $input, int $userId): int
     {
@@ -333,10 +307,6 @@ final class QaService
         });
     }
 
-    /**
-     * Import a PHPUnit JUnit XML report as a run. Each <testcase> becomes a
-     * result row; timings and outcomes are copied from the report.
-     */
     public function importJunit(string $path, ?int $userId = null): int
     {
         if (!is_file($path)) {
@@ -388,12 +358,6 @@ final class QaService
         });
     }
 
-    /**
-     * Record catalogue (manual/functional) cases that are automated by
-     * PHPUnit, using database/qa/automation-map.json. A case passes only if
-     * every mapped test appears in the JUnit report and passed; it fails if
-     * any mapped test failed, and is blocked if a mapped test is missing.
-     */
     public function recordCoverage(string $junitPath, ?string $mapPath = null): int
     {
         $mapPath ??= VQ_ROOT . '/database/qa/automation-map.json';
@@ -404,7 +368,7 @@ final class QaService
         if ($xml === false) {
             throw new RuntimeException('Could not parse JUnit report.');
         }
-        /** @var array<string,list<string>> $outcomes "Class::method" => statuses (one per data set) */
+        /** @var array<string,list<string>> $outcomes */
         $outcomes = [];
         foreach ($xml->xpath('//testcase') ?: [] as $tc) {
             $class = (string) $tc['class'];
@@ -454,10 +418,6 @@ final class QaService
             return $runId;
         });
     }
-
-    // ------------------------------------------------------------------
-    // Reporting
-    // ------------------------------------------------------------------
 
     /** @return array{rows:list<array<string,mixed>>,total:int} */
     public function runs(int $page, int $perPage = 20): array

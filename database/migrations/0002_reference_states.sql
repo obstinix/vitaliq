@@ -1,7 +1,3 @@
--- Indian states and union territories (28 + 8).
--- Two-letter codes follow ISO 3166-2:IN subdivision suffixes as of the 2023
--- revision; they are used here only as compact internal keys.
-
 INSERT INTO states (code, name, kind) VALUES
 ('AP','Andhra Pradesh','state'),
 ('AR','Arunachal Pradesh','state'),

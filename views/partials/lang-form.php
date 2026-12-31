@@ -1,5 +1,4 @@
 <?php
-/** Language choice. Expects $id (unique on the page) and $path to return to. */
 $locale = \Vitaliq\Support\Lang::locale();
 ?>
 <form class="lang-switch" method="post" action="<?= e(url('/locale')) ?>">

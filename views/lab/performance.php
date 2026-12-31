@@ -2,10 +2,6 @@
 use Vitaliq\Services\LaboratoryService;
 use Vitaliq\Support\SvgChart;
 
-/*
- * Question: "Are we reporting on time?"
- * Biggest block: turnaround by test against its target.
- */
 $p = $perf;
 $bars = array_map(static fn ($d) => ['label' => date('j M', (int) strtotime($d['date'])), 'value' => $d['n']], $p['daily']);
 if ($bars !== []) {

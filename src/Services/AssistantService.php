@@ -9,21 +9,12 @@ use Vitaliq\Core\App;
 use Vitaliq\Services\Assistant\AnthropicProvider;
 use Vitaliq\Services\Assistant\AssistantProvider;
 
-/**
- * Health information assistant (feature 51). The provider is configured
- * with AI_PROVIDER (none | anthropic), AI_API_KEY and AI_MODEL. Before any
- * provider is called, the question is screened for emergency signs; those
- * get fixed emergency guidance and are never sent out. The assistant gives
- * general information only, never a diagnosis or a prescription, and its
- * answers are not checked by a clinician.
- */
 final class AssistantService
 {
     public const DISCLAIMER = 'General health information only, not a diagnosis or medical advice, and not checked by a clinician. In an emergency in India, call 112.';
     public const MAX_CHARS = 1000;
     public const PER_HOUR = 20;
 
-    /** Phrases that suggest an emergency; matched case-insensitively. */
     private const EMERGENCY = [
         'chest pain', 'chest tightness', "can't breathe", 'cannot breathe', 'not breathing', 'difficulty breathing', 'struggling to breathe',
         'unconscious', 'fainted', 'seizure', 'fitting', 'stroke', 'face drooping', 'slurred speech', 'severe bleeding', 'bleeding heavily',
@@ -47,7 +38,6 @@ final class AssistantService
     {
     }
 
-    /** Replace the provider (tests, or a deployment-specific adapter). */
     public function useProvider(?AssistantProvider $provider): void
     {
         $this->provider = $provider;
@@ -112,7 +102,6 @@ final class AssistantService
             return ['text' => $answer, 'source' => 'unavailable'];
         }
 
-        // Last 10 turns as context; the provider never sees names or records.
         $messages = [];
         foreach (array_slice($this->history($userId, 20), -10) as $m) {
             if ($m['source'] === 'provider' || $m['role'] === 'user') {

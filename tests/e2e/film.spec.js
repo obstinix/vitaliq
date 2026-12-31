@@ -1,10 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-/*
- * The homepage's film. A test machine rarely has a graphics card, and without
- * one the site rightly shows stills. "The film" tests therefore hide that the
- * renderer is software, and make the window small so it can keep up.
- */
 const pretendCard = (page) => page.route('**/film/probe.js', (route) => route.fulfill({ contentType: 'text/javascript', body: "postMessage('Test card')" }));
 const seek = (page, chapter) => page.evaluate((i) => {
   const film = document.querySelector('[data-film]');
@@ -13,7 +8,6 @@ const seek = (page, chapter) => page.evaluate((i) => {
 const settled = (page, chapter) => expect.poll(() => page.evaluate(() => window.filmState().t), { timeout: 45_000 }).toBeCloseTo(chapter, 1);
 const shown = async (page, id) => Number(await page.locator(`#${id} > :is(h1, h2)`).evaluate((el) => getComputedStyle(el).opacity));
 
-/** Collects anything that should never happen on the way. */
 function listen(page) {
   const faults = [];
   page.on('pageerror', (e) => faults.push(e.message));
@@ -23,8 +17,8 @@ function listen(page) {
 }
 
 test.describe('the film', () => {
-  test.setTimeout(270_000); // drawn by the processor in CI, where one pass takes a minute and a half
-  test.use({ serviceWorkers: 'block' }); // it would answer for probe.js before the test can
+  test.setTimeout(270_000);
+  test.use({ serviceWorkers: 'block' });
   test.beforeEach(async ({ page }, info) => {
     await pretendCard(page);
     await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error(`Refused by the security policy: ${e.violatedDirective} ${e.blockedURI}`)));
@@ -85,11 +79,9 @@ test.describe('the film', () => {
     await expect(page).toHaveURL(/\/test\/new$/);
   });
 
-  // Many frames have to be drawn here, and CI has no graphics card: a small picture, already at its lowest sharpness.
   test.describe('on a slow page', () => {
     test.use({ deviceScaleFactor: 0.75 });
     test('is not given up when the browser slows a page nobody is using', async ({ page }) => {
-      // Makes every frame look slow, as when a window is covered. The paper chapter rests, so real frames stay quick.
       await page.addInitScript(() => {
         const now = Date.now; let from = 0;
         Date.now = () => { const t = now(); return window.slowFrames ? (from ||= t) + (t - from) * 25 : t; };
@@ -98,7 +90,7 @@ test.describe('the film', () => {
       await page.goto('/');
       await expect(page.locator('.set__canvas canvas')).toHaveCount(1, { timeout: 90_000 });
       await seek(page, 6); await settled(page, 6);
-      await page.waitForTimeout(700); // the last scroll is over
+      await page.waitForTimeout(700);
       const frames = (n) => page.evaluate((count) => new Promise((done) => { const next = () => (count-- > 0 ? requestAnimationFrame(next) : done()); next(); }), n);
       const before = await page.evaluate(() => { window.slowFrames = true; return window.filmState().ratio; });
       await frames(300);

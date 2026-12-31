@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Fixed-window rate limiter stored in the database, so limits survive
- * across PHP processes and session resets.
- */
 final class RateLimiter
 {
     public function __construct(private readonly Database $db, private readonly Clock $clock)
     {
     }
 
-    /** Record one attempt. Returns false when the bucket is over its limit. */
     public function hit(string $bucket, int $max, int $windowSeconds): bool
     {
         $now = $this->clock->now();
@@ -43,7 +38,6 @@ final class RateLimiter
         return (int) $row['hits'] >= $max;
     }
 
-    /** Hits in the current window (0 once it has ended). */
     public function hits(string $bucket): int
     {
         $row = $this->db->one('SELECT hits, window_ends_at FROM rate_limits WHERE bucket = :b', ['b' => substr(hash('sha256', $bucket), 0, 64)]);

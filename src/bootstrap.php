@@ -2,12 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Shared bootstrap for the web front controller, CLI scripts and tests.
- * Vitaliq classes are loaded by this small PSR-4 style autoloader. The two
- * Composer packages (QR codes and the optional assistant) come from vendor/.
- */
-
 if (!defined('VQ_ROOT')) {
     define('VQ_ROOT', dirname(__DIR__));
 }

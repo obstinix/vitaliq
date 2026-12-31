@@ -6,14 +6,6 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Read-only FHIR R4 resources (feature 57): Patient, Observation (verified
- * lab results and released COVID-19 results) and DiagnosticReport
- * (released lab orders and released COVID-19 test reports). LOINC codes
- * are given only where the mapping is certain; every observation also
- * carries the Vitaliq test code. This is a conformance subset, not a
- * certified FHIR server.
- */
 final class FhirService
 {
     public const SYSTEM_LOCAL = 'https://vitaliq.example/fhir/CodeSystem/lab-test';

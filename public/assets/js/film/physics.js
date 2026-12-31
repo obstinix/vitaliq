@@ -1,5 +1,3 @@
-// The tube leans like a weighted ball joint; the liquid is a damped pendulum
-// driven by that motion. Units: tube radii, seconds.
 const HOLD = { pointer: [6.2, 0.74], drag: [15, 0.95], release: [6.6, 0.30] };
 export const MAX_LEAN = 0.24;
 export class TubeMotion {

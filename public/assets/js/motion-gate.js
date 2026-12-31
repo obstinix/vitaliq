@@ -1,12 +1,3 @@
-/*
- * Loaded synchronously in <head> on public pages only, so the first paint is
- * already the right one.
- *  - "js": scripts run, so the homepage's film can be pinned.
- *  - "flat": no WebGL 2, so the film's chapters stay ordinary sections.
- *  - "motion-ok": reveal animations may start from hidden. Nothing is hidden
- *    with reduced motion, and a failsafe reveals everything if the animation
- *    library does not start within 2.5 seconds.
- */
 (function () {
   var root = document.documentElement;
   root.classList.add('js');

@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * The words of the homepage's film. How each chapter is lit and shot is in
- * public/assets/js/film/story.js, under the same ids. The six middle chapters
- * carry the workflow's own status names.
- */
 final class SampleFilm
 {
     /**

@@ -1,13 +1,3 @@
-/*
- * Vitaliq offline portal (feature 58). Served at /sw.js so its scope is the
- * whole site.
- *  - Static assets: cache first, refreshed in the background.
- *  - Pages: network first. A copy of a few patient pages (overview,
- *    passport, appointments, tests) is kept so they can be read offline;
- *    other pages fall back to /offline.
- *  - Signing out sends "clear-pages", which deletes every stored page, so
- *    the next person on a shared device sees nothing.
- */
 const VERSION = '__VERSION__';
 const ASSETS = 'vq-assets-' + VERSION;
 const PAGES = 'vq-pages';
@@ -55,7 +45,6 @@ self.addEventListener('fetch', (event) => {
     const keep = KEEP.some((re) => re.test(url.pathname)) && url.search === '';
     event.respondWith(
       fetch(req).then((res) => {
-        // Only pages that loaded for a signed-in person (no redirect) are kept.
         if (keep && res.ok && !res.redirected) {
           const copy = res.clone();
           caches.open(PAGES).then((c) => c.put(req, copy));

@@ -15,10 +15,6 @@ use Vitaliq\Core\Session;
 use Vitaliq\Services\PatientService;
 use Vitaliq\Services\PhlebotomistService;
 
-/**
- * Base class for tests that need the database. Every test starts from empty
- * tables (reference data such as states is kept) and a frozen clock.
- */
 abstract class DatabaseTestCase extends TestCase
 {
     public const NOW = '2026-10-10 10:00:00';
@@ -78,7 +74,6 @@ abstract class DatabaseTestCase extends TestCase
         return $this->createUser('admin', $email);
     }
 
-    /** Registered patient via the real service. Returns the user id. */
     protected function createPatient(string $email = 'patient@vitaliq.test', array $overrides = []): int
     {
         return $this->app->service(PatientService::class)->register($overrides + [
@@ -93,7 +88,6 @@ abstract class DatabaseTestCase extends TestCase
         ]);
     }
 
-    /** Phlebotomist record, optionally with a portal login. Returns [phlebotomist id, user id|null]. */
     protected function createPhlebotomist(string $name = 'Ramesh Kumar', ?string $loginEmail = null): array
     {
         $id = $this->app->service(PhlebotomistService::class)->create([
@@ -107,7 +101,6 @@ abstract class DatabaseTestCase extends TestCase
         return [$id, $userId];
     }
 
-    /** @return array<string,mixed> valid test-details input */
     protected function testInput(array $overrides = []): array
     {
         return $overrides + [
@@ -128,7 +121,6 @@ abstract class DatabaseTestCase extends TestCase
         ];
     }
 
-    /** @return array<string,mixed> valid guest (new patient) input */
     protected function guestInput(array $overrides = []): array
     {
         return $overrides + [
@@ -140,7 +132,6 @@ abstract class DatabaseTestCase extends TestCase
         ] + $this->testInput();
     }
 
-    /** Sign a user in on the application's current session. */
     protected function actingAs(int $userId): void
     {
         $version = (int) $this->db->value('SELECT session_version FROM users WHERE id = :id', ['id' => $userId]);
@@ -162,7 +153,6 @@ abstract class DatabaseTestCase extends TestCase
         $csrf->setValue($this->app, null);
     }
 
-    /** @return array{id:int,role:string} */
     protected function adminActor(?int $id = null): array
     {
         return ['id' => $id ?? $this->createAdmin(), 'role' => 'admin'];

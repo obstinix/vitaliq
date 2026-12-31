@@ -10,10 +10,6 @@ use Throwable;
 use Vitaliq\Auth\Auth;
 use Vitaliq\Auth\Permissions;
 
-/**
- * Application kernel: owns configuration, the database handle and the
- * request lifecycle. Services are created lazily and cached per request.
- */
 final class App
 {
     private static ?App $instance = null;
@@ -121,7 +117,6 @@ final class App
         );
     }
 
-    /** Keyed hash of an IP address, so raw addresses are never stored. */
     public function ipHash(?string $ip = null): string
     {
         return hash_hmac('sha256', $ip ?? $this->request()->ip(), (string) $this->config['key']);

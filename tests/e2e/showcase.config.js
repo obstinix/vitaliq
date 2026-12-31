@@ -1,7 +1,6 @@
 import { defineConfig } from '@playwright/test';
 import base from './playwright.config.js';
 
-// The static showcase: built files, served under /vitaliq/ as GitHub Pages does.
 export default defineConfig({
   ...base,
   testIgnore: undefined,

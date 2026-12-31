@@ -8,13 +8,6 @@ use RuntimeException;
 use Vitaliq\Core\App;
 use Vitaliq\Messaging\Channels;
 
-/**
- * Delivery of notifications outside the app (features 31-35). Every
- * notification is stored in-app; for each outside channel the user has
- * switched on for that category, a delivery is queued and later worked by
- * bin/notify-worker.php with retries (1, 2, 4, 8 minutes; five attempts).
- * Preferences are opt-in: nothing is sent outside the app by default.
- */
 final class DeliveryService
 {
     public const CATEGORIES = [
@@ -37,7 +30,6 @@ final class DeliveryService
         return new Channels($this->app->config, VQ_ROOT . '/storage');
     }
 
-    /** Map a notification type to a preference category. */
     public static function category(string $type): string
     {
         return match (true) {
@@ -51,7 +43,7 @@ final class DeliveryService
         };
     }
 
-    /** @return array<string,array<string,bool>> category => channel => enabled */
+    /** @return array<string,array<string,bool>> */
     public function preferences(int $userId): array
     {
         $out = [];
@@ -68,7 +60,7 @@ final class DeliveryService
         return $out;
     }
 
-    /** @param array<string,mixed> $input prefs[category][channel] = '1' */
+    /** @param array<string,mixed> $input */
     public function savePreferences(int $userId, array $input): void
     {
         $chosen = is_array($input['prefs'] ?? null) ? $input['prefs'] : [];
@@ -88,13 +80,7 @@ final class DeliveryService
     }
 
     /**
-
-     * Where each channel would deliver for this user (null when unknown).
-
-     *
-
      * @return array<string,?string>
-
      */
     public function recipients(int $userId): array
     {
@@ -106,7 +92,6 @@ final class DeliveryService
         return ['email' => $u['email'] ?? null, 'sms' => $mobile, 'whatsapp' => $mobile];
     }
 
-    /** Queue outside deliveries for a stored notification. Returns how many. */
     public function enqueue(int $notificationId, int $userId, string $type): int
     {
         $cat = self::category($type);
@@ -128,13 +113,7 @@ final class DeliveryService
     }
 
     /**
-
-     * Work the queue.
-
-     *
-
      * @return array{sent:int,simulated:int,failed:int,retry:int}
-
      */
     public function process(int $limit = 100): array
     {

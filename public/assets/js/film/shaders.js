@@ -1,18 +1,13 @@
-// GLSL for the sample's film. It keeps the ray-traced glass of Vitaliq's
-// original tube; the studio around it is driven by uniforms, so each chapter
-// relights the same object instead of tinting a finished picture.
-
-const STUDIO = /* glsl */`
+const STUDIO = `
 uniform vec3 uBack, uHalo, uRim, uKeyCol;
-uniform float uField;   // 0 dark-field (bright edges on black), 1 bright-field (dark edges on paper)
-uniform float uCursor;  // degrees the softbox swings with the pointer
-uniform float uDoor;    // 0 shut, 1 open: daylight entering behind the tube
+uniform float uField;
+uniform float uCursor;
+uniform float uDoor;
 const vec3 PAPER = vec3(0.9560, 0.9560, 0.9301);
 float box(float x, float a, float b, float s){ return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }
 vec3 studio(vec3 d){
   float az = degrees(atan(d.x, -d.z)), el = degrees(asin(clamp(d.y, -1.0, 1.0)));
   float side = abs(az), flat_ = cos(radians(el));
-  // Through the doors it is already day, so the glass bends a real opening.
   float gap = uDoor * 105.0, day = max(uField, uDoor > 0.0 ? 1.0 - smoothstep(gap - 5.0, gap + 5.0, side) : 0.0);
   vec3 back = mix(uBack, PAPER, max(day - uField, 0.0) / max(1.0 - uField, 1e-3));
   vec3 behind = back + uHalo * (1.0 - day) * exp(-(az * az) / 700.0 - (el - 4.0) * (el - 4.0) / 900.0);
@@ -33,12 +28,12 @@ export const envVertex = `varying vec3 vDir; void main(){ vDir = position; gl_Po
 export const envFragment = `varying vec3 vDir; ${STUDIO} void main(){ gl_FragColor = vec4(studio(normalize(vDir)), 1.0); }`;
 export const tubeVertex = `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-export const tubeFragment = /* glsl */`
+export const tubeFragment = `
 precision highp float;
 varying vec3 vPos;
 uniform vec3 uEye; uniform mat3 uToWorld;
 uniform float uSpin, uLevel, uRipple, uVortex, uPrint, uSwab, uScan, uScanA, uGlow, uLabelLight, uSeal;
-uniform float uTime, uDrop, uPull, uFoam, uFilm, uDew; // the drop, the pull of the leaving swab, bubbles, the draining film, condensation
+uniform float uTime, uDrop, uPull, uFoam, uFilm, uDew;
 uniform vec2 uSlope; uniform sampler2D uLabel; uniform vec4 uLabelBox;
 uniform float uCapY, uStopY, uTableY, uTableR; uniform vec3 uTable, uBeam;
 ${STUDIO}
@@ -48,7 +43,6 @@ const vec3 S_GLASS = vec3(0.040, 0.012, 0.026), S_LIQ_DAY = vec3(0.045, 0.205, 0
 vec3 sky(vec3 d){ return studio(uToWorld * d); }
 float hash1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float soft1(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hash1(vec2(i, 7.0)), hash1(vec2(i + 1.0, 7.0)), f); }
-// Round things scattered on a wall: xy is the slope of the nearest one, z how much of it covers this point.
 vec3 beads(vec2 q, float size, float share, float seed){
   vec2 c = floor(q / size), f = fract(q / size) - 0.5; float h = hash1(c + seed);
   if (h > share) return vec3(0.0);
@@ -73,7 +67,6 @@ float enterTube(vec3 o, vec3 d, float r, float c){
   return best;
 }
 vec3 tubeNormal(vec3 p, float c){ return normalize(vec3(p.x, min(p.y - c, 0.0), p.z)); }
-// Surface: tilt, meniscus, ripple, and the bowl a vortex mixer pulls into it.
 float liquid(vec2 q){
   float r = min(length(q) / RI, 1.0);
   return uLevel + dot(uSlope, q) * (1.0 - 0.16 * r * r) + 0.085 * exp(-(1.0 - r) * 15.0) + uRipple * cos(3.6 * r) / (1.0 + r) + uVortex * (r * r - 0.5) + uPull * exp(-r * r * 14.0);
@@ -95,10 +88,9 @@ float hitLiquid(vec3 o, vec3 d, float tMax){
   }
   return FAR;
 }
-// The swab: a cotton tip on a thin shaft, traced so glass and liquid bend it.
 float hitSwab(vec3 o, vec3 d, out vec3 n, out float cotton){
   float best = FAR; n = vec3(0.0); cotton = 0.0;
-  if (uDrop > 0.0) { // stretched a little by its fall
+  if (uDrop > 0.0) {
     vec3 k = (o - vec3(0.03, uDrop, 0.0)) / vec3(0.075, 0.10, 0.075), e = d / vec3(0.075, 0.10, 0.075); float a = dot(e, e), b = dot(k, e), h = b * b - a * (dot(k, k) - 1.0);
     if (h > 0.0) { float t = (-b - sqrt(h)) / a; if (t > 1e-3) { best = t; n = normalize(k + e * t); cotton = -1.0; } }
   }
@@ -126,7 +118,7 @@ vec3 outside(vec3 p, vec3 d){
 vec3 beam(float y){ return uBeam * uScanA * exp(-(y - uScan) * (y - uScan) * 70.0); }
 vec3 trace(vec3 p, vec3 d){
   vec3 n = tubeNormal(p, 0.0), col, thr = vec3(1.0); float mist = 0.0;
-  if (uDew > 0.0 && p.y > 0.0) { // cold glass in the early morning: fine beads, and a few that have run together
+  if (uDew > 0.0 && p.y > 0.0) {
     vec2 q = vec2(atan(p.x, p.z), p.y); float where = smoothstep(0.25, 0.75, soft1(q.x * 1.7 + 4.0) * 0.6 + soft1(p.y * 0.9) * 0.4) * uDew;
     vec3 a = beads(q, 0.085, 0.62 * where, 11.0), b = beads(q + 0.31, 0.21, 0.34 * where, 29.0), k = b.z > 0.0 ? b : a;
     vec3 across = normalize(vec3(n.z, 0.0, -n.x)); n = normalize(n + (across * k.x + vec3(0.0, k.y, 0.0)) * 0.55 * k.z); mist = where * (1.0 - k.z) * 0.10;
@@ -150,7 +142,7 @@ vec3 trace(vec3 p, vec3 d){
       f = fresnel(max(-dot(d, n), 0.0), N_GLASS, n2);
       if (i < 2) col += thr * min(f, 0.6) * sky(reflect(d, n));
       float turn_ = atan(p.x, p.z);
-      if (medium == 0 && uFilm > 0.0) { // liquid thrown up the wall, thinning into fingers as it drains
+      if (medium == 0 && uFilm > 0.0) {
         float foot = liquid(p.xz), run = uFilm * (0.30 + 0.55 * soft1(turn_ * 2.3 + 2.0) + 0.30 * soft1(turn_ * 5.0 + 9.0)), edge_ = foot + run, inFilm = smoothstep(edge_ + 0.05, edge_ - 0.22, p.y) * smoothstep(0.0, 0.25, uFilm);
         thr *= mix(vec3(1.0), exp(-S_LIQ * 0.30), inFilm);
       }
@@ -206,19 +198,16 @@ void main(){
     float light = 0.24 + 0.76 * max(dot(w, normalize(vec3(-0.60, 0.22, 0.77))), 0.0), f = fresnel(max(-dot(d, n), 0.0), 1.0, 1.46), az = degrees(atan(r.x, -r.z)) - uCursor;
     vec3 paper = albedo * (light * uKeyCol * uLabelLight + uRim * 0.22 * (1.0 - uField) * smoothstep(0.35, 1.0, abs(w.x)));
     paper += f * 1.5 * mix(0.35, 1.0, uField) * uKeyCol * (box(az, -152.0, -112.0, 16.0) * 1.3 + 0.12) + beam(p.y) * (0.5 + albedo);
-    // The edge being printed glows for a moment, like a thermal head.
     paper += uBeam * 1.6 * exp(-abs(uv.y - uPrint) * 90.0) * step(0.004, uPrint) * step(uPrint, 0.996);
     col = mix(col, paper * (1.0 - 0.16 * smoothstep(-0.05, 0.0, e)), cover);
   }
   gl_FragColor = vec4(col * (1.0 - 0.55 * uSeal * exp(-(7.15 - p.y) * 5.0)), 1.0);
 }`;
 
-/** How far the doors travel, as a share of half the picture's width. film.js uses it to turn the header as the light arrives. */
 export const DOOR_SPAN = '1.9';
 
-// Backdrop: a halo behind the tube and a soft shaft of light with slow haze.
 export const backVertex = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }`;
-export const backFragment = /* glsl */`
+export const backFragment = `
 varying vec2 vP; uniform vec3 uBack, uHalo, uRim; uniform float uField, uTime, uAspect, uShaft, uDoor; uniform vec2 uCentre;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -228,7 +217,7 @@ void main(){
   vec2 s = q - vec2(-1.5, 1.7); float along = dot(s, normalize(vec2(0.66, -0.75))), across = abs(dot(s, normalize(vec2(0.75, 0.66))));
   float haze = 0.55 + 0.45 * noise(q * 2.2 + vec2(uTime * 0.05, -uTime * 0.03)) * (0.6 + 0.8 * noise(q * 5.0 - uTime * 0.04));
   c += (uHalo * 0.9 + uRim * 0.05) * uShaft * haze * smoothstep(0.16 + along * 0.26, 0.0, across) * smoothstep(3.6, 0.2, along);
-  if (uDoor > 0.0) { // two tall doors part behind the tube
+  if (uDoor > 0.0) {
     float x = abs(vP.x - uCentre.x), gap = uDoor * ${DOOR_SPAN}, inside = 1.0 - smoothstep(gap - 0.006, gap + 0.006, x), past = max(x - gap, 0.0);
     vec3 leaf = c * 0.9 + vec3(0.95, 0.93, 0.86) * (0.55 * exp(-past * 60.0) + 0.20 * exp(-past * 5.0)) * smoothstep(0.0, 0.12, uDoor);
     c = mix(leaf, vec3(0.9560, 0.9560, 0.9301), inside);
@@ -237,30 +226,28 @@ void main(){
 }`;
 
 export const floorVertex = `varying vec2 vQ; varying vec4 vMirror; uniform mat4 uMirror; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vQ = w.xz; vMirror = uMirror * w; gl_Position = projectionMatrix * viewMatrix * w; }`;
-export const floorFragment = /* glsl */`
+export const floorFragment = `
 varying vec2 vQ; varying vec4 vMirror;
 uniform float uTableR, uField, uFull, uMap, uDoor, uDoorW, uMirrorA; uniform vec3 uHalo, uRim, uBack; uniform vec2 uLean; uniform sampler2D uReflection;
 void main(){
   float r = length(vQ), d = max(r - uTableR + 0.10, 0.0);
-  // Daylight spreads from the opening towards the camera.
   float wide = uDoorW * (1.0 + (vQ.y + 30.0) / 55.0), lit = max(uField, uDoor > 0.0 ? 1.0 - smoothstep(wide - 0.5, wide + 0.9, abs(vQ.x)) : 0.0);
   vec2 dir = normalize(vec2(0.86, -0.50) + uLean * 0.8); float along = dot(vQ / max(r, 1e-3), dir) * 0.5 + 0.5;
   float a = 0.52 * exp(-d * 9.0) + mix(0.10, 0.24, along) * exp(-d * mix(1.5, 0.85, along));
   a *= (1.0 - smoothstep(3.4, 7.0, r)) * mix(1.0, 0.4, uMap);
-  // On the dark sets the floor is black acrylic: it holds the halo, the light focused by the sample, and a true reflection.
   float pool = exp(-r * r * 0.012), s = dot(vQ, vec2(-dir.y, dir.x)), f = dot(vQ, dir);
   float focus = exp(-s * s * 1.7) * smoothstep(uTableR - 0.2, uTableR + 0.6, f) * exp(-(f - uTableR) * 0.32);
   vec3 seen = vec3(0.0);
-  if (uMirrorA > 0.0) { // sharp where it touches, softer the further it falls
+  if (uMirrorA > 0.0) {
     vec2 at = vMirror.xy / vMirror.w; float far = clamp((r - uTableR) / 9.0, 0.0, 1.0), rad = 0.0015 + 0.022 * far;
     for (int i = 0; i < 12; i++) { float q = float(i) + 0.5, t = q * 2.39996, m = sqrt(q / 12.0) * rad; vec4 c = texture2D(uReflection, at + vec2(cos(t), sin(t) * 1.6) * m); seen += min(c.rgb, vec3(2.0)) * c.a; }
     seen *= uMirrorA * mix(0.040, 0.010, far) * smoothstep(1.0, 0.55, far);
   }
   vec3 night = uHalo * pool * 0.85 * (1.0 - a) + seen + vec3(0.55, 0.27, 0.05) * focus * uFull * 0.5;
-  vec3 paper = vec3(0.9560, 0.9560, 0.9301); float open_ = max(lit - uField, 0.0); // only the doors' own light covers what is behind
+  vec3 paper = vec3(0.9560, 0.9560, 0.9301); float open_ = max(lit - uField, 0.0);
   gl_FragColor = vec4(night * (1.0 - lit) + paper * open_ * (1.0 - a) + vec3(0.035, 0.055, 0.045) * a * lit, max(a, open_));
 }`;
-export const tableFragment = /* glsl */`
+export const tableFragment = `
 varying vec2 vQ; uniform vec2 uLean; uniform float uTableR, uFull;
 void main(){
   float r = length(vQ), d = max(r - 1.0, 0.0); vec2 dir = normalize(vec2(0.86, -0.50) + uLean * 0.8);
@@ -271,7 +258,7 @@ void main(){
   gl_FragColor = vec4((vec3(0.02, 0.035, 0.03) * a + glow) * edge, a * edge);
 }`;
 
-export const dustVertex = /* glsl */`
+export const dustVertex = `
 attribute vec3 aSeed; uniform float uTime, uSize; varying float vA;
 void main(){
   vec3 p = position + vec3(sin(uTime * 0.11 + aSeed.x * 6.28), mod(uTime * 0.12 * (0.4 + aSeed.y) + aSeed.z * 16.0, 16.0) - 3.0, cos(uTime * 0.09 + aSeed.y * 6.28));
@@ -281,14 +268,14 @@ void main(){
 export const dustFragment = `varying float vA; uniform vec3 uRim; uniform float uField; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uRim * vA * 0.55 * smoothstep(0.5, 0.1, r) * (1.0 - uField), 1.0); }`;
 
 export const quadVertex = `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-export const presentFragment = /* glsl */`
+export const presentFragment = `
 varying vec2 vUv; uniform sampler2D uMap; uniform float uField, uTime; 
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main(){
   vec2 v = vUv - 0.5; float k = dot(v, v); vec2 shift = v * k * 0.006 * (1.0 - uField);
   vec3 c = vec3(texture2D(uMap, vUv + shift).r, texture2D(uMap, vUv).g, texture2D(uMap, vUv - shift).b);
-  vec3 film = c / (1.0 + max(c - 0.55, 0.0) * 0.8);            // soft shoulder on the dark sets only
-  c = clamp(mix(film * (1.0 - k * 0.95), c, uField), 0.0, 1.0); // paper must stay exactly paper
+  vec3 film = c / (1.0 + max(c - 0.55, 0.0) * 0.8);
+  c = clamp(mix(film * (1.0 - k * 0.95), c, uField), 0.0, 1.0);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float g = hash(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5;
   gl_FragColor = vec4(c + g * mix(0.030, 0.004, uField), 1.0);

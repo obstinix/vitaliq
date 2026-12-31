@@ -6,10 +6,6 @@ namespace Vitaliq\Core;
 
 use DateTimeImmutable;
 
-/**
- * Single source of "now". Tests freeze or advance it to check expiry rules
- * (password reset tokens, rate-limit windows) without sleeping.
- */
 class Clock
 {
     private ?DateTimeImmutable $frozen = null;

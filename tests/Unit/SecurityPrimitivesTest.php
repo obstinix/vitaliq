@@ -73,7 +73,6 @@ final class SecurityPrimitivesTest extends TestCase
         $this->assertSame('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', e('<script>alert("x")</script>'));
         $this->assertSame('O&apos;Brien', e("O'Brien"));
         $this->assertSame('', e(null));
-        // Invalid UTF-8 is replaced rather than producing an empty string.
         $this->assertNotSame('', e("bad \xC3\x28 byte"));
     }
 

@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Synchroniser-token CSRF protection. One token per session, rotated at
- * login/logout. Accepted from the `_token` form field or the
- * `X-CSRF-Token` header (used by fetch requests).
- */
 final class Csrf
 {
     public function __construct(private readonly Session $session)

@@ -14,7 +14,6 @@ use Vitaliq\Validation\Rules;
 
 final class RulesTest extends TestCase
 {
-    /** @return iterable<string,array{string,string,bool}> */
     public static function catalogueCases(): iterable
     {
         $cases = json_decode((string) file_get_contents(VQ_ROOT . '/database/qa/regex-cases.json'), true, 512, JSON_THROW_ON_ERROR);
@@ -23,7 +22,6 @@ final class RulesTest extends TestCase
         }
     }
 
-    /** Every regex case in the STQA catalogue, evaluated exactly as the lab does. */
     #[DataProvider('catalogueCases')]
     public function testCatalogueCase(string $rule, string $input, bool $expected): void
     {

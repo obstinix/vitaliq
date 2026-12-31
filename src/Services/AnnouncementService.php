@@ -38,7 +38,6 @@ final class AnnouncementService
 
     /**
      * @param array<string,mixed> $input
-     * @throws ValidationFailed
      */
     public function create(array $input): int
     {

@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-/* The showcase on GitHub Pages. Build it first: php tools/showcase/build.php */
 const HOME = '/vitaliq/';
 const pretendCard = (page) => page.route('**/film/probe.js', (route) => route.fulfill({ contentType: 'text/javascript', body: "postMessage('Test card')" }));
 const seek = (page, chapter) => page.evaluate((i) => {
@@ -9,7 +8,6 @@ const seek = (page, chapter) => page.evaluate((i) => {
 }, chapter);
 const settled = (page, chapter) => expect.poll(() => page.evaluate(() => window.filmState().t), { timeout: 45_000 }).toBeCloseTo(chapter, 1);
 
-/** Anything that should not happen: script errors, missing files, refusals by the policy, requests to other sites. */
 function listen(page) {
   const faults = [];
   page.on('pageerror', (e) => faults.push(e.message));

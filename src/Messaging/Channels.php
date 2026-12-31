@@ -6,20 +6,9 @@ namespace Vitaliq\Messaging;
 
 use RuntimeException;
 
-/**
- * Outside delivery channels (features 31-33), chosen by configuration:
- *
- *   email     MAIL_DRIVER     none | outbox (local .eml files) | smtp
- *   sms       SMS_DRIVER      none | log (local file) | twilio
- *   whatsapp  WHATSAPP_DRIVER none | log (local file) | twilio
- *
- * "outbox" and "log" never send anything off the server; deliveries made
- * with them are recorded as "simulated". Twilio's Messages API serves both
- * SMS and WhatsApp (From "whatsapp:+..." for WhatsApp).
- */
 final class Channels
 {
-    /** @param array<string,mixed> $config the application config */
+    /** @param array<string,mixed> $config */
     public function __construct(private readonly array $config, private readonly string $storage)
     {
     }
@@ -46,7 +35,6 @@ final class Channels
 
     /**
      * @return array{status:string,ref:?string}
-     * @throws RuntimeException on a provider failure (the caller retries)
      */
     public function send(string $channel, string $recipient, string $subject, string $text): array
     {

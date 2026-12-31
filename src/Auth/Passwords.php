@@ -6,13 +6,8 @@ namespace Vitaliq\Auth;
 
 use Vitaliq\Validation\Rules;
 
-/**
- * Password hashing and policy. Argon2id is used when PHP supports it
- * (it does on the tested Windows and Linux builds), otherwise bcrypt.
- */
 final class Passwords
 {
-    /** Small blocklist of the most common passwords that satisfy the length rule. */
     private const COMMON = [
         'password123', 'password1234', 'password12345', 'qwerty12345', 'qwertyuiop1',
         '1234567890a', 'a1234567890', 'iloveyou123', 'welcome1234', 'admin12345',
@@ -40,7 +35,6 @@ final class Passwords
         return password_needs_rehash($hash, self::algorithm());
     }
 
-    /** Returns an error message, or null when the password is acceptable. */
     public static function policyError(string $password, string $email = ''): ?string
     {
         if (!Rules::matches('required', $password)) {

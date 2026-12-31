@@ -1,5 +1,4 @@
 <?php
-/** Status history timeline. Expects $history; $showActors for staff views. */
 use Vitaliq\Support\Labels;
 
 $showActors = $showActors ?? false;

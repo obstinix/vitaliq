@@ -1,8 +1,3 @@
-/*
- * Rule tester: instant client-side verdict, then the authoritative server
- * verdict from POST /api/qa/evaluate. A mismatch between the two engines is
- * shown explicitly, since it would itself be a defect.
- */
 const { appUrl, checkRule } = window.Vitaliq;
 
 const form = document.querySelector('[data-qa-form]');

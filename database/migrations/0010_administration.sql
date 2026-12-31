@@ -1,6 +1,3 @@
--- Administration (features 39-45). Additive only.
-
--- Staff scheduling (feature 42).
 CREATE TABLE staff_shifts (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -19,7 +16,6 @@ CREATE TABLE staff_shifts (
   CONSTRAINT ck_shifts_order CHECK (ends_at > starts_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Backup register (feature 43). Files live in storage/backups, encrypted.
 CREATE TABLE backups (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   filename VARCHAR(80) NOT NULL,

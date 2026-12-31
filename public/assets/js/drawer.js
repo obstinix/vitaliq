@@ -1,10 +1,3 @@
-/*
- * The menu drawer, shared by the public site and the signed-in app.
- *
- * Without JavaScript the Menu button is a link to the drawer's id and the
- * stylesheet shows the drawer with :target. With it, the drawer grows out of
- * the button that opened it, and behaves as a modal dialog until it closes.
- */
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), [tabindex="0"]';
 
@@ -13,7 +6,6 @@ export function initDrawer(panel) {
   const closer = panel.querySelector('[data-drawer-close]');
   if (!opener || !closer) return null;
   const root = document.documentElement;
-  // The site's drawer opens at every width; the app's becomes a sidebar.
   const desktop = window.matchMedia(panel.dataset.drawerDesktop || 'not all');
   const scrim = document.createElement('div');
   scrim.className = 'drawer-scrim';
@@ -31,7 +23,6 @@ export function initDrawer(panel) {
   opener.setAttribute('aria-controls', panel.id);
   opener.setAttribute('aria-haspopup', 'dialog');
 
-  /** The opener's exact rectangle, as a clip of the panel. The close button is laid over the same place. */
   function buttonClip() {
     const b = opener.getBoundingClientRect(), p = panel.getBoundingClientRect(), edge = (n) => `${n.toFixed(1)}px`;
     if (panel.classList.contains('drawer--site')) {
@@ -42,7 +33,7 @@ export function initDrawer(panel) {
   }
 
   function animate() {
-    if (motion) { motion.reverse(); return; } // opened and closed mid-way: turn round from here
+    if (motion) { motion.reverse(); return; }
     const frames = calm.matches ? [{ opacity: 0 }, { opacity: 1 }]
       : [{ clipPath: buttonClip() }, { clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(panel).borderTopLeftRadius})` }];
     motion = panel.animate(frames, {
@@ -54,7 +45,6 @@ export function initDrawer(panel) {
     };
   }
 
-  /** Everything outside the drawer stops responding, however deep the drawer sits. */
   function silence(on) {
     if (!on) { silenced.forEach((el) => { el.inert = false; }); silenced = []; return; }
     for (let node = panel; node !== document.body; node = node.parentElement) {

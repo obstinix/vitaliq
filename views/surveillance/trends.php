@@ -1,10 +1,6 @@
 <?php
 use Vitaliq\Support\SvgChart;
 
-/*
- * Question: "Is it growing, and how sure are we?"
- * The trend line carries the hue; the projection is dashed with its 95% band.
- */
 $daily = $data['daily'];
 $t = $data['trend'];
 $name = $diseases[$disease] . ($state !== '' ? ' in ' . $states[$state] : '');

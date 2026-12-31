@@ -1,6 +1,3 @@
--- Key/value settings. The demo seeder records 'demo_data_seeded_at' here so
--- public statistics can say plainly that the records are synthetic.
-
 CREATE TABLE app_settings (
   name VARCHAR(60) NOT NULL PRIMARY KEY,
   value VARCHAR(500) NOT NULL,

@@ -9,10 +9,6 @@ use Vitaliq\Auth\Permissions;
 use Vitaliq\Core\App;
 use Vitaliq\Validation\Validator;
 
-/**
- * Role and user permissions (feature 39), facilities and staff assignment
- * (feature 40) and audit analytics (feature 41).
- */
 final class GovernanceService
 {
     public const ROLES = ['lab' => 'Laboratory staff', 'officer' => 'Public-health officer', 'phlebotomist' => 'Phlebotomist', 'qa' => 'QA analyst', 'patient' => 'Patient'];
@@ -22,9 +18,7 @@ final class GovernanceService
     {
     }
 
-    /* ---------------------------------------------------------------- RBAC */
-
-    /** @return array<string,array<string,array{default:bool,effective:bool,override:?bool}>> role => permission => state */
+    /** @return array<string,array<string,array{default:bool,effective:bool,override:?bool}>> */
     public function roleMatrix(): array
     {
         $overrides = [];
@@ -42,7 +36,7 @@ final class GovernanceService
         return $out;
     }
 
-    /** @param array<string,mixed> $input grant[role][perm] = '1' for every box ticked */
+    /** @param array<string,mixed> $input */
     public function saveRoleMatrix(array $input, int $actorId): int
     {
         $grant = is_array($input['grant'] ?? null) ? $input['grant'] : [];
@@ -72,7 +66,7 @@ final class GovernanceService
         return $changes;
     }
 
-    /** @return array<string,?bool> permission => override (null = follows the role) */
+    /** @return array<string,?bool> */
     public function userOverrides(int $userId): array
     {
         $out = array_fill_keys(array_keys(Permissions::ALL), null);
@@ -82,7 +76,7 @@ final class GovernanceService
         return $out;
     }
 
-    /** @param array<string,mixed> $input perm[permission] = 'inherit' | 'grant' | 'deny' */
+    /** @param array<string,mixed> $input */
     public function saveUserOverrides(int $userId, array $input, int $actorId): void
     {
         $user = $this->app->db->one('SELECT id, role FROM users WHERE id = :id', ['id' => $userId]);
@@ -108,8 +102,6 @@ final class GovernanceService
         $this->app->service(AuditLog::class)->record('rbac.user_changed', 'user', $userId, [], $actorId);
         $this->app->permissions()->forget();
     }
-
-    /* ---------------------------------------------------------- facilities */
 
     /** @return list<array<string,mixed>> */
     public function facilities(): array
@@ -178,14 +170,11 @@ final class GovernanceService
         $this->app->service(AuditLog::class)->record($assign ? 'facility.staff_added' : 'facility.staff_removed', 'facility', $facilityId, ['user' => $userId], $actorId);
     }
 
-    /** The single facility a user works at, if exactly one. */
     public function homeFacility(int $userId): ?int
     {
         $ids = array_map('intval', array_column($this->app->db->all('SELECT facility_id FROM user_facilities WHERE user_id = :u', ['u' => $userId]), 'facility_id'));
         return count($ids) === 1 ? $ids[0] : null;
     }
-
-    /* --------------------------------------------------------- audit trail */
 
     /** @return array<string,mixed> */
     public function auditAnalytics(int $days = 30): array
@@ -205,7 +194,6 @@ final class GovernanceService
             'SELECT u.full_name, u.role, COUNT(*) AS n FROM audit_events a JOIN users u ON u.id = a.actor_user_id WHERE a.created_at >= :s GROUP BY u.id ORDER BY n DESC LIMIT 8',
             ['s' => $since]
         );
-        // Unusual activity: many record downloads or exports by one person in a day.
         $unusual = $db->all(
             "SELECT u.full_name, u.role, DATE(a.created_at) AS d, COUNT(*) AS n FROM audit_events a JOIN users u ON u.id = a.actor_user_id
               WHERE a.created_at >= :s AND a.action IN ('document.downloaded', 'surveillance.report_exported', 'report.exported', 'backup.downloaded')

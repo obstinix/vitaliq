@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Auth;
 
-/**
- * RFC 6238 time-based one-time passwords (HMAC-SHA1, 6 digits, 30 s),
- * compatible with common authenticator apps. Base32 secrets per RFC 4648.
- */
 final class Totp
 {
     public const PERIOD = 30;
@@ -65,10 +61,6 @@ final class Totp
         return intdiv($timestamp, self::PERIOD);
     }
 
-    /**
-     * Check a code within one step either side of now, never accepting a step
-     * at or before $lastUsedStep. Returns the matching step or null.
-     */
     public static function verify(string $secret, string $code, int $timestamp, ?int $lastUsedStep = null): ?int
     {
         $code = (string) preg_replace('/\s+/', '', $code);

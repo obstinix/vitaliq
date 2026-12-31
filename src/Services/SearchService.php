@@ -7,10 +7,6 @@ namespace Vitaliq\Services;
 use Vitaliq\Core\App;
 use Vitaliq\Core\Database;
 
-/**
- * Global search (feature 45), scoped by role: each person searches only
- * what their role can already open. At most 8 results per group.
- */
 final class SearchService
 {
     private const LIMIT = 8;

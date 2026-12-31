@@ -1,13 +1,3 @@
-/*
- * Client/server validation consistency.
- *
- *   node --test tests/js/
- *
- * Runs every STQA catalogue input and every documented rule example through
- * the browser validation module (public/assets/js/validation.js) and compares
- * the verdict with PHP's Rules::check(), exported by bin/export-rules.php.
- * Requires `php` on PATH (or the PHP_BINARY environment variable).
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

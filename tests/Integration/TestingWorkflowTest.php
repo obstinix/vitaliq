@@ -36,7 +36,6 @@ final class TestingWorkflowTest extends DatabaseTestCase
         $patient = $this->db->one('SELECT * FROM patients WHERE id = :id', ['id' => $req['patient_id']]);
         $this->assertNull($patient['user_id']);
         $this->assertSame('9876543210', $patient['mobile'], 'Mobile stored in canonical form');
-        // (ORDER BY on an ENUM sorts by declaration order, so sort here instead.)
         $symptoms = array_column($this->db->all('SELECT symptom FROM test_request_symptoms WHERE request_id = :id', ['id' => $result['id']]), 'symptom');
         sort($symptoms);
         $this->assertSame(['cough', 'fever'], $symptoms);
@@ -61,7 +60,6 @@ final class TestingWorkflowTest extends DatabaseTestCase
             $this->assertStringNotContainsString($first['reference'], $e->errors['test_type'], 'Guests must not learn existing references');
         }
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM test_requests'));
-        // A different test type is allowed, and reuses the same guest patient record.
         $this->testing()->submitGuest($this->guestInput(['test_type' => 'rapid_antigen']), 't3');
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM patients'));
     }
@@ -201,7 +199,7 @@ final class TestingWorkflowTest extends DatabaseTestCase
         $this->assertSame('assigned', $this->requestStatus($id));
 
         $this->expectException(WorkflowException::class);
-        $this->testing()->assign($id, $b, $admin); // already assigned to B
+        $this->testing()->assign($id, $b, $admin);
     }
 
     public function testInactivePhlebotomistCannotBeAssigned(): void

@@ -1,13 +1,9 @@
--- Patient platform (features 1-10). Additive only.
-
--- Family profiles: a patients row managed by an account holder (feature 3).
 ALTER TABLE patients
   ADD COLUMN managed_by_user_id INT UNSIGNED NULL AFTER user_id,
   ADD COLUMN relationship ENUM('self','spouse','child','parent','sibling','grandparent','other') NULL AFTER managed_by_user_id,
   ADD KEY ix_patients_managed (managed_by_user_id),
   ADD CONSTRAINT fk_patients_manager FOREIGN KEY (managed_by_user_id) REFERENCES users (id) ON DELETE SET NULL;
 
--- Health passport (feature 2): the patient's own summary record.
 CREATE TABLE health_profiles (
   patient_id INT UNSIGNED NOT NULL PRIMARY KEY,
   blood_group ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-','unknown') NOT NULL DEFAULT 'unknown',
@@ -35,7 +31,6 @@ CREATE TABLE immunisations (
   CONSTRAINT fk_immunisations_patient FOREIGN KEY (patient_id) REFERENCES patients (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Appointments and calendar (features 4-5).
 CREATE TABLE appointments (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   patient_id INT UNSIGNED NOT NULL,
@@ -60,7 +55,6 @@ CREATE TABLE appointments (
   CONSTRAINT ck_appointments_duration CHECK (duration_min BETWEEN 5 AND 240)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- QR health ID (feature 6). Only a SHA-256 hash of each token is stored.
 CREATE TABLE health_id_tokens (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   patient_id INT UNSIGNED NOT NULL,
@@ -78,8 +72,6 @@ CREATE TABLE health_id_tokens (
   CONSTRAINT fk_healthid_user FOREIGN KEY (created_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Encrypted document vault (feature 7). Files live in storage/vault,
--- encrypted with XSalsa20-Poly1305; the database holds only metadata.
 CREATE TABLE patient_documents (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   patient_id INT UNSIGNED NOT NULL,
@@ -99,7 +91,6 @@ CREATE TABLE patient_documents (
   CONSTRAINT fk_documents_user FOREIGN KEY (uploaded_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Emergency contacts (feature 8).
 CREATE TABLE emergency_contacts (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   patient_id INT UNSIGNED NOT NULL,
@@ -112,7 +103,6 @@ CREATE TABLE emergency_contacts (
   CONSTRAINT fk_contacts_patient FOREIGN KEY (patient_id) REFERENCES patients (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Feedback (feature 10).
 CREATE TABLE patient_feedback (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NULL,

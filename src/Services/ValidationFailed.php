@@ -6,7 +6,6 @@ namespace Vitaliq\Services;
 
 use RuntimeException;
 
-/** Carries per-field messages from a service back to the form. */
 final class ValidationFailed extends RuntimeException
 {
     /** @param array<string,string> $errors */

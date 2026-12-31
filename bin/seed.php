@@ -2,16 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Load synthetic demonstration data into the database configured in .env.
- *
- *   php bin/seed.php
- *
- * Refuses to run when APP_ENV=production or when demo data already exists.
- * Demo account passwords are generated randomly for this install and printed
- * once; they are not stored anywhere except as Argon2id hashes.
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

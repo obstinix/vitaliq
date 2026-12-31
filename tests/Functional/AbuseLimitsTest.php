@@ -8,14 +8,8 @@ use Vitaliq\Controllers\AuthController;
 use Vitaliq\Controllers\GuestTestController;
 use Vitaliq\Tests\HttpTestCase;
 
-/**
- * Regression tests for the audit of 23 Oct 2026: registration and anonymous
- * test requests previously had no rate limit, so they could be scripted to
- * create spam or to probe which emails and mobile numbers are registered.
- */
 final class AbuseLimitsTest extends HttpTestCase
 {
-    /** @return array<string,string> */
     private function registration(int $i): array
     {
         return [
@@ -49,7 +43,6 @@ final class AbuseLimitsTest extends HttpTestCase
         $this->createPatient('taken@example.com');
         $this->get('/register');
         for ($i = 0; $i < AuthController::REGISTER_MAX_PER_IP; $i++) {
-            // Probing whether an email is registered.
             $this->assertSame(422, $this->post('/register', ['email' => 'taken@example.com'] + $this->registration($i))->status);
         }
         $this->assertSame(429, $this->post('/register', $this->registration(50))->status);
@@ -64,7 +57,6 @@ final class AbuseLimitsTest extends HttpTestCase
 
         for ($i = 1; $i < GuestTestController::SUBMIT_MAX_PER_IP; $i++) {
             $form = $this->get('/test/new');
-            // Invalid submissions still count.
             $this->assertSame(422, $this->post('/test/new', ['form_token' => $this->hiddenField($form, 'form_token')])->status);
         }
         $form = $this->get('/test/new');
@@ -72,7 +64,6 @@ final class AbuseLimitsTest extends HttpTestCase
         $this->assertSame(429, $blocked->status);
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM test_requests'));
 
-        // A double-click replay of an already-accepted form is not blocked.
         $replay = $this->post('/test/new', $this->guestInput() + ['form_token' => $firstToken]);
         $this->assertSame($created->header('Location'), $replay->header('Location'));
     }

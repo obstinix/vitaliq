@@ -28,7 +28,6 @@ final class Response
         ]);
     }
 
-    /** A file download. The name is reduced to safe characters for the header. */
     public static function download(string $bytes, string $mime, string $filename, bool $inline = false): self
     {
         $safe = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '_', $filename), '_') ?: 'download';

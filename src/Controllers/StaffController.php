@@ -10,10 +10,6 @@ use Vitaliq\Services\TestingService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
-/**
- * Phlebotomist portal: only collections currently assigned to the
- * signed-in phlebotomist are visible or actionable.
- */
 final class StaffController extends Controller
 {
     public function tasks(Request $request): Response

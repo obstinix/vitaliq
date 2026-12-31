@@ -1,4 +1,3 @@
-// The printed label. The barcode is a real Code 128 (set B) of the reference.
 export const REFERENCE = 'VQ-261010-7K3MP';
 const WIDTHS = ('212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122'
   + '123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123'
@@ -13,7 +12,6 @@ const code128 = (text) => {
 };
 export const LABEL = { half: 0.93, y0: 0.72, y1: 4.72, corner: 0.09 };
 
-/** The logo, drawn from the header's own SVG so there is only one drawing of it. */
 function drawMark(c, x, y, size, colour) {
   const svg = document.querySelector('.logo svg'); if (!svg) return;
   c.save(); c.translate(x, y); c.scale(size / 32, size / 32); c.strokeStyle = c.fillStyle = colour; c.lineCap = c.lineJoin = 'round';

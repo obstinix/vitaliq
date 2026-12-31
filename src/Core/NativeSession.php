@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Core;
 
-/**
- * Session bound to PHP's native session handler with hardened cookie settings.
- */
 final class NativeSession extends Session
 {
     /** @param array{name:string,idle_minutes:int,secure:string} $config */

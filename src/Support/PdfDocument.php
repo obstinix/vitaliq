@@ -4,20 +4,13 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * A minimal PDF 1.4 writer for tabular reports (feature 29): A4 pages,
- * the standard Helvetica fonts (no embedding), headings, wrapped
- * paragraphs, ruled tables with right-aligned number columns, simple
- * column charts and automatic page breaks. Text is converted to
- * Windows-1252; characters outside it print as "?".
- */
 final class PdfDocument
 {
     private const W = 595.28;
     private const H = 841.89;
     private const MARGIN = 48.0;
 
-    /** @var list<string> page content streams */
+    /** @var list<string> */
     private array $pages = [];
     private string $current = '';
     private float $y;
@@ -61,7 +54,6 @@ final class PdfDocument
         return strtr($enc, ['\\' => '\\\\', '(' => '\\(', ')' => '\\)', "\r" => '', "\n" => ' ']);
     }
 
-    /** Approximate Helvetica width (average glyph 0.5 em, digits 0.556 em). */
     private static function width(string $text, float $size): float
     {
         return mb_strlen($text) * $size * 0.52;
@@ -116,8 +108,8 @@ final class PdfDocument
     /**
      * @param list<string> $headers
      * @param list<list<string>> $rows
-     * @param list<float> $widths fractions of the text width, summing to 1
-     * @param list<int> $right indexes of right-aligned (numeric) columns
+     * @param list<float> $widths
+     * @param list<int> $right
      */
     public function table(array $headers, array $rows, array $widths, array $right = []): self
     {
@@ -154,8 +146,6 @@ final class PdfDocument
     }
 
     /**
-     * A column chart, one value per label, with a baseline and the maximum labelled.
-     *
      * @param list<array{label:string,value:float|int}> $data
      */
     public function columns(array $data, string $caption, float $height = 110): self

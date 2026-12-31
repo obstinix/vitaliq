@@ -11,7 +11,6 @@ use Vitaliq\Services\BroadcastService;
 use Vitaliq\Services\DeliveryService;
 use Vitaliq\Services\ValidationFailed;
 
-/** Broadcast messages and the outside-delivery queue (features 31-37). */
 final class AdminBroadcastController extends Controller
 {
     /**

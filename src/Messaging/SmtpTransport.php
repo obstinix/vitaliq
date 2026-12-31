@@ -6,10 +6,6 @@ namespace Vitaliq\Messaging;
 
 use RuntimeException;
 
-/**
- * Plain-text email over SMTP with STARTTLS or implicit TLS and AUTH LOGIN
- * (feature 31). Certificates are verified. Used when MAIL_DRIVER=smtp.
- */
 final class SmtpTransport
 {
     /** @var resource|null */
@@ -22,7 +18,6 @@ final class SmtpTransport
     {
     }
 
-    /** Build the message. Header injection is impossible: CR and LF are removed from header values. */
     public static function message(string $from, string $to, string $subject, string $text, string $messageId): string
     {
         $h = static fn (string $v): string => str_replace(["\r", "\n"], '', $v);
@@ -38,7 +33,7 @@ final class SmtpTransport
             . rtrim(chunk_split(base64_encode($body), 76, "\r\n")) . "\r\n";
     }
 
-    /** @return string the server's queue reference, when given */
+    /** @return string */
     public function send(string $to, string $subject, string $text): string
     {
         $c = $this->config;

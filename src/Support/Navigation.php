@@ -6,18 +6,9 @@ namespace Vitaliq\Support;
 
 use Vitaliq\Core\Router;
 
-/**
- * Role-aware sidebar. Each role has groups of links; a link is shown only
- * when a GET route exists for it and the user holds its permission, so the
- * navigation never points at a page the user cannot open. No icon is used
- * twice in the same menu.
- */
 final class Navigation
 {
     /**
-     * The public site's menu: the masthead, the drawer and the footer all
-     * read it, so a page offered on a desktop is never missing on a phone.
-     *
      * @var array<string,list<array{0:string,1:string,2:string}>>
      */
     public const PUBLIC = [
@@ -45,8 +36,6 @@ final class Navigation
     ];
 
     /**
-     * Groups per role: heading => list of [path, label, icon, permission|null].
-     *
      * @var array<string,array<string,list<array{0:string,1:string,2:string,3?:string}>>>
      */
     private const MENUS = [
@@ -157,7 +146,7 @@ final class Navigation
     ];
 
     /**
-     * @param callable(string):bool|null $can permission check; null allows every link
+     * @param callable(string):bool|null $can
      * @return array<string,list<array{href:string,label:string,icon:string}>>
      */
     public static function for(string $role, Router $router, ?callable $can = null, string $path = '/'): array
@@ -166,7 +155,6 @@ final class Navigation
         if ($role === 'admin' && str_starts_with($path, '/qa')) {
             $menus = self::MENUS['qa'] + ['Operations' => [['/admin', 'Back to operations', 'exit']]];
         }
-        // An administrator inside another environment sees that environment's menu.
         foreach (['/lab' => 'lab', '/surveillance' => 'officer'] as $prefix => $menu) {
             if ($role === 'admin' && ($path === $prefix || str_starts_with($path, $prefix . '/'))) {
                 $menus = array_map(static fn (array $links): array => array_values(array_filter($links, static fn (array $l): bool => str_starts_with($l[0], $prefix))), self::MENUS[$menu])
@@ -198,9 +186,6 @@ final class Navigation
     }
 
     /**
-     * The longest matching prefix wins, so /patient/requests/12 highlights
-     * "Tests and results".
-     *
      * @param array<string,list<array{href:string,label:string,icon:string}>> $sections
      */
     public static function active(array $sections, string $path): string

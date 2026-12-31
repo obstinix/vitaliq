@@ -58,7 +58,7 @@ final class PhlebotomistService
         );
     }
 
-    /** @return array<int,string> id => label, active only */
+    /** @return array<int,string> */
     public function activeOptions(): array
     {
         $rows = $this->app->db->all(
@@ -74,7 +74,7 @@ final class PhlebotomistService
         return $out;
     }
 
-    /** @return array<int,string> phlebotomists without a portal login */
+    /** @return array<int,string> */
     public function unlinkedOptions(): array
     {
         $rows = $this->app->db->all(
@@ -90,7 +90,6 @@ final class PhlebotomistService
     /**
      * @param array<string,mixed> $input
      * @return array<string,mixed>
-     * @throws ValidationFailed
      */
     private function validate(array $input, ?int $id): array
     {
@@ -185,9 +184,6 @@ final class PhlebotomistService
     }
 
     /**
-     * Hard-delete when the record has never been used; otherwise soft-delete
-     * so testing history keeps its references.
-     *
      * @return 'deleted'|'archived'
      */
     public function delete(int $id): string

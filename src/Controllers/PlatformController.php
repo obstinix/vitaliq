@@ -12,10 +12,6 @@ use Vitaliq\Services\ReportVerificationService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
-/**
- * Public report verification (56), the offline portal files (58), the
- * developer page, and the admin screens for alert rules (55) and API keys (60).
- */
 final class PlatformController extends Controller
 {
     public function verifyForm(Request $request): Response
@@ -47,12 +43,9 @@ final class PlatformController extends Controller
         return $this->view('public/developers', ['title' => 'Developers', 'scopes' => ApiKeyService::SCOPES]);
     }
 
-    /* ------------------------------------------------------------- offline */
-
     public function serviceWorker(Request $request): Response
     {
         $js = (string) file_get_contents(VQ_ROOT . '/public/assets/js/sw.js');
-        // Any changed script or style starts a new cache, so pages never mix old and new files.
         $changed = [0];
         foreach (['js/*.js', 'js/film/*.js', 'css/*.css'] as $files) {
             foreach (glob(VQ_ROOT . '/public/assets/' . $files) ?: [] as $file) {
@@ -81,8 +74,6 @@ final class PlatformController extends Controller
     {
         return $this->view('public/offline', ['title' => 'You are offline']);
     }
-
-    /* ---------------------------------------------------------- alert rules */
 
     /**
      * @param array<string,string> $errors
@@ -120,8 +111,6 @@ final class PlatformController extends Controller
         return $this->redirect('/admin/alert-rules');
     }
 
-    /* ------------------------------------------------------------- API keys */
-
     /**
      * @param array<string,string> $errors
      * @param array<string,mixed> $old
@@ -142,7 +131,6 @@ final class PlatformController extends Controller
         } catch (ValidationFailed $e) {
             return $this->apiKeys($request, $e->errors, $request->body, null, 422);
         }
-        // Shown once; only the hash is kept.
         return $this->apiKeys($request, [], [], $issued);
     }
 

@@ -2,16 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Add synthetic demonstration data for the platform features (facilities,
- * laboratory, appointments, surveillance) on top of the base demo data.
- *
- *   php bin/seed-platform.php
- *
- * Refuses to run when APP_ENV=production or when it has already run.
- * New demo passwords are generated and printed once.
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\App;

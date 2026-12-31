@@ -11,10 +11,6 @@ use Vitaliq\Services\TestingService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Validation\Rules;
 
-/**
- * New patients request a test without an account, then track it with
- * reference + mobile number + date of birth.
- */
 final class GuestTestController extends Controller
 {
     public const TRACK_MAX_PER_IP = 10;
@@ -51,14 +47,10 @@ final class GuestTestController extends Controller
         $testing = $this->app->service(TestingService::class);
         $token = $request->input('form_token');
 
-        // A repeated submission of the same form (double click, refresh after
-        // a slow response) returns the request that was already created.
         if ($token !== '' && ($existing = $testing->findByIdempotencyKey($token)) !== null
             && in_array($existing['reference'], (array) $this->app->session()->get('guest_refs', []), true)) {
             return $this->redirect('/test/confirmation/' . $existing['reference']);
         }
-        // Anonymous submissions are limited per connection to stop scripted
-        // request spam (a resubmission of the same form is handled above).
         if (!$this->app->rateLimiter()->hit('guest-test-ip:' . $this->app->ipHash(), self::SUBMIT_MAX_PER_IP, 3600)) {
             $this->flash('error', 'Too many requests have been submitted from this connection. Please try again in an hour, or sign in.');
             return $this->renderForm([], $request->body, 429);
@@ -81,7 +73,6 @@ final class GuestTestController extends Controller
     public function confirmation(Request $request, string $ref): Response
     {
         $ref = Rules::normalise('reference', $ref);
-        // Only the browser session that submitted the request can view this page.
         if (!in_array($ref, (array) $this->app->session()->get('guest_refs', []), true)) {
             $this->notFound();
         }

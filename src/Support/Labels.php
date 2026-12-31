@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Human-readable labels for database enum values. Keeping them here means
- * validation whitelists and UI copy cannot drift apart.
- */
 final class Labels
 {
     public const TEST_TYPES = [
@@ -79,7 +75,6 @@ final class Labels
         'rejected' => 'Rejected',
     ];
 
-    /** One-line explanation shown to patients beside each status. */
     public const STATUS_HELP = [
         'submitted' => 'We have your request and will assign a phlebotomist.',
         'assigned' => 'A phlebotomist has been scheduled to collect your sample.',

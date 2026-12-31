@@ -28,15 +28,12 @@ final class UserJourneysTest extends HttpTestCase
         $this->assertSame(200, $confirmation->status);
         $this->assertStringContainsString($reference, $confirmation->body);
 
-        // Double click / refresh: the same form token is submitted again.
         $again = $this->post('/test/new', $input);
         $this->assertSame($location, $again->header('Location'));
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM test_requests'));
 
-        // Another browser cannot open the confirmation page...
         $this->newBrowser();
         $this->assertSame(404, $this->get('/test/confirmation/' . $reference)->status);
-        // ...and needs all three details to track it.
         $this->assertRedirectsTo('/track', $this->get('/track/' . $reference));
         $this->get('/track');
         $wrong = $this->post('/track', ['reference' => strtolower($reference), 'mobile' => '9876543210', 'date_of_birth' => '1990-01-01']);

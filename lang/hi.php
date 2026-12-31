@@ -1,9 +1,6 @@
 <?php
 
-// Hindi interface strings. Keys are the English text. Reviewed for meaning,
-// but a native-speaker review before production use is recommended.
 return [
-    // Shell
     'Skip to content' => 'मुख्य सामग्री पर जाएँ',
     'Menu' => 'मेनू',
     'Close menu' => 'मेनू बंद करें',
@@ -22,14 +19,12 @@ return [
     'Account' => 'खाता',
     'Vitaliq health network' => 'विटालिक स्वास्थ्य नेटवर्क',
     'Language' => 'भाषा',
-    // Roles
     'Patient' => 'मरीज़',
     'Phlebotomist' => 'फ़्लेबोटोमिस्ट',
     'Administrator' => 'प्रशासक',
     'QA analyst' => 'गुणवत्ता विश्लेषक',
     'Laboratory staff' => 'प्रयोगशाला कर्मचारी',
     'Public-health officer' => 'जन-स्वास्थ्य अधिकारी',
-    // Patient navigation
     'Your care' => 'आपकी देखभाल',
     'Your records' => 'आपके रिकॉर्ड',
     'Overview' => 'सारांश',
@@ -46,7 +41,6 @@ return [
     'Medicine checker' => 'दवा जाँच',
     'Link a request' => 'अनुरोध जोड़ें',
     'Feedback' => 'प्रतिक्रिया',
-    // Staff navigation
     'Field work' => 'फ़ील्ड कार्य',
     'Your collections' => 'आपके नमूना संग्रह',
     'Your shifts' => 'आपकी शिफ़्ट',
@@ -93,7 +87,6 @@ return [
     'Data retention' => 'डेटा प्रतिधारण',
     'STQA lab' => 'STQA प्रयोगशाला',
     'Back to operations' => 'संचालन पर वापस',
-    // Patient dashboard
     'Your health' => 'आपका स्वास्थ्य',
     'Book an appointment' => 'अपॉइंटमेंट बुक करें',
     'Request a test' => 'जाँच का अनुरोध करें',
@@ -127,7 +120,6 @@ return [
     'next appointment {when}' => 'अगला अपॉइंटमेंट {when}',
     'Tested before you registered?' => 'पंजीकरण से पहले जाँच करवाई थी?',
     'Link that request' => 'वह अनुरोध जोड़ें',
-    // Preferences
     'Interface' => 'इंटरफ़ेस',
     'Accessibility mode' => 'सुगम्यता मोड',
     'Larger text, stronger outlines and underlined links on every page.' => 'हर पृष्ठ पर बड़ा पाठ, गहरी रूपरेखा और रेखांकित लिंक।',
@@ -143,14 +135,12 @@ return [
     'Announcements from the team' => 'टीम की घोषणाएँ',
     'Security notices about your account' => 'आपके खाते की सुरक्षा सूचनाएँ',
     'Preferences saved.' => 'प्राथमिकताएँ सहेजी गईं।',
-    // Public masthead
     'COVID-19' => 'कोविड-19',
     'Symptoms' => 'लक्षण',
     'Statistics' => 'आँकड़े',
     'Track a test' => 'जाँच की स्थिति देखें',
     'Sign in' => 'साइन इन',
     'Your dashboard' => 'आपका डैशबोर्ड',
-    // Menu, drawer and footer, added December 2026. Not yet reviewed by a native speaker.
     'Main' => 'मुख्य',
     'Platform' => 'प्लेटफ़ॉर्म',
     'Health information' => 'स्वास्थ्य जानकारी',
@@ -180,7 +170,6 @@ return [
     'Questions from readers' => 'पाठकों के प्रश्न',
     'About tests' => 'जाँचों के बारे में',
     'Environment' => 'कार्यक्षेत्र',
-    // The homepage's film and new bar, added December 2026. Not yet reviewed by a native speaker.
     'Submitted' => 'अनुरोध मिला',
     'Phlebotomist assigned' => 'फ़्लेबोटोमिस्ट नियुक्त',
     'Sample collected' => 'नमूना लिया गया',

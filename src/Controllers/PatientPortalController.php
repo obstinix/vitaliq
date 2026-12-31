@@ -16,12 +16,6 @@ use Vitaliq\Services\TestingService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
-/**
- * Patient platform pages (features 2-10). The profile being worked on comes
- * from ?for= (or the posted profile_id) and is always resolved through
- * PatientPlatformService::profile(), which 404s on a profile the signed-in
- * holder neither owns nor manages.
- */
 final class PatientPortalController extends Controller
 {
     private function platform(): PatientPlatformService
@@ -56,8 +50,6 @@ final class PatientPortalController extends Controller
         ], $status, 'app');
     }
 
-    /* -------------------------------------------------------------- family */
-
     public function family(Request $request): Response
     {
         return $this->screen('patient/family', 'Family profiles', $this->platform()->profile($this->userId()), [
@@ -90,8 +82,6 @@ final class PatientPortalController extends Controller
         }
         return $this->redirect('/patient/family');
     }
-
-    /* ------------------------------------------------------------ passport */
 
     /**
      * @param array<string,string> $errors
@@ -142,8 +132,6 @@ final class PatientPortalController extends Controller
         return $this->toProfile('/patient/passport', $profile);
     }
 
-    /* ------------------------------------------------------------ contacts */
-
     /**
      * @param array<string,string> $errors
      * @param array<string,mixed> $old
@@ -186,8 +174,6 @@ final class PatientPortalController extends Controller
         $this->flash('success', 'Emergency contact removed.');
         return $this->toProfile('/patient/contacts', $profile);
     }
-
-    /* -------------------------------------------------------- appointments */
 
     public function appointments(Request $request): Response
     {
@@ -274,8 +260,6 @@ final class PatientPortalController extends Controller
         return $this->redirect('/patient/appointments/' . (int) $id);
     }
 
-    /* ----------------------------------------------------------- health ID */
-
     /**
      * @param array<string,string> $errors
      * @param array{id:int,token:string,url:string}|null $issued
@@ -300,7 +284,6 @@ final class PatientPortalController extends Controller
         } catch (ValidationFailed $e) {
             return $this->healthId($request, $e->errors, null, 422);
         }
-        // Shown once: the plain token is not stored.
         return $this->healthId($request, [], $issued);
     }
 
@@ -313,8 +296,6 @@ final class PatientPortalController extends Controller
         $this->flash('success', 'Health ID revoked. Its QR code no longer opens anything.');
         return $this->toProfile('/patient/health-id', $profile);
     }
-
-    /* ----------------------------------------------------------- documents */
 
     /**
      * @param array<string,string> $errors
@@ -363,8 +344,6 @@ final class PatientPortalController extends Controller
         return $this->toProfile('/patient/documents', $profile);
     }
 
-    /* ------------------------------------------------------------ timeline */
-
     public function timeline(Request $request): Response
     {
         $profile = $this->current($request);
@@ -372,8 +351,6 @@ final class PatientPortalController extends Controller
             'events' => $this->platform()->timeline((int) $profile['id']),
         ]);
     }
-
-    /* --------------------------------------------------------- lab results */
 
     public function labResult(Request $request, string $id): Response
     {
@@ -385,8 +362,6 @@ final class PatientPortalController extends Controller
         $order['items'] = array_values(array_filter($order['items'], static fn ($i) => $i['status'] === 'verified'));
         return $this->screen('patient/lab-result', 'Lab results ' . $order['order_no'], $this->platform()->profile($this->userId()), ['order' => $order, 'verify' => $this->verification('lab_order', (int) $order['id'])]);
     }
-
-    /* ------------------------------------------------------------ feedback */
 
     /**
      * @param array<string,string> $errors

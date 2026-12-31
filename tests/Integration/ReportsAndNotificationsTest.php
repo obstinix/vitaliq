@@ -12,7 +12,6 @@ use Vitaliq\Tests\DatabaseTestCase;
 
 final class ReportsAndNotificationsTest extends DatabaseTestCase
 {
-    /** Three guest requests on 1, 5 and 9 October. */
     private function seedRequests(): void
     {
         $testing = $this->app->service(TestingService::class);

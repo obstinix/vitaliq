@@ -6,16 +6,8 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Configurable alert rules (feature 55). Workflow code raises events; every
- * active rule for that event whose match value fits sends an in-app
- * notification to a role or a person (outside channels follow each
- * person's preferences). Built-in alerts (critical results to the orderer,
- * outbreak alerts to officers) still go out regardless of rules.
- */
 final class AlertEngine
 {
-    /** event => [label, what match_value means] */
     public const EVENTS = [
         'lab.result_flagged' => ['A verified lab result is outside its range', 'flag: low, high, critical_low, critical_high, abnormal'],
         'lab.sample_rejected' => ['A lab sample is rejected', 'rejection reason, e.g. haemolysed'],
@@ -31,9 +23,7 @@ final class AlertEngine
     }
 
     /**
-     * Raise an event. Returns the number of rules that fired.
-     *
-     * @param array<string,string> $match values the rule's match_value may equal (e.g. ['flag' => 'critical_high', 'test' => 'HB'])
+     * @param array<string,string> $match
      */
     public function raise(string $event, array $match, string $summary, ?string $link = null): int
     {

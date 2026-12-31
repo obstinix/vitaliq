@@ -1,9 +1,6 @@
 <?php
 
-// Marathi interface strings. Keys are the English text. Reviewed for meaning,
-// but a native-speaker review before production use is recommended.
 return [
-    // Shell
     'Skip to content' => 'मुख्य मजकुराकडे जा',
     'Menu' => 'मेनू',
     'Close menu' => 'मेनू बंद करा',
@@ -22,14 +19,12 @@ return [
     'Account' => 'खाते',
     'Vitaliq health network' => 'विटालिक आरोग्य नेटवर्क',
     'Language' => 'भाषा',
-    // Roles
     'Patient' => 'रुग्ण',
     'Phlebotomist' => 'फ्लेबोटोमिस्ट',
     'Administrator' => 'प्रशासक',
     'QA analyst' => 'गुणवत्ता विश्लेषक',
     'Laboratory staff' => 'प्रयोगशाळा कर्मचारी',
     'Public-health officer' => 'सार्वजनिक आरोग्य अधिकारी',
-    // Patient navigation
     'Your care' => 'तुमची काळजी',
     'Your records' => 'तुमच्या नोंदी',
     'Overview' => 'आढावा',
@@ -46,7 +41,6 @@ return [
     'Medicine checker' => 'औषध तपासणी',
     'Link a request' => 'विनंती जोडा',
     'Feedback' => 'अभिप्राय',
-    // Staff navigation
     'Field work' => 'क्षेत्रीय काम',
     'Your collections' => 'तुमचे नमुना संकलन',
     'Your shifts' => 'तुमच्या पाळ्या',
@@ -93,7 +87,6 @@ return [
     'Data retention' => 'डेटा जतन',
     'STQA lab' => 'STQA प्रयोगशाळा',
     'Back to operations' => 'कामकाजाकडे परत',
-    // Patient dashboard
     'Your health' => 'तुमचे आरोग्य',
     'Book an appointment' => 'भेट नोंदवा',
     'Request a test' => 'चाचणीची विनंती करा',
@@ -127,7 +120,6 @@ return [
     'next appointment {when}' => 'पुढील भेट {when}',
     'Tested before you registered?' => 'नोंदणीपूर्वी चाचणी केली होती?',
     'Link that request' => 'ती विनंती जोडा',
-    // Preferences
     'Interface' => 'इंटरफेस',
     'Accessibility mode' => 'सुलभता मोड',
     'Larger text, stronger outlines and underlined links on every page.' => 'प्रत्येक पानावर मोठा मजकूर, ठळक रेषा आणि अधोरेखित दुवे.',
@@ -143,14 +135,12 @@ return [
     'Announcements from the team' => 'टीमच्या घोषणा',
     'Security notices about your account' => 'तुमच्या खात्याच्या सुरक्षा सूचना',
     'Preferences saved.' => 'प्राधान्ये जतन झाली.',
-    // Public masthead
     'COVID-19' => 'कोविड-१९',
     'Symptoms' => 'लक्षणे',
     'Statistics' => 'आकडेवारी',
     'Track a test' => 'चाचणीची स्थिती पहा',
     'Sign in' => 'साइन इन',
     'Your dashboard' => 'तुमचा डॅशबोर्ड',
-    // Menu, drawer and footer, added December 2026. Not yet reviewed by a native speaker.
     'Main' => 'मुख्य',
     'Platform' => 'प्लॅटफॉर्म',
     'Health information' => 'आरोग्य माहिती',
@@ -180,7 +170,6 @@ return [
     'Updates and where they came from' => 'अपडेट आणि त्यांचे स्रोत',
     'Questions from readers' => 'वाचकांचे प्रश्न',
     'Environment' => 'कार्यक्षेत्र',
-    // The homepage's film and new bar, added December 2026. Not yet reviewed by a native speaker.
     'Submitted' => 'विनंती मिळाली',
     'Phlebotomist assigned' => 'फ्लेबोटोमिस्ट नियुक्त',
     'Sample collected' => 'नमुना घेतला',

@@ -1,6 +1,3 @@
--- Vitaliq core schema (MariaDB 10.6+ / MySQL 8.0+)
--- Applied by: php bin/migrate.php
-
 CREATE TABLE states (
   code CHAR(2) NOT NULL PRIMARY KEY,
   name VARCHAR(60) NOT NULL,
@@ -25,8 +22,6 @@ CREATE TABLE users (
   KEY ix_users_role_active (role, is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Clinical/demographic record. Guests (new patients without an account)
--- have user_id NULL; registered patients have exactly one row.
 CREATE TABLE patients (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NULL,
@@ -110,8 +105,6 @@ CREATE TABLE test_request_symptoms (
   CONSTRAINT fk_symptoms_request FOREIGN KEY (request_id) REFERENCES test_requests (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- is_current is 1 for the active assignment and NULL otherwise, so the
--- unique key allows many historical rows but only one current row.
 CREATE TABLE test_assignments (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   request_id INT UNSIGNED NOT NULL,
@@ -221,7 +214,6 @@ CREATE TABLE comments (
   CONSTRAINT fk_comments_moderator FOREIGN KEY (moderated_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Only a SHA-256 hash of each token is stored.
 CREATE TABLE password_tokens (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -255,8 +247,6 @@ CREATE TABLE rate_limits (
   hits INT UNSIGNED NOT NULL,
   window_ends_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- STQA laboratory --------------------------------------------------------
 
 CREATE TABLE defects (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

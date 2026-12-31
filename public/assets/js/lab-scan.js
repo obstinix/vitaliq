@@ -1,8 +1,3 @@
-/*
- * Camera scanning for /lab/scan (feature 14). Uses the browser's
- * BarcodeDetector where it exists; elsewhere the camera panel stays hidden
- * and the form works with a handheld scanner or typing.
- */
 const panel = document.querySelector('[data-camera]');
 const form = document.querySelector('[data-scan-form]');
 const input = document.getElementById('f-barcode');
@@ -40,7 +35,6 @@ if (panel && form && input && 'BarcodeDetector' in window && navigator.mediaDevi
             return;
           }
         } catch (e) {
-          /* a frame that cannot be read is skipped */
         }
         requestAnimationFrame(tick);
       };

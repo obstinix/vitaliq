@@ -10,10 +10,6 @@ use Vitaliq\Support\Labels;
 use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Rules;
 
-/**
- * Search, filtering and CSV export of testing requests (admin only).
- * Filters are whitelisted or bound as parameters; sort keys map to fixed SQL.
- */
 final class ReportService
 {
     public const MAX_PER_PAGE = 100;
@@ -34,9 +30,6 @@ final class ReportService
     }
 
     /**
-     * Normalise raw query-string filters. Invalid values are dropped and
-     * reported in 'errors' rather than reaching SQL.
-     *
      * @param array<string,mixed> $query
      * @return array{reference:string,name:string,mobile:string,from:string,to:string,status:string,phlebotomist:int,test_type:string,state:string,sort:string,errors:array<string,string>}
      */
@@ -168,7 +161,7 @@ final class ReportService
 
     /**
      * @param array<string,mixed> $f
-     * @return array<string,int> status => count within the filtered set
+     * @return array<string,int>
      */
     public function statusSummary(array $f): array
     {
@@ -212,10 +205,6 @@ final class ReportService
         return $csv;
     }
 
-    /**
-     * Neutralise spreadsheet formula injection: a cell starting with
-     * = + - @ tab or carriage return is prefixed with an apostrophe.
-     */
     public static function csvCell(mixed $value): string
     {
         $value = (string) ($value ?? '');

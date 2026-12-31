@@ -8,7 +8,6 @@ test('a guest requests a test and tracks it', async ({ page }) => {
   watch(page);
   const person = stranger();
   await page.goto('/');
-  // The first screen has no buttons of its own; the menu offers this from the first moment.
   await page.locator('[data-drawer-open]').click();
   await page.locator('#site-menu').getByRole('link', { name: 'Take a test' }).click();
   await page.locator('[name="full_name"]').fill(person.name);
@@ -56,7 +55,6 @@ test('a sample goes from assignment to a verified result the patient can read', 
   await patient.goto('/patient/requests');
   await expect(main(patient).locator('tr', { hasText: reference })).toContainText('Sample collected');
 
-  // The laboratory opens an order for the same person, found by the request's reference.
   const lab = await as(browser, 'arvind.rao', info);
   await lab.goto(`/lab/orders/new?q=${reference}`);
   await main(lab).locator('label:has([name="patient_id"])').first().click();
@@ -67,7 +65,7 @@ test('a sample goes from assignment to a verified result the patient can read', 
   const order = (await main(lab).innerText()).match(/LO-\d{6}-\d+/)[0];
 
   await main(lab).locator('a.ref[href*="/lab/samples/"]').first().click();
-  for (let step = 0; step < 6; step++) { // collected, in transit, received, in analysis
+  for (let step = 0; step < 6; step++) {
     if (/In analysis/.test(await main(lab).locator('.app-head').innerText())) break;
     await main(lab).locator('form[action$="/move"] .btn--primary').first().click();
     await lab.waitForLoadState();

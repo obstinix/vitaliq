@@ -13,9 +13,6 @@ use Vitaliq\Services\WorkflowException;
 use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Rules;
 
-/**
- * STQA laboratory (QA analysts and administrators).
- */
 final class QaController extends Controller
 {
     public function overview(Request $request): Response
@@ -55,7 +52,6 @@ final class QaController extends Controller
         return $this->renderValidator($request->query('rule', 'full_name'), '');
     }
 
-    /** No-JavaScript fallback: evaluates on the server and re-renders. */
     public function validate(Request $request): Response
     {
         $rule = $request->input('rule');

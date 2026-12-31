@@ -1,8 +1,4 @@
 <?php
-/**
- * The search box above a list. Expects: $path, $label, $q, $keep (other filters
- * in the address, so that searching does not lose them).
- */
 $keep = array_filter($keep ?? [], static fn ($v) => (string) $v !== '');
 ?>
 <form class="filter-bar" method="get" action="<?= e(url($path)) ?>" role="search" aria-label="<?= e($label) ?>">

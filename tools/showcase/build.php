@@ -2,17 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Exports the homepage as static files for GitHub Pages, under /vitaliq/.
- *
- *   php tools/showcase/build.php [folder]      (default: build/showcase)
- *
- * It renders the application's own homepage template with fixed sample data,
- * then swaps everything that needs PHP for the showcase's own parts. No
- * database, .env file or Composer package is used. A change to the homepage
- * that this script does not understand stops the build.
- */
-
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
@@ -29,7 +18,6 @@ use Vitaliq\Core\Env;
 use Vitaliq\Support\SampleFilm;
 use Vitaliq\Support\TileMap;
 
-// Whatever a local .env says, nothing here may depend on it.
 foreach (['APP_URL' => rtrim(SITE, '/'), 'APP_ENV' => 'showcase', 'APP_KEY' => str_repeat('0', 64), 'DB_NAME' => '', 'DB_USER' => '', 'DB_PASS' => ''] as $name => $value) {
     Env::set($name, $value);
 }
@@ -52,8 +40,6 @@ if (is_dir($out)) {
 @mkdir($out, 0777, true);
 touch("$out/.showcase");
 
-/* ---------------------------------------------------------------- files */
-// Only what is named here is published.
 $files = [
     'css' => ['tokens.css', 'vitaliq.css', 'film.css'],
     'js' => ['motion-gate.js', 'bar.js', 'drawer.js', 'home.js', 'charts.js'],
@@ -89,7 +75,6 @@ $copy("$here/showcase.js", 'js/showcase.js');
 foreach (glob("$here/img/*.webp") ?: [] as $file) {
     $copy($file, 'img/' . basename($file));
 }
-// The demo video appears by itself once tools/showcase/demo/demo.mp4 exists.
 $video = [];
 foreach (['demo.mp4', 'demo.webp', 'demo.vtt'] as $name) {
     if (is_file("$here/demo/$name")) {
@@ -99,7 +84,6 @@ foreach (['demo.mp4', 'demo.webp', 'demo.vtt'] as $name) {
 }
 $video = isset($video['demo.mp4']) ? $video : [];
 
-/* ----------------------------------------------------------------- page */
 $levels = json_decode((string) file_get_contents("$here/sample.json"), true, 4, JSON_THROW_ON_ERROR)['levels'];
 $sample = array_map(static fn (string $code): array => ['code' => $code, 'level' => $levels[$code] ?? 0], array_keys(TileMap::POSITIONS));
 $home = $app->view->render('public/home', [
@@ -107,7 +91,6 @@ $home = $app->view->render('public/home', [
     'who' => json_decode((string) file_get_contents("$public/data/who-india-monthly.json"), true, 8, JSON_THROW_ON_ERROR),
 ], null);
 
-// Where "Watch the demo" goes: the new video when there is one, otherwise the older recording on GitHub.
 $demo = $video !== [] ? '#demo' : REPO . '/releases/download/v2.0.1/vitaliq-demo.mp4';
 $part = static function (string $name, array $data = []) use ($here, $app, $demo, $video): string {
     $data += ['view' => $app->view, 'demo' => $demo, 'video' => $video];
@@ -141,7 +124,6 @@ $fragment = static function (string $markup) use ($html): Dom\Node {
 };
 $swap = static fn (Dom\Element $old, string $markup) => $old->replaceWith($fragment($markup));
 
-// The film: say what this is at both ends, and offer the code and the demo instead of the forms.
 $one('#open .cue')->before($fragment('<p class="fine showcase-note">A showcase with sample data. The full app needs PHP and MariaDB.</p>'));
 $one('#map .fine')->textContent = 'Fixed sample data for this showcase, not live figures.';
 $one('#begin h2')->textContent = 'That was one sample.';
@@ -149,7 +131,6 @@ $one('#begin > p:not(.fine)')->textContent = 'The working system has the forms, 
 $swap($one('#begin .acts'), $part('acts'));
 $one('#begin .fine')->textContent = 'Showcase of a demonstration system. ' . ($video === [] ? 'The demo video is 35 seconds long and shows version 2.0.1, before this design.' : 'All people and results are synthetic.');
 
-// The sections below it.
 $one('.stage--green')->after($fragment('<p class="shot-note care__note">Real screen from Vitaliq, with sample data.</p>'));
 $one('.stage__desk')->after($fragment('<p class="shot-note">Real screen from Vitaliq, with sample data.</p>'));
 $one('.intel__map figcaption')->textContent = 'The officers’ map in Vitaliq. Real screen, with sample data.';
@@ -159,7 +140,6 @@ $method->textContent = 'Method and figures on GitHub';
 $swap($one('section[aria-labelledby="try-title"]'), $part('tour') . ($video !== [] ? $part('video') : '') . $part('about'));
 $one('section[aria-labelledby="health-title"]')->remove();
 
-/* --------------------------------------------------------------- checks */
 $problems = [];
 $ids = [];
 foreach ($html->querySelectorAll('[id]') as $el) {
@@ -192,7 +172,6 @@ if ($problems !== []) {
     fwrite(STDERR, "The showcase was not built:\n  " . implode("\n  ", array_unique($problems)) . "\n");
     exit(1);
 }
-// One version for every entry file, so an update is picked up at once.
 $print = hash_init('sha256');
 $size = 0;
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$out/assets", FilesystemIterator::SKIP_DOTS)) as $file) {

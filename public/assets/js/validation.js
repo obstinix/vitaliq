@@ -1,11 +1,3 @@
-/*
- * Pure validation helpers shared by the browser (app.js) and the Node
- * consistency test (tests/js/rules.test.mjs). They mirror
- * Vitaliq\Validation\Rules::normalise() and ::check() on the server.
- * No DOM access here.
- */
-
-/** Add a compiled `regex` to each rule from the server's rule export. */
 export function compile(rules) {
   Object.values(rules).forEach((r) => {
     try { r.regex = new RegExp(r.pattern, r.flags || 'u'); } catch (_) { r.regex = null; }
@@ -25,7 +17,6 @@ export function normalise(rule, value) {
   }
 }
 
-/** Format-level check, as Rules::check(). Returns a message or null. */
 export function check(rules, key, raw) {
   const rule = rules[key];
   if (!rule || !rule.regex) return null;

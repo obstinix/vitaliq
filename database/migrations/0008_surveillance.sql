@@ -1,7 +1,3 @@
--- Public-health intelligence (features 21-30). Additive only.
-
--- Imported aggregate surveillance data (feature 28). Each file is parsed,
--- validated and previewed first; rows are written only on commit.
 CREATE TABLE surveillance_imports (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   filename VARCHAR(160) NOT NULL,
@@ -41,7 +37,6 @@ CREATE TABLE surveillance_records (
   CONSTRAINT ck_records_counts CHECK (positives <= tests)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Outbreak thresholds and the alerts they raise (feature 23).
 CREATE TABLE surveillance_thresholds (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   disease VARCHAR(20) NOT NULL,

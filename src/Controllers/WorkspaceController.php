@@ -11,7 +11,6 @@ use Vitaliq\Services\SearchService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
-/** Search for every signed-in role (feature 45) and staff scheduling (feature 42). */
 final class WorkspaceController extends Controller
 {
     public function search(Request $request): Response

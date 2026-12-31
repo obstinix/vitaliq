@@ -15,15 +15,12 @@ use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 use Vitaliq\Support\SvgChart;
 
-/** Administration: permissions, facilities, audit analytics, system health and backups (features 39-44). */
 final class AdminGovernanceController extends Controller
 {
     private function gov(): GovernanceService
     {
         return $this->app->service(GovernanceService::class);
     }
-
-    /* ---------------------------------------------------------------- RBAC */
 
     public function roles(Request $request): Response
     {
@@ -69,8 +66,6 @@ final class AdminGovernanceController extends Controller
         }
         return $this->redirect('/admin/users/' . (int) $id . '/permissions');
     }
-
-    /* ---------------------------------------------------------- facilities */
 
     /**
      * @param array<string,string> $errors
@@ -151,8 +146,6 @@ final class AdminGovernanceController extends Controller
         return $this->redirect('/admin/facilities/' . (int) $id);
     }
 
-    /* ------------------------------------------------------ audit analytics */
-
     public function auditAnalytics(Request $request): Response
     {
         $days = in_array((int) $request->query('days', '30'), [7, 30, 90], true) ? (int) $request->query('days', '30') : 30;
@@ -164,14 +157,11 @@ final class AdminGovernanceController extends Controller
         return $this->view('admin/audit-analytics', ['title' => 'Audit analytics', 'a' => $a, 'chart' => SvgChart::bars($bars, 'Audit events per day over ' . $days . ' days; ' . $a['total'] . ' in total.')], 200, 'app');
     }
 
-    /* ------------------------------------------------------- system health */
-
     public function system(Request $request): Response
     {
         return $this->view('admin/system', ['title' => 'System health', 'checks' => $this->app->service(SystemHealthService::class)->checks()], 200, 'app');
     }
 
-    /** Public health probe for uptime monitors: no details, just a status. */
     public function probe(Request $request): Response
     {
         try {
@@ -181,8 +171,6 @@ final class AdminGovernanceController extends Controller
             return Response::json(['status' => 'unavailable'], 503);
         }
     }
-
-    /* ------------------------------------------------------------- backups */
 
     public function backups(Request $request): Response
     {

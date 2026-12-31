@@ -1,8 +1,4 @@
 <?php
-/**
- * Script tags. GSAP is loaded only where $motion is true (public pages);
- * D3 only when a page lists 'charts' in $scripts.
- */
 $scripts = $scripts ?? [];
 ?>
 <?= json_script('vq-rules', $clientRules ?? []) ?>

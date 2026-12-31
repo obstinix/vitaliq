@@ -66,7 +66,6 @@ final class ValidatorTest extends TestCase
 
     public function testTextStripsControlCharactersButKeepsJoiners(): void
     {
-        // ZWJ (U+200D) is needed by Indic scripts and must survive; a NUL and a bell must not.
         $v = new Validator(['notes' => "Line one\r\nक्\u{200D}ष\x07\x00"]);
         $value = $v->text('notes', 'Notes', 100);
         $this->assertSame("Line one\nक्\u{200D}ष", $value);

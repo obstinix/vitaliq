@@ -8,15 +8,6 @@ use DateTimeImmutable;
 use Vitaliq\Core\App;
 use Vitaliq\Support\Stats;
 
-/**
- * Surveillance analytics (features 21, 22, 24, 25, 26, 27, 30). Counts come
- * from three places, combined in one derived table:
- *  - released COVID-19 results from the testing workflow;
- *  - verified laboratory results for notifiable tests (COVID-19 PCR and
- *    antigen, dengue NS1), definitive outcomes only;
- *  - aggregate rows imported from CSV or JSON files.
- * Every figure is a count of tests and positives; no individual is exposed.
- */
 final class SurveillanceService
 {
     public const DISEASES = [
@@ -27,7 +18,6 @@ final class SurveillanceService
         'tuberculosis' => 'Tuberculosis',
     ];
     public const AGE_BANDS = ['0-17' => '0–17', '18-44' => '18–44', '45-64' => '45–64', '65+' => '65 and over'];
-    /** Smallest denominator for which a state's or facility's rate is shown. */
     public const MIN_TESTS = 10;
 
     public function __construct(private readonly App $app)
@@ -40,7 +30,6 @@ final class SurveillanceService
                      WHEN TIMESTAMPDIFF(YEAR, {$dob}, {$at}) < 65 THEN '45-64' ELSE '65+' END";
     }
 
-    /** The combined event table as SQL (no parameters inside). */
     private function source(): string
     {
         $band1 = self::ageBand('p.date_of_birth', 'res.released_at');
@@ -67,9 +56,7 @@ final class SurveillanceService
     }
 
     /**
-     * Aggregate counts grouped by the given columns of the event table.
-     *
-     * @param list<string> $by any of d, state_code, facility_key, sex, age_band, src, ym
+     * @param list<string> $by
      * @return list<array<string,mixed>>
      */
     public function counts(string $disease, string $from, string $to, array $by, string $state = ''): array
@@ -108,8 +95,6 @@ final class SurveillanceService
     }
 
     /**
-     * Daily series with every day present (zeros, not gaps).
-     *
      * @return list<array{date:string,tests:int,positives:int}>
      */
     public function daily(string $disease, string $from, string $to, string $state = ''): array
@@ -154,8 +139,6 @@ final class SurveillanceService
     }
 
     /**
-     * Positivity by state in five levels for the tile map (feature 22).
-     *
      * @return list<array<string,mixed>>
      */
     public function map(string $disease, int $days = 28): array
@@ -175,11 +158,10 @@ final class SurveillanceService
         return $out;
     }
 
-    /** @return array<string,mixed> trend estimate and seasonal tables (features 24, 26) */
+    /** @return array<string,mixed> */
     public function trends(string $disease, string $state = ''): array
     {
         $now = $this->app->clock->now();
-        // Complete days only: today is still filling, so the series ends yesterday.
         $daily = $this->daily($disease, $now->modify('-56 days')->format('Y-m-d'), $now->modify('-1 day')->format('Y-m-d'), $state);
         $positives = array_map(static fn ($d) => $d['positives'], $daily);
         $ma = Stats::movingAverage($positives, 7);
@@ -197,7 +179,7 @@ final class SurveillanceService
         return ['daily' => $daily, 'ma' => $ma, 'trend' => $trend, 'monthly' => $monthly, 'byMonthOfYear' => $byMonthOfYear];
     }
 
-    /** @return array{sex:list<array<string,mixed>>,age:list<array<string,mixed>>,unknown:array<string,int>} feature 25 */
+    /** @return array{sex:list<array<string,mixed>>,age:list<array<string,mixed>>,unknown:array<string,int>} */
     public function demographics(string $disease, int $days = 90, string $state = ''): array
     {
         $w = $this->window($days);
@@ -222,9 +204,6 @@ final class SurveillanceService
     }
 
     /**
-     * Facility comparison against the overall rate (feature 27). A facility is
-     * flagged only when its 95% interval excludes the overall rate.
-     *
      * @return array{overall:array<string,mixed>,rows:list<array<string,mixed>>}
      */
     public function facilities(string $disease, int $days = 90): array
@@ -262,7 +241,7 @@ final class SurveillanceService
         return ['overall' => $overall, 'rows' => $rows];
     }
 
-    /** @return array<string,mixed> completeness and timeliness (feature 30) */
+    /** @return array<string,mixed> */
     public function quality(): array
     {
         $db = $this->app->db;

@@ -6,11 +6,6 @@ namespace Vitaliq\Messaging;
 
 use RuntimeException;
 
-/**
- * Minimal HTTPS client for provider APIs (SMS, WhatsApp, AI). TLS
- * certificates are always verified. A transport callable can replace the
- * network in tests: fn(string $method, string $url, array $headers, string $body): array{status:int,body:string}.
- */
 final class HttpClient
 {
     /** @var (callable(string,string,array<string,string>,string):array{status:int,body:string})|null */

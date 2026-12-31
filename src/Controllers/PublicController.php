@@ -16,9 +16,7 @@ use Vitaliq\Support\TileMap;
 
 final class PublicController extends Controller
 {
-    /** Public aggregates below this are shown as "<5" to avoid small-cell disclosure. */
     public const SMALL_CELL = 5;
-    /** The period the homepage's map covers. */
     private const MAP_DAYS = 90;
 
     public function home(Request $request): Response
@@ -94,7 +92,7 @@ final class PublicController extends Controller
         ]);
     }
 
-    /** @return array<string,mixed> India's monthly COVID-19 figures from WHO, with their source and licence */
+    /** @return array<string,mixed> */
     private function whoSeries(): array
     {
         return json_decode((string) file_get_contents(VQ_ROOT . '/public/assets/data/who-india-monthly.json'), true, 8, JSON_THROW_ON_ERROR);
@@ -150,7 +148,6 @@ final class PublicController extends Controller
         ], $status);
     }
 
-    /** Choose the interface language (feature 38); remembered on the account when signed in. */
     public function setLocale(Request $request): Response
     {
         $locale = $request->input('locale');

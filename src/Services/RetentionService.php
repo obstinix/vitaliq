@@ -6,22 +6,8 @@ namespace Vitaliq\Services;
 
 use Vitaliq\Core\App;
 
-/**
- * Data retention and account deletion (feature 49).
- *
- * Retention removes operational records after a configurable number of
- * days. Clinical records (testing requests, results, lab orders) are never
- * purged by this job: how long they must be kept is a legal decision for
- * the operator, not a default.
- *
- * Deleting an account removes what the person put into it (documents,
- * passport, contacts, family links, preferences, sessions, notifications,
- * 2FA) and anonymises the login. Clinical records stay, detached from any
- * login, so results already issued remain traceable.
- */
 final class RetentionService
 {
-    /** setting => [label, default days, minimum days] */
     public const POLICIES = [
         'retention_notifications_days' => ['Read notifications', 365, 30],
         'retention_deliveries_days' => ['Email, SMS and WhatsApp delivery records', 90, 7],
@@ -65,13 +51,7 @@ final class RetentionService
     }
 
     /**
-
-     * Delete records past their retention.
-
-     *
-
      * @return array<string,int>
-
      */
     public function purge(?int $actorId = null): array
     {
@@ -98,8 +78,6 @@ final class RetentionService
         $this->app->service(AuditLog::class)->record('retention.purged', 'settings', null, $out, $actorId);
         return $out;
     }
-
-    /* ---------------------------------------------------------- deletion */
 
     public function request(int $userId, string $reason): int
     {
@@ -142,13 +120,7 @@ final class RetentionService
     }
 
     /**
-
-     * Carry out a deletion request.
-
-     *
-
-     * @return array<string,int> what was removed
-
+     * @return array<string,int>
      */
     public function complete(int $requestId, int $actorId): array
     {

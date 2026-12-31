@@ -81,7 +81,6 @@ final class SurveillanceTest extends HttpTestCase
         try {
             $svc->commit($id, $officer);
         } finally {
-            // A second file correcting Karnataka replaces that cell and leaves Kerala alone.
             $second = $svc->preview($this->upload('[{"disease":"dengue","date":"2026-10-05","state":"KA","tests":130,"positives":11}]', 'fix.json'), 'Correction', $officer);
             $this->assertSame('json', $svc->find($second)['format']);
             $this->assertEquals(['added' => 0, 'replaced' => 1], $svc->commit($second, $officer));
@@ -138,7 +137,6 @@ final class SurveillanceTest extends HttpTestCase
         $officer = $this->createUser('officer', 'officer@vitaliq.test');
         $admin = $this->createAdmin();
         $rows = "disease,date,state,tests,positives\n";
-        // Four quiet weeks (1 a week) then a busy one, in Kerala.
         foreach ([1, 1, 2, 1] as $w => $n) {
             $rows .= 'dengue,' . (new DateTimeImmutable('2026-10-09'))->modify('-' . (7 * ($w + 1)) . ' days')->format('Y-m-d') . ",KL,30,{$n}\n";
         }
@@ -194,7 +192,6 @@ final class SurveillanceTest extends HttpTestCase
         $this->assertStringEndsWith("%%EOF\n", $pdf->body);
         $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM audit_events WHERE action = 'surveillance.report_exported' AND details LIKE '%pdf%'"));
 
-        // Upload through the form, then commit.
         $this->get('/surveillance/imports');
         $this->assertSame(422, $this->post('/surveillance/imports', ['source_name' => 'x'])->status);
     }

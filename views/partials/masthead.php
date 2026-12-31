@@ -9,7 +9,6 @@ $user = $currentUser ?? null;
 $film = $path === '/';
 $lang = Lang::locale() !== 'en' ? ' lang="' . e(Lang::locale()) . '"' : '';
 $here = static fn (string $href): string => $path === $href ? ' aria-current="page"' : '';
-// During the film each tab goes to the chapter that shows it.
 $scene = ['Care' => 'submitted', 'Labs' => 'testing', 'Intelligence' => 'map', 'Control' => 'recorded'];
 $account = $user === null ? [url('/login'), t('Sign in')] : [url(app()->auth()->homePath()), t('Your dashboard')];
 ?>

@@ -13,7 +13,6 @@ use Vitaliq\Services\PatientPlatformService;
 use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 
-/** Administrator views of appointments and patient feedback (features 4, 5, 10). */
 final class AdminCareController extends Controller
 {
     public function appointments(Request $request): Response

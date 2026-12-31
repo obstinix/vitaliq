@@ -1,10 +1,6 @@
 <?php
 use Vitaliq\Services\LaboratoryService;
 
-/*
- * Question: "What does the bench need to do next?"
- * Biggest block: the work queue by section; verification and overdue orders beside it.
- */
 $w = $workload;
 $c = $samples['counts'];
 $toEnter = array_sum(array_column($w['sections'], 'to_enter'));

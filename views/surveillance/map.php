@@ -1,11 +1,6 @@
 <?php
 use Vitaliq\Support\TileMap;
 
-/*
- * Question: "Where is positivity highest?"
- * Tile map: one square per state or union territory in its approximate
- * position; the list beside it carries the exact figures.
- */
 $pos = TileMap::POSITIONS;
 $levels = [0 => 'Fewer than 10 tests', 1 => 'Under 2%', 2 => '2–5%', 3 => '5–10%', 4 => '10% or more'];
 $ranked = array_values(array_filter($tiles, static fn ($t) => $t['tests'] > 0));

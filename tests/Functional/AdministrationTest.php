@@ -125,7 +125,6 @@ final class AdministrationTest extends HttpTestCase
         $this->assertStringContainsString(bin2hex('kavya@example.com'), $sql, 'strings are hex literals');
         $this->assertGreaterThan(20, $b['tables']);
 
-        // A tampered file is refused.
         $this->assertSame($path, $svc->file($b['id'])['path']);
         file_put_contents($path, $raw . 'x');
         try {

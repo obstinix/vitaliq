@@ -9,17 +9,6 @@ use finfo;
 use RuntimeException;
 use Vitaliq\Core\App;
 
-/**
- * CSV and JSON importer for aggregate surveillance counts (feature 28).
- * Two steps: preview (parse, validate every row, stage the valid rows and
- * keep the first 200 errors) and commit (upsert the staged rows in one
- * transaction). A committed import can be rolled back; rows another import
- * has since replaced are left alone.
- *
- * Columns: disease, date (YYYY-MM-DD), state (code or name), tests,
- * positives; optional sex (female, male), age_band (0-17, 18-44, 45-64,
- * 65+) and facility (facility code).
- */
 final class SurveillanceImportService
 {
     public const MAX_BYTES = 5 * 1024 * 1024;
@@ -35,7 +24,7 @@ final class SurveillanceImportService
 
     /**
      * @param array{name?:string,tmp_name?:string,size?:int,error?:int}|null $file
-     * @return int import id
+     * @return int
      */
     public function preview(?array $file, string $sourceName, int $actorId): int
     {
@@ -127,7 +116,6 @@ final class SurveillanceImportService
                     ['i' => $importId, 'd' => $r['disease'], 'p' => $r['period_start'], 's' => $r['state_code'], 'fk' => $r['facility_key'],
                      'f' => $r['facility_key'] > 0 ? $r['facility_key'] : null, 'sex' => $r['sex'], 'age' => $r['age_band'], 't' => $r['tests'], 'pos' => $r['positives']]
                 );
-                // MariaDB reports 1 for an insert and 2 for an update that changed the row.
                 $n === 1 ? $added++ : $replaced++;
             }
             $db->execute("UPDATE surveillance_imports SET status = 'committed', committed_at = :t WHERE id = :id", ['t' => $this->app->clock->nowSql(), 'id' => $importId]);
@@ -230,7 +218,7 @@ final class SurveillanceImportService
         return array_map(static fn ($r) => is_array($r) ? array_change_key_case($r, CASE_LOWER) : [], $records);
     }
 
-    /** @return array<string,string> lower-case code or name => code */
+    /** @return array<string,string> */
     private function stateLookup(): array
     {
         $map = [];

@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Sort choices from the address. A list names its keys and the fixed SQL
- * each one means, with {dir} where the direction goes; "name" is ascending
- * and "-name" descending. Anything unknown falls back to the list's default,
- * so text from the address never reaches SQL.
- */
 final class Sort
 {
     /** @param array<string,string> $allowed */

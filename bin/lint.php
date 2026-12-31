@@ -2,12 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Syntax-check every PHP file in the project with the running PHP binary.
- *
- *   php bin/lint.php
- */
-
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }

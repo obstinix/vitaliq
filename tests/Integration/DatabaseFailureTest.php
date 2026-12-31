@@ -12,9 +12,6 @@ use Vitaliq\Core\DatabaseUnavailable;
 use Vitaliq\Core\Request;
 use Vitaliq\Core\Session;
 
-/**
- * Simulates a database outage with an unreachable port and wrong password.
- */
 final class DatabaseFailureTest extends TestCase
 {
     private function brokenApp(): App

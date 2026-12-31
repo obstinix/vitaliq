@@ -28,7 +28,6 @@ final class LaboratoryTest extends HttpTestCase
         return (int) $this->db->value('SELECT id FROM lab_tests WHERE code = :c', ['c' => $code]);
     }
 
-    /** @return array{0:int,1:int} [order id, patient id] */
     private function order(array $codes, string $sex = 'female'): array
     {
         $user = $this->createPatient('p' . random_int(1, 999999) . '@example.com', ['sex' => $sex]);
@@ -134,7 +133,6 @@ final class LaboratoryTest extends HttpTestCase
         $patientUser = (int) $this->db->value('SELECT user_id FROM patients WHERE id = :id', ['id' => $pid]);
         $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM notifications WHERE type = 'lab_result' AND user_id = :u", ['u' => $patientUser]));
 
-        // The patient sees the released report, and nobody else does.
         $email = (string) $this->db->value('SELECT email FROM users WHERE id = :id', ['id' => $patientUser]);
         $this->signIn($email);
         $report = $this->get('/patient/lab-results/' . $orderId);

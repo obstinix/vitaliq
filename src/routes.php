@@ -31,12 +31,7 @@ use Vitaliq\Controllers\SurveillanceController;
 use Vitaliq\Controllers\WorkspaceController;
 use Vitaliq\Core\Router;
 
-/*
- * Route table. Every POST route is CSRF-checked by the kernel.
- * Middleware: 'guest', 'auth', 'role:<role>[,<role>]'.
- */
 return static function (Router $r): void {
-    // Public information
     $r->get('/', [PublicController::class, 'home']);
     $r->get('/covid-19', [PublicController::class, 'overview']);
     $r->get('/symptoms', [PublicController::class, 'symptoms']);
@@ -53,7 +48,6 @@ return static function (Router $r): void {
     $r->post('/locale', [PublicController::class, 'setLocale']);
     $r->get('/api/health', [AdminGovernanceController::class, 'probe']);
 
-    // Report verification, offline portal, developer page (features 56, 58, 60)
     $r->get('/verify', [PlatformController::class, 'verifyForm']);
     $r->post('/verify', [PlatformController::class, 'verifyPost']);
     $r->get('/verify/{code}', [PlatformController::class, 'verify']);
@@ -62,7 +56,6 @@ return static function (Router $r): void {
     $r->get('/offline', [PlatformController::class, 'offline']);
     $r->get('/developers', [PlatformController::class, 'developers']);
 
-    // Public versioned API and FHIR R4 (features 57, 60): bearer API keys, no session
     $oa = OpenApiController::class;
     $r->get('/api/v1', [$oa, 'index']);
     $r->get('/api/v1/surveillance/summary', [$oa, 'surveillance']);
@@ -75,10 +68,8 @@ return static function (Router $r): void {
     $r->get('/fhir/r4/DiagnosticReport', [$oa, 'reports']);
     $r->get('/fhir/r4/DiagnosticReport/{fid}', [$oa, 'report']);
 
-    // QR health ID emergency card (public, token-gated)
     $r->get('/h/{token}', [HealthCardController::class, 'show']);
 
-    // New-patient (guest) testing and tracking
     $r->get('/test/new', [GuestTestController::class, 'form']);
     $r->post('/test/new', [GuestTestController::class, 'submit']);
     $r->get('/test/confirmation/{ref}', [GuestTestController::class, 'confirmation']);
@@ -86,7 +77,6 @@ return static function (Router $r): void {
     $r->post('/track', [GuestTestController::class, 'track']);
     $r->get('/track/{ref}', [GuestTestController::class, 'trackResult']);
 
-    // Authentication
     $r->get('/register', [AuthController::class, 'registerForm'], ['guest']);
     $r->post('/register', [AuthController::class, 'register'], ['guest']);
     $r->get('/login', [AuthController::class, 'loginForm'], ['guest']);
@@ -99,7 +89,6 @@ return static function (Router $r): void {
     $r->get('/reset-password/{token}', [AuthController::class, 'resetForm']);
     $r->post('/reset-password/{token}', [AuthController::class, 'reset']);
 
-    // Any signed-in user
     $r->get('/account', [AccountController::class, 'profile'], ['auth']);
     $r->post('/account', [AccountController::class, 'updateProfile'], ['auth']);
     $r->get('/account/password', [AccountController::class, 'passwordForm'], ['auth']);
@@ -121,7 +110,6 @@ return static function (Router $r): void {
     $r->get('/api/notifications/stream', [NotificationController::class, 'stream'], ['auth']);
     $r->get('/search', [WorkspaceController::class, 'search'], ['auth']);
 
-    // Patients
     $r->get('/patient', [PatientController::class, 'dashboard'], ['role:patient']);
     $r->get('/patient/requests', [PatientController::class, 'history'], ['role:patient']);
     $r->get('/patient/requests/new', [PatientController::class, 'newForm'], ['role:patient']);
@@ -132,7 +120,6 @@ return static function (Router $r): void {
     $r->get('/patient/link', [PatientController::class, 'linkForm'], ['role:patient']);
     $r->post('/patient/link', [PatientController::class, 'link'], ['role:patient']);
 
-    // Patient platform (features 2-10)
     $pp = PatientPortalController::class;
     $p = ['role:patient'];
     $r->get('/patient/family', [$pp, 'family'], $p);
@@ -169,13 +156,11 @@ return static function (Router $r): void {
     $r->post('/patient/triage', [CareToolsController::class, 'triage'], $p);
     $r->post('/patient/feedback', [$pp, 'sendFeedback'], $p);
 
-    // Phlebotomist portal
     $r->get('/staff', [StaffController::class, 'tasks'], ['role:phlebotomist']);
     $r->get('/staff/tasks/{id}', [StaffController::class, 'task'], ['role:phlebotomist']);
     $r->post('/staff/tasks/{id}/collect', [StaffController::class, 'collect'], ['role:phlebotomist']);
     $r->get('/staff/schedule', [WorkspaceController::class, 'schedule'], ['role:phlebotomist,lab,officer,qa']);
 
-    // Administration
     $r->get('/admin', [AdminDashboardController::class, 'index'], ['role:admin']);
     $r->get('/api/admin/series', [AdminDashboardController::class, 'series'], ['role:admin']);
     $r->get('/admin/requests', [AdminRequestController::class, 'index'], ['role:admin']);
@@ -243,7 +228,6 @@ return static function (Router $r): void {
     $r->post('/admin/announcements', [AdminContentController::class, 'create'], ['role:admin']);
     $r->post('/admin/announcements/{id}/toggle', [AdminContentController::class, 'toggle'], ['role:admin']);
 
-    // Laboratory (features 11-20)
     $lc = LabController::class;
     $lab = static fn (string $perm): array => ['role:lab,admin', 'perm:' . $perm];
     $r->get('/lab', [$lc, 'overview'], ['role:lab,admin']);
@@ -280,7 +264,6 @@ return static function (Router $r): void {
     $r->post('/lab/equipment/{id}/log', [$lc, 'logEquipment'], $lab('lab.equipment'));
     $r->get('/lab/performance', [$lc, 'performance'], $lab('lab.analytics'));
 
-    // Public-health surveillance (features 21-30)
     $sc = SurveillanceController::class;
     $sv = static fn (string $perm): array => ['role:officer,admin', 'perm:' . $perm];
     $r->get('/surveillance', [$sc, 'overview'], $sv('surveillance.view'));
@@ -302,7 +285,6 @@ return static function (Router $r): void {
     $r->get('/surveillance/imports/{id}', [$sc, 'import'], $sv('surveillance.import'));
     $r->post('/surveillance/imports/{id}', [$sc, 'importAction'], $sv('surveillance.import'));
 
-    // STQA laboratory
     $r->get('/qa', [QaController::class, 'overview'], ['role:qa,admin']);
     $r->get('/qa/validator', [QaController::class, 'validator'], ['role:qa,admin']);
     $r->post('/qa/validator', [QaController::class, 'validate'], ['role:qa,admin']);

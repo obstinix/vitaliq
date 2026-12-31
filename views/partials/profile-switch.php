@@ -1,8 +1,4 @@
 <?php
-/**
- * Tabs for the profiles an account holder manages. Expects $profiles,
- * $profile and $base (the page path).
- */
 if (count($profiles) < 2) {
     return;
 }

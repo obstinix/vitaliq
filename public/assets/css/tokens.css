@@ -1,8 +1,3 @@
-/* ==========================================================================
-   Vitaliq tokens: the one layer under both the public site (vitaliq.css) and
-   the signed-in app (app.css). Colours, type, space, shape, motion and focus
-   are named here and nowhere else.
-   ========================================================================== */
 @font-face { font-family: "Junicode Vitaliq"; src: url("../fonts/junicode-vitaliq-subset.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("../fonts/geist-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -10,35 +5,29 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces and lines */
   --paper: #fafaf7;
   --paper-2: #f1f3ee;
   --paper-3: #e8ece6;
   --white: #fff;
   --rule: #d8deda;
   --rule-strong: #b9c3be;
-  --edge: #84918b;            /* 3.2:1 on paper: the outline of a field */
+  --edge: #84918b;
 
-  /* Ink */
   --ink: #14211d;
   --ink-2: #45534e;
   --ink-3: #5f6b67;
 
-  /* Green is the one action colour, and the first data colour */
   --green: #125a45;
   --green-deep: #0b4433;
   --green-wash: #e8f0e9;
   --green-ink: #fff;
-  --green-light: #8fd0b3;     /* the same green on dark ground */
+  --green-light: #8fd0b3;
   --data-1: #d9e9df; --data-2: #abd0bd; --data-3: #62a688; --data-4: #125a45;
 
-  /* The sample's liquid: the one accent. Never text on paper. */
   --amber: #e6a43c; --amber-ink: #1d1303;
 
-  /* Dark ground: one tone, for the control section, sign-in panel and footer */
   --dark: #0b2a21; --dark-ink: #eaf1ec; --dark-ink-2: #c6d6cd; --dark-rule: #2c5045;
 
-  /* Meaning: always with a word or icon beside it, never colour alone */
   --good-bg: #e1f0e6; --good: #134a33; --good-line: #bfdccb;
   --bad-bg: #f8e9e5;  --bad: #a3412f;  --bad-ink: #76281a; --bad-line: #ebc6bd;
   --warn-bg: #f7eed8; --warn: #724b08; --warn-line: #e4cf9d;
@@ -48,12 +37,10 @@
   --coral: #c65b4b; --coral-text: #a3412f; --coral-wash: #f8e9e5;
   --amber-text: #724b08; --amber-wash: #f7eed8;
 
-  /* Glass: only for things that float (bar, drawer, report card, secondary button) */
   --soft: var(--ink-2);
   --glass: rgb(255 255 255 / 0.62);
   --glass-edge: rgb(20 33 29 / 0.14);
 
-  /* Type */
   --font-display: "Junicode Vitaliq", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Nirmala UI", "Noto Sans Devanagari", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -65,28 +52,23 @@
   --step-4: clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem);
   --step-5: clamp(2.75rem, 1.5rem + 5vw, 5.75rem);
 
-  /* Space (4px base) */
   --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
   --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem; --s-9: 7rem;
   --gutter: 1rem;
   --max: 76rem;
-  --bar: 5.5rem;              /* room the floating bar needs above a page */
+  --bar: 5.5rem;
 
-  /* Shape and elevation */
   --radius: 7px;
   --radius-lg: 12px;
   --shadow-pop: 0 12px 32px -14px rgb(29 40 38 / 0.3), 0 2px 6px rgb(29 40 38 / 0.07);
 
-  /* Controls */
-  --control: 2.75rem;         /* 44px */
+  --control: 2.75rem;
   --control-small: 2.25rem;
 
-  /* Motion and focus */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --focus: #125a45;
 }
-/* On the film's dark sets the bar, drawer and chapters take these until daylight reaches them. */
 .js:not(.flat) .page-home :is(.bar .logo, .bar-tabs, .bar__end, .drawer--site, .film):not(.day), .bar .is-night,
 :not(.js) .page-home .ch:not(.ch--available, .ch--map, .ch--begin), .flat .page-home .ch:not(.ch--available, .ch--map, .ch--begin) {
   color-scheme: dark;
@@ -96,24 +78,18 @@
 }
 
 @media (min-width: 48rem) { :root { --gutter: 2rem; } }
-/* Fingers need 44px whatever the density. */
 @media (pointer: coarse) { :root { --control-small: 2.75rem; } }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
-/* --------------------------------------------------------------------- logo */
 .logo { display: inline-flex; align-items: center; gap: 0.55rem; min-height: var(--control); color: var(--ink); text-decoration: none; white-space: nowrap; }
 .logo:hover { color: var(--ink); text-decoration: none; }
 .logo__mark { width: 2rem; height: 2rem; flex: none; overflow: visible; }
 .logo__name { display: flex; font: 650 1.75rem/1 var(--font-display); font-stretch: 78%; letter-spacing: -0.01em; transform: translateY(0.03em); }
 .logo__name i { font-style: normal; }
 
-/* -------------------------------------------------------------------- icons */
 .icon { width: 1.25em; height: 1.25em; flex: none; }
 
-/* ------------------------------------------------------------------ buttons
-   primary, secondary, quiet, danger, text and icon-only; small, default, big.
-   One primary per view. A button acts; a link that navigates may look like one. */
 .btn {
   --btn-bg: var(--main, var(--green)); --btn-fg: var(--on-main, #fff); --btn-bd: transparent;
   position: relative; isolation: isolate; overflow: hidden;
@@ -131,7 +107,6 @@
 .btn:hover { color: var(--btn-fg); text-decoration: none; }
 .btn:active { scale: 0.97; }
 .btn--primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 24px -14px var(--btn-bg); }
-/* The sample's liquid rises inside the main button, from where the pointer came in. */
 .btn--primary::before {
   content: ""; position: absolute; z-index: -1; left: var(--mx, 50%); top: 100%; width: 260%; aspect-ratio: 1; border-radius: 42%;
   background: var(--amber); translate: -50% 0; transition: translate 0.8s var(--ease-out), rotate 1.4s var(--ease-out);
@@ -153,7 +128,6 @@
 .btn[disabled]:not([data-loading]), .btn[aria-disabled="true"] {
   --btn-bg: var(--paper-3); --btn-bd: var(--rule); --btn-fg: var(--ink-3); box-shadow: none; cursor: not-allowed; scale: none;
 }
-/* Loading keeps the label's width: the words fade and a ring turns in place. */
 .btn[data-loading] { color: transparent; cursor: progress; }
 .btn[data-loading] > * { visibility: hidden; }
 .btn[data-loading]::after {
@@ -175,7 +149,6 @@
 .icon-button:active { transform: translateY(1px); }
 .icon-button .icon { width: 1.375rem; height: 1.375rem; }
 
-/* -------------------------------------------------------------------- glass */
 .glass {
   background: linear-gradient(160deg, rgb(255 255 255 / 0.16), transparent 42%), var(--glass);
   border: 1px solid var(--glass-edge);
@@ -184,7 +157,6 @@
 }
 @supports not (backdrop-filter: blur(1px)) { .glass { background: color-mix(in srgb, var(--back, var(--paper)) 90%, var(--ink)); } }
 
-/* ------------------------------------------------------------------- drawer */
 .drawer-open { border-color: var(--rule-strong); }
 .icon--menu path { transform-origin: 12px 12px; transition: transform 0.3s var(--ease-out), opacity 0.15s linear; }
 .drawer.is-open .drawer-close path:nth-child(1), html:not(.js) .drawer:target .drawer-close path:nth-child(1) { transform: translateY(5px) rotate(45deg); }
@@ -205,7 +177,6 @@ html.has-drawer { overflow: hidden; }
 html.has-drawer body { padding-right: var(--scrollbar, 0px); }
 html.has-drawer .bar { right: var(--scrollbar, 0px); }
 
-/* ---------------------------------------------------- shared small pieces */
 .flash { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--info-line); border-radius: var(--radius); background: var(--info-bg); color: var(--info); }
 .flash p { margin: 0; }
 .flash .icon { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; }

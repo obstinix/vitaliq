@@ -14,14 +14,6 @@ use Vitaliq\Services\QaService;
 use Vitaliq\Services\TestingService;
 use Vitaliq\Services\ValidationFailed;
 
-/**
- * Synthetic demonstration data. Every person, phone number and request is
- * invented. Records are created through the real services with the clock
- * frozen at each step, so history, notifications and audit entries are
- * produced by the same code paths the application uses.
- *
- * Passwords are random for every install and printed once by bin/seed.php.
- */
 final class DemoSeeder
 {
     private const FIRST = ['Aarav', 'Ananya', 'Vivaan', 'Diya', 'Ishaan', 'Meera', 'Kabir', 'Saanvi', 'Arjun', 'Kavya',
@@ -29,7 +21,6 @@ final class DemoSeeder
         'Joseph', 'Mary', 'Karthik', 'Divya', 'Rahul', 'Sneha', 'Imran', 'Fatima', 'Vikram', 'Pooja', 'Tenzin', 'Lalremruati'];
     private const LAST = ['Sharma', 'Iyer', 'Reddy', 'Khan', 'Singh', 'Nair', 'Das', 'Patel', 'Menon', 'Gupta',
         'Fernandes', 'Banerjee', 'Kulkarni', 'Rao', 'Chatterjee', 'Joshi', 'Pillai', 'Mehta', 'Ali', 'Bhat'];
-    /** City, state code, PIN prefix */
     private const PLACES = [
         ['Bengaluru', 'KA', '5600'], ['Mumbai', 'MH', '4000'], ['Delhi', 'DL', '1100'], ['Chennai', 'TN', '6000'],
         ['Hyderabad', 'TG', '5000'], ['Kolkata', 'WB', '7000'], ['Pune', 'MH', '4110'], ['Jaipur', 'RJ', '3020'],
@@ -69,7 +60,6 @@ final class DemoSeeder
         $this->createDefects($now, $staff['qa']);
         $this->app->service(QaService::class)->syncCatalogue();
 
-        // Older notifications are marked read so the bell reflects recent activity.
         $this->app->db->execute('UPDATE notifications SET read_at = created_at WHERE created_at < :t', [
             't' => $now->modify('-2 days')->format('Y-m-d H:i:s'),
         ]);
@@ -86,7 +76,6 @@ final class DemoSeeder
 
     private function mobile(): string
     {
-        // Synthetic numbers in a single block, so demo data is easy to recognise.
         return sprintf('9000%06d', 100000 + (++$this->mobileCounter) * 37);
     }
 
@@ -137,7 +126,7 @@ final class DemoSeeder
         return $ids;
     }
 
-    /** @return array{0:list<int>,1:int} account user ids, and the documented demo patient id */
+    /** @return array{0:list<int>,1:int} */
     private function createPatients(): array
     {
         $service = $this->app->service(PatientService::class);
@@ -186,7 +175,6 @@ final class DemoSeeder
         $symptomKeys = array_keys(Labels::SYMPTOMS);
 
         $plans = [];
-        // The documented demo patient gets a released result and one request in progress.
         $plans[] = ['user' => $demoPatient, 'days' => 20, 'type' => 'rt_pcr', 'target' => 'result_available', 'place' => 0];
         $plans[] = ['user' => $demoPatient, 'days' => 1.2, 'type' => 'rapid_antigen', 'target' => 'sample_collected', 'place' => 0];
         for ($i = 0; $i < 150; $i++) {
@@ -250,7 +238,7 @@ final class DemoSeeder
                     ], bin2hex(random_bytes(16)));
                 }
             } catch (ValidationFailed) {
-                continue; // e.g. an account already has an active request of this type
+                continue;
             }
             $this->advance($testing, $created['id'], $plan['target'], $at, $now, $admin, $phlebIds, $plan['type'], $n);
         }

@@ -8,10 +8,6 @@ use Throwable;
 use Vitaliq\Core\App;
 use Vitaliq\Support\RuntimeCheck;
 
-/**
- * System health checks (feature 44). Each check returns ok, warn or fail
- * with a measured value and a one-line explanation.
- */
 final class SystemHealthService
 {
     public function __construct(private readonly App $app)

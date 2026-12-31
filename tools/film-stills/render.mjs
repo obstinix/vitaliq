@@ -1,14 +1,3 @@
-/*
- * Renders the picture each chapter of the film shows when there is no WebGL or
- * no JavaScript. Run it after changing the scene:
- *
- *   node tools/film-stills/render.mjs http://127.0.0.1:8000 [folder]
- *
- * It borrows Playwright from tests/e2e and uses the installed Chrome, on a
- * computer with a graphics card. The map chapter has no picture: the page draws
- * it from the data. State levels are cleared here, so that no still shows
- * figures that will go out of date.
- */
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +14,6 @@ mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
 let total = 0;
 for (const { suffix, width, height, scale, crop = height } of SHOTS) {
-  // bypassCSP concerns this browser only: it lets the script add a style and encode pictures in the page.
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, reducedMotion: 'reduce', bypassCSP: true, serviceWorkers: 'block' });
   await page.route(`${base}/`, async (route) => {
     const response = await route.fetch(), body = await response.text();

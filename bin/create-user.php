@@ -2,17 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Create a staff account and print a one-time set-password link.
- * Use this to create the first administrator on a fresh install.
- *
- *   php bin/create-user.php --role=admin --name="Asha Varghese" --email=asha@example.org
- *
- * Roles: admin, qa. (Phlebotomist logins are created from Admin → Users so
- * they can be linked to a phlebotomist record.) No password is printed or
- * stored; the link expires in 48 hours and works once.
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Auth\PasswordTokens;

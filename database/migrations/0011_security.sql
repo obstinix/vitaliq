@@ -1,7 +1,3 @@
--- Security (features 46-50). Additive only.
-
--- TOTP two-factor authentication (feature 46). The secret is encrypted with
--- a key derived from APP_KEY; recovery codes are stored only as hashes.
 CREATE TABLE user_two_factor (
   user_id INT UNSIGNED NOT NULL PRIMARY KEY,
   secret_enc VARCHAR(200) NOT NULL,
@@ -12,7 +8,6 @@ CREATE TABLE user_two_factor (
   CONSTRAINT fk_2fa_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Signed-in sessions, so people can see and end them (feature 47).
 CREATE TABLE user_sessions (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -28,7 +23,6 @@ CREATE TABLE user_sessions (
   CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Account deletion requests (feature 49).
 CREATE TABLE deletion_requests (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NULL,

@@ -8,13 +8,6 @@ use RuntimeException;
 use Vitaliq\Core\App;
 use Vitaliq\Support\Crypto;
 
-/**
- * Encrypted logical backups (feature 43). Every table's definition and rows
- * are written as SQL (string values as hex literals, so no quoting can
- * break), gzip-compressed and encrypted with a key derived from APP_KEY.
- * A backup restores only into an empty database, from the command line
- * (bin/backup-restore.php); the web interface never restores.
- */
 final class BackupService
 {
     public const SEPARATOR = "\n-- @@\n";
@@ -61,8 +54,6 @@ final class BackupService
     }
 
     /**
-     * Build the SQL text.
-     *
      * @param-out int $tables
      * @param-out int $rows
      */
@@ -115,7 +106,6 @@ final class BackupService
         return implode(self::SEPARATOR, $out) . "\n";
     }
 
-    /** Decrypt and decompress a backup file to SQL text. */
     public static function decryptFile(string $path, string $appKey): string
     {
         $blob = (string) file_get_contents($path);
@@ -153,7 +143,6 @@ final class BackupService
         return ['path' => $path, 'filename' => (string) $b['filename']];
     }
 
-    /** Keep the newest KEEP backups. */
     public function prune(): int
     {
         $old = $this->app->db->all('SELECT id, filename FROM backups WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 1000 OFFSET ' . self::KEEP);

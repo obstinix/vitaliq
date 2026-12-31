@@ -35,7 +35,6 @@ final class SecurityFeaturesTest extends HttpTestCase
         $secret = Totp::base32Encode('12345678901234567890');
         $this->assertSame('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', $secret);
         $this->assertSame('12345678901234567890', Totp::base32Decode($secret));
-        // RFC 6238 appendix B (SHA-1), last six digits.
         $this->assertSame('287082', Totp::code($secret, Totp::step(59)));
         $this->assertSame('081804', Totp::code($secret, Totp::step(1111111109)));
         $this->assertSame('005924', Totp::code($secret, Totp::step(1234567890)));
@@ -66,7 +65,6 @@ final class SecurityFeaturesTest extends HttpTestCase
         $this->assertRedirectsTo('/login/verify', $step1);
         $this->assertRedirectsTo('/login', $this->get('/patient'));
         $this->assertSame(422, $this->post('/login/verify', ['code' => '123456'])->status);
-        // The code used at enrolment cannot be replayed; the next one works.
         $this->clock->freeze(new DateTimeImmutable('2026-10-10 10:00:31'));
         $this->assertRedirectsTo('/patient', $this->post('/login/verify', ['code' => $this->codeFor($uid)]));
         $this->assertSame(200, $this->get('/patient')->status);
@@ -81,7 +79,6 @@ final class SecurityFeaturesTest extends HttpTestCase
         $this->assertSame(422, $this->post('/login/verify', ['code' => $recovery])->status, 'a recovery code works once');
         $this->assertSame(9, $this->app->service(AccountSecurityService::class)->recoveryCodesLeft($uid));
 
-        // The pending step expires after five minutes.
         $this->clock->freeze(new DateTimeImmutable('2026-10-10 10:06:00'));
         $this->assertRedirectsTo('/login', $this->get('/login/verify'));
     }

@@ -8,12 +8,6 @@ use DateTimeImmutable;
 use Vitaliq\Core\App;
 use Vitaliq\Validation\Validator;
 
-/**
- * Appointments and the calendar (features 4, 5) and teleconsultation rooms
- * (feature 53). Slots are 20 minutes from 08:00 to 19:40; a facility takes
- * at most SLOT_CAPACITY bookings per slot, and a person cannot hold two
- * overlapping appointments.
- */
 final class AppointmentService
 {
     public const KINDS = [
@@ -35,7 +29,7 @@ final class AppointmentService
     {
     }
 
-    /** @return list<string> "HH:MM" */
+    /** @return list<string> */
     public static function slots(): array
     {
         $out = [];
@@ -56,7 +50,7 @@ final class AppointmentService
 
     /**
      * @param array<string,mixed> $input
-     * @return int appointment id
+     * @return int
      */
     public function book(int $userId, int $patientId, array $input): int
     {
@@ -88,7 +82,6 @@ final class AppointmentService
         return $this->app->db->transaction(function ($db) use ($userId, $patientId, $kind, $startsAt, $reason, $facilityId): int {
             $start = $startsAt->format('Y-m-d H:i:s');
             $end = $startsAt->modify('+' . self::SLOT_MINUTES . ' minutes')->format('Y-m-d H:i:s');
-            // Lock the patient's row so two tabs cannot both pass the overlap check.
             $db->one('SELECT id FROM patients WHERE id = :p FOR UPDATE', ['p' => $patientId]);
             $clash = $db->value(
                 "SELECT COUNT(*) FROM appointments WHERE patient_id = :p AND status IN ('scheduled','confirmed')
@@ -125,7 +118,6 @@ final class AppointmentService
         });
     }
 
-    /** Teleconsultation room: a random 128-bit room name on the configured server. */
     public function meetingUrl(): string
     {
         return $this->app->config['teleconsult']['base_url'] . '/Vitaliq-' . bin2hex(random_bytes(16));
@@ -151,7 +143,6 @@ final class AppointmentService
         });
     }
 
-    /** Staff marks the outcome of an appointment. */
     public function setStatus(int $id, string $status, int $actorId): void
     {
         $allowed = ['scheduled' => ['confirmed', 'attended', 'missed', 'cancelled'], 'confirmed' => ['attended', 'missed', 'cancelled']];
@@ -193,8 +184,6 @@ final class AppointmentService
     }
 
     /**
-     * Appointments for every profile the user holds, optionally within a month.
-     *
      * @param list<int> $patientIds
      * @return list<array<string,mixed>>
      */
@@ -231,8 +220,6 @@ final class AppointmentService
     }
 
     /**
-     * A month grid: 6 weeks starting on Monday, each day with its events.
-     *
      * @param list<array<string,mixed>> $events
      * @return array{month:string,label:string,prev:string,next:string,weeks:list<list<array{date:string,in:bool,today:bool,weekend:bool,events:list<array<string,mixed>>}>>}
      */
@@ -260,10 +247,6 @@ final class AppointmentService
                 'prev' => $first->modify('-1 month')->format('Y-m'), 'next' => $first->modify('+1 month')->format('Y-m'), 'weeks' => $weeks];
     }
 
-    /**
-     * Upcoming appointments that start within $hours and have no reminder yet
-     * (feature 36). Returns the number of reminders sent.
-     */
     public function sendReminders(int $hours = 24): int
     {
         $now = $this->app->clock->now();

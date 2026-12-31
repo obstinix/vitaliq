@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 namespace Vitaliq\Support;
 
-/**
- * Minimum patched PHP release per supported branch.
- *
- * The floors are the October 2026 releases that fix CVE-2026-109618
- * (GHSA-w8hw-w9fx-j79w, RCE via OOM corruption) and CVE-2026-109619
- * (GHSA-6wmf-4rv5-p3rp, RCE via stale global state). Branches older than
- * 8.2 receive no fix and are refused outright.
- */
 final class RuntimeCheck
 {
     public const PATCHED = [

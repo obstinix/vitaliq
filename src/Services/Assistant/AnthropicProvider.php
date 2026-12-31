@@ -10,13 +10,6 @@ use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\RateLimitException;
 use RuntimeException;
 
-/**
- * Claude through the official Anthropic PHP SDK. Low effort suits short
- * conversational answers; server-side fallbacks ("default") let the API
- * retry on its configured substitute if the model declines for policy
- * reasons, so a cautious decline on a health question does not leave the
- * person without an answer.
- */
 final class AnthropicProvider implements AssistantProvider
 {
     public function __construct(private readonly string $apiKey, private readonly string $model)

@@ -1,5 +1,4 @@
 <?php
-/** Patient-facing list of requests. Expects $rows. */
 use Vitaliq\Support\Labels;
 ?>
 <div class="table-wrap">

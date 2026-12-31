@@ -8,7 +8,6 @@ use Vitaliq\Services\LaboratoryService;
 use Vitaliq\Support\Environment;
 use Vitaliq\Tests\HttpTestCase;
 
-/** Environment names, the administrator's switcher, and the sortable lab lists. */
 final class EnvironmentTest extends HttpTestCase
 {
     public function testEachPageNamesItsEnvironment(): void

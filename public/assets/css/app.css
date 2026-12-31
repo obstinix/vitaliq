@@ -1,14 +1,4 @@
-/* ==========================================================================
-   Vitaliq app screens (signed-in areas)
-   One tinted L-frame (sidebar and top bar, no rule between them); the work
-   sits on a white sheet inset 8px from the window's right and bottom edges.
-   Denser than the public site, on the same tokens, logo, buttons and icons.
-   Loaded after tokens.css and vitaliq.css, only by views/layouts/app.php.
-   Grid: sheet padding 24; one 16px gutter; 12 columns.
-   ========================================================================== */
-
 .layout-app {
-  /* The app's names for the shared tokens. */
   --frame: #eef1ec;
   --sheet: var(--white);
   --raised: #f5f7f3;
@@ -29,11 +19,11 @@
   --pill-info-bg: var(--info-bg); --pill-info-ink: var(--info);
   --pill-neutral-bg: var(--quiet-bg); --pill-neutral-ink: var(--quiet);
 
-  --fs-title: 1.5rem;        /* 24 */
-  --fs-section: 1rem;        /* 16 */
-  --fs-kpi: 1.5rem;          /* 24 */
-  --fs-body: 0.875rem;       /* 14 */
-  --fs-small: 0.75rem;       /* 12 */
+  --fs-title: 1.5rem;
+  --fs-section: 1rem;
+  --fs-kpi: 1.5rem;
+  --fs-body: 0.875rem;
+  --fs-small: 0.75rem;
   --gap: 16px;
   --pad: 24px;
   --card-pad: 20px;
@@ -48,7 +38,6 @@
   line-height: 1.43;
 }
 
-/* Type: app type is not display type. One grotesk (Geist), tabular figures. */
 .layout-app h1, .layout-app h2, .layout-app h3 {
   font-family: var(--font-ui); font-stretch: 100%; letter-spacing: -0.005em; color: var(--text);
 }
@@ -63,7 +52,6 @@
 .layout-app .muted, .layout-app .hint { color: var(--muted); }
 .layout-app .num, .layout-app table, .layout-app .ref { font-variant-numeric: tabular-nums; }
 
-/* ---------------------------------------------------------------- shell */
 .vq-app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr); min-height: 100vh; }
 .vq-side { grid-row: 1 / -1; right: auto; z-index: auto; width: auto; background: none; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 12px 12px 16px; overflow-y: auto; }
 .vq-top { grid-column: 2; display: flex; align-items: center; gap: 12px; padding: 0 20px 0 8px; }
@@ -74,7 +62,6 @@
 .vq-side .logo { padding: 0 8px; min-height: 40px; }
 .vq-side .logo__mark { width: 1.375rem; height: 1.375rem; }
 .vq-side .logo__name { font-size: 1.4rem; }
-/* Which environment this is, and for administrators the way to the others. */
 .env-name { margin: 6px 8px 0; font-size: 1rem; font-weight: 600; color: var(--text); }
 .env-switch { position: relative; margin: 6px 0 0; }
 .env-switch > summary { display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 8px; border: 1px solid var(--field); border-radius: 8px; background: var(--sheet); color: var(--text); font-size: 1rem; list-style: none; cursor: pointer; }
@@ -130,13 +117,11 @@
 .layout-app .note-list a:hover, .layout-app .user-menu a:hover, .layout-app .user-menu button:hover { background: var(--raised); }
 .layout-app .note-time { font-family: var(--font-ui); font-variant-numeric: tabular-nums; color: var(--faint); }
 
-/* ----------------------------------------------------------- title row */
 .layout-app .app-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; margin: 0 0 20px; }
 .layout-app .app-head h1 { font-size: var(--fs-title); }
 .layout-app .app-head p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-body); }
 .layout-app .stamp { color: var(--faint); font-size: var(--fs-small); }
 
-/* -------------------------------------------------------------- panels */
 .layout-app .panel { background: var(--sheet); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--card-pad); }
 .layout-app .panel + .panel { margin-top: var(--gap); }
 .layout-app .vq-grid > .panel + .panel { margin-top: 0; }
@@ -153,7 +138,6 @@
   .vq-grid .span-4 { grid-column: span 4; }
 }
 
-/* KPIs: one container split by hairlines; label above a 24px value. */
 .layout-app .kpis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex-wrap: nowrap; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--sheet); margin-bottom: var(--gap); overflow: hidden; }
 .layout-app .kpi { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 14px var(--card-pad) 16px; border: 0; margin: 0; }
 .layout-app .kpi + .kpi { border-left: 1px solid var(--border); }
@@ -164,7 +148,6 @@
 .layout-app .kpi--alert .kpi__value { color: var(--negative); }
 .layout-app .kpi__note { order: -1; margin-top: 4px; font-size: var(--fs-small); color: var(--faint); }
 
-/* Pipeline: the request path as one divided strip; the bar carries the hue. */
 .layout-app .pipeline { gap: 0; background: var(--sheet); border: 1px solid var(--border); border-radius: var(--radius-card); margin-bottom: var(--gap); }
 .layout-app .pipeline a { flex: 1 1 7rem; padding: 12px 16px 14px; background: transparent; color: var(--text); }
 .layout-app .pipeline a + a { border-left: 1px solid var(--border); }
@@ -175,7 +158,6 @@
 .layout-app .pipeline .stage-bar i { background: var(--accent); }
 .layout-app .h3-like { font-family: var(--font-ui); font-size: var(--fs-section); font-weight: 600; margin: 0 0 8px; }
 
-/* -------------------------------------------------------------- tables */
 .layout-app .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--sheet); }
 .layout-app .panel .table-wrap { border: 0; border-radius: 0; }
 .layout-app .table { font-size: var(--fs-body); }
@@ -192,7 +174,6 @@
   .layout-app .table--stack td::before { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-size: var(--fs-small); color: var(--faint); }
 }
 
-/* Headings that sort. The mark shows only on the column in use, or under the pointer. */
 .sort { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; color: inherit !important; text-decoration: none; }
 .sort:hover { color: var(--text) !important; }
 .sort__mark { width: 14px; height: 14px; opacity: 0; }
@@ -201,7 +182,6 @@ th[aria-sort="ascending"] .sort, th[aria-sort="descending"] .sort { color: var(-
 th[aria-sort="ascending"] .sort__mark { opacity: 1; transform: rotate(180deg); }
 th[aria-sort="descending"] .sort__mark { opacity: 1; }
 
-/* -------------------------------------------------------- status pills */
 .layout-app .status { height: 22px; padding: 0 8px; border: 0; border-radius: 999px; font-size: var(--fs-small); font-weight: 500; background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); flex: none; }
 .layout-app .status::before { width: 6px; height: 6px; }
 .layout-app .status--assigned, .layout-app .status--sample_collected, .layout-app .status--received, .layout-app .status--scheduled, .layout-app .status--confirmed { background: var(--pill-info-bg); color: var(--pill-info-ink); }
@@ -219,8 +199,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .flag--critical { color: #fff; background: var(--negative); padding: 1px 6px; border-radius: 4px; }
 .flag--normal { color: var(--faint); font-weight: 400; }
 
-/* ------------------------------------------------------------ controls */
-/* The shared button system, one step denser where a mouse is used. */
 .layout-app .btn { font-size: var(--fs-body); font-weight: 500; }
 @media (pointer: fine) {
   .layout-app { --control-small: 1.875rem; }
@@ -255,7 +233,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .layout-app .pagination a, .layout-app .pagination span { min-width: 2rem; min-height: 2rem; border-color: var(--border); }
 .layout-app .pagination [aria-current="page"] { background: var(--active); color: var(--text); border-color: var(--active); }
 
-/* ------------------------------------------------------- feedback & flash */
 .layout-app .flash-region { padding-top: 0; margin-bottom: var(--gap); }
 .layout-app .flash { border-radius: var(--radius-card); font-size: var(--fs-body); }
 .layout-app .callout { border-left-width: 2px; border-radius: 0 var(--radius-card) var(--radius-card) 0; background: var(--raised); border-color: var(--field); }
@@ -273,7 +250,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .layout-app .details dt { color: var(--muted); font-size: var(--fs-body); }
 .layout-app .details dd { font-weight: 500; }
 
-/* Rows: list lines with one rule between them. */
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows > li { display: flex; align-items: baseline; gap: 12px; min-height: 44px; padding: 10px 0; margin: 0; }
 .rows > li + li { border-top: 1px solid var(--hair, #ebeeea); }
@@ -281,7 +257,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .rows .end { margin-left: auto; text-align: right; white-space: nowrap; }
 .rows .sub { display: block; color: var(--muted); font-size: var(--fs-small); }
 
-/* The sample's path: requested → collected → tested → verified → released. */
 .path { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); list-style: none; margin: 0 0 var(--gap); padding: 0; counter-reset: none; }
 .path li { position: relative; margin: 0; padding: 14px 8px 0 0; font-size: var(--fs-small); color: var(--faint); }
 .path li::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: var(--hair); }
@@ -294,7 +269,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .path li.stop::after { border-color: var(--negative); background: var(--negative); }
 .path time { display: block; font-variant-numeric: tabular-nums; color: var(--faint); }
 
-/* Charts drawn by charts.js inside the app. */
 .layout-app .chart { min-height: 12rem; }
 .layout-app .chart .axis text { font-family: var(--font-ui); font-size: 11px; fill: var(--faint); }
 .layout-app .chart .axis path { display: none; }
@@ -305,7 +279,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .layout-app .hbar__fill { background: var(--accent); }
 .layout-app .hbar__value { font-family: var(--font-ui); font-size: var(--fs-body); }
 
-/* Calendar month grid */
 .cal__row { display: contents; }
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 .cal__row > div { min-height: 5.5rem; padding: 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--fs-small); min-width: 0; }
@@ -317,13 +290,11 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .cal .ev { display: block; margin-top: 4px; padding: 2px 6px; border-radius: 4px; background: var(--accent-wash); color: var(--pill-info-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
 .cal .ev--cancelled { background: none; color: var(--faint); border: 1px dashed var(--field); }
 
-/* Tile map of states (surveillance) */
 .tilemap { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
 .tilemap a, .tilemap span { display: grid; place-items: center; aspect-ratio: 1.2; border-radius: 4px; font-size: 0.6875rem; font-weight: 500; text-decoration: none; color: var(--text); background: var(--raised); }
 .tilemap [data-level="1"] { background: var(--data-1); } .tilemap [data-level="2"] { background: var(--data-2); }
 .tilemap [data-level="3"] { background: var(--data-3); color: #10201f; } .tilemap [data-level="4"] { background: var(--data-4); color: #fff; }
 
-/* ---------------------------------------------------------------- phone */
 @media (max-width: 63.99rem) {
   .vq-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); }
   .vq-side { display: none; inset: 0 auto 0 0; z-index: 80; height: 100%; height: 100dvh; padding: 0; background: var(--frame); }
@@ -351,7 +322,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 }
 @media (min-width: 64rem) { .vq-side .drawer-close, .vq-top .drawer-open, .vq-top .logo, .vq-search-link { display: none; } .vq-side__scroll { display: contents; } }
 
-/* Accessibility mode (feature 59): larger type, stronger edges, underlined links. */
 .a11y-mode.layout-app { --fs-body: 1rem; --fs-small: 0.875rem; --fs-title: 1.75rem; --border: #84918b; --hair: #b4beb8; --field: #5c6965; --muted: #313d39; --faint: #3b4744; }
 .a11y-mode a { text-decoration: underline !important; }
 .a11y-mode :focus-visible { outline-width: 3px !important; }
@@ -363,16 +333,13 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
   .vq-sheet { border: 0; margin: 0; padding: 0; }
 }
 
-/* Legend swatches match the marks charts.js draws inside the app. */
 .layout-app .legend-submitted { background: var(--accent); }
 .layout-app .legend-released { background: var(--muted); }
-/* A button that is a link keeps its button colours. */
 .layout-app a.btn, .layout-app a.btn:hover { color: var(--btn-fg); text-decoration: none; }
 .qr-box { max-width: 220px; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
 .qr-box svg { display: block; width: 100%; height: auto; }
 .qr-box .dark { fill: var(--text); }
 
-/* Server-rendered charts (src/Support/SvgChart.php) */
 .vq-chart { display: block; width: 100%; height: auto; overflow: visible; }
 .vq-chart .gl { stroke: var(--hair); stroke-width: 1; }
 .vq-chart .base { stroke: var(--field); stroke-width: 1; }
@@ -389,7 +356,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .legend i.band { opacity: .25; } .legend i.grey { background: var(--rule-strong); } .legend i.ref { height: 0; border-top: 1px dashed var(--negative); background: none; width: 14px; } .legend i.dash { height: 0; border-top: 2px dashed var(--accent); background: none; width: 14px; }
 .scan-video { display: block; width: 100%; max-height: 320px; background: #0b1622; border-radius: 8px; }
 
-/* Tile map placement (surveillance/map): one class per row and column, no inline styles under the CSP */
 .tilemap .r0 { grid-row: 1; } .tilemap .r1 { grid-row: 2; } .tilemap .r2 { grid-row: 3; } .tilemap .r3 { grid-row: 4; } .tilemap .r4 { grid-row: 5; } .tilemap .r5 { grid-row: 6; } .tilemap .r6 { grid-row: 7; } 
 .tilemap .c0 { grid-column: 1; } .tilemap .c1 { grid-column: 2; } .tilemap .c2 { grid-column: 3; } .tilemap .c3 { grid-column: 4; } .tilemap .c4 { grid-column: 5; } .tilemap .c5 { grid-column: 6; } .tilemap .c6 { grid-column: 7; } .tilemap .c7 { grid-column: 8; } 
 .tilemap a { min-width: 0; } .tilemap [data-level="0"] { background: var(--raised); color: var(--faint); }
@@ -405,7 +371,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .ci-svg { display: block; width: 100%; min-width: 120px; height: 12px; }
 .ci-svg .track { fill: var(--hair); } .ci-svg .band { fill: var(--accent); fill-opacity: .3; } .ci-svg .est { fill: var(--accent); } .ci-svg .refline { fill: var(--negative); }
 .peak { color: var(--accent); }
-/* Staff rota (week view) */
 .rota th[scope="row"] { min-width: 10rem; white-space: nowrap; }
 .rota td, .rota thead th { min-width: 7.5rem; vertical-align: top; }
 .rota .today { box-shadow: inset 0 2px 0 var(--accent); }
@@ -415,7 +380,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .recovery-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 12px 0; }
 .recovery-codes li { margin: 0; padding: 6px 10px; border: 1px dashed var(--field); border-radius: 6px; }
 
-/* Assistant conversation */
 .chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .chat__msg { max-width: 46rem; margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--raised); }
 .chat__msg p { margin: 0 0 6px; }
@@ -427,7 +391,6 @@ th[aria-sort="descending"] .sort__mark { opacity: 1; }
 .verify-block { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border, #e1e6ea); }
 .verify-block svg { width: 96px; height: 96px; }
 
-/* Wide tables scroll inside their panel on narrow screens instead of widening the page. */
 .layout-app .panel, .layout-app .table-wrap { position: relative; min-width: 0; overflow-x: auto; }
 .layout-app .vq-sheet { overflow-x: clip; }
 

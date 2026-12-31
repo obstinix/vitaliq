@@ -1,21 +1,15 @@
 <?php
-/**
- * The homepage's film. Expects $chapters, $tiles (levels only), $mapNote and
- * $currentUser. As written it is a run of ordinary sections; film.js pins
- * them over the scene when it can.
- */
 $lang = \Vitaliq\Support\Lang::locale() !== 'en' ? ' lang="' . e(\Vitaliq\Support\Lang::locale()) . '"' : '';
 $n = 0;
 ?>
 <div class="film" data-film<?= $lang ?>>
   <div class="set" data-set>
-    <?php // Stands in for the opening until the scene is drawn. Not lazy: it is the first thing to see, and only 12 KB. ?>
     <div class="set__poster"><img src="<?= e(asset('img/film/open.webp')) ?>" width="1600" height="900" alt="" fetchpriority="high"></div>
     <div class="set__canvas" data-canvas></div>
     <div class="grab" data-grab></div>
     <?php foreach ($chapters as $id => $c): ?>
       <section class="ch ch--<?= e($id) ?><?= $c['side'] === 'right' ? ' ch--right' : '' ?>" id="<?= e($id) ?>" data-ch aria-labelledby="ch-<?= e($id) ?>">
-        <?php if ($id === 'map'): // drawn from the data, so it is never out of date ?>
+        <?php if ($id === 'map'): ?>
         <ul class="ch__still ch__tiles" aria-hidden="true"><?php foreach ($tiles as [$code, $row, $column, $level]): ?><li class="r<?= (int) $row ?> c<?= (int) $column ?>" data-level="<?= (int) $level ?>"><?= e($code) ?></li><?php endforeach; ?></ul>
         <?php else: ?>
         <picture class="ch__still"><source media="(max-width: 47.49rem)" srcset="<?= e(asset("img/film/$id-tall.webp")) ?>" width="780" height="900"><img src="<?= e(asset("img/film/$id.webp")) ?>" width="1600" height="900" alt="" loading="lazy" decoding="async"></picture>

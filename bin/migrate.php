@@ -2,14 +2,6 @@
 
 declare(strict_types=1);
 
-/*
- * Apply pending migrations to the database configured in .env.
- *
- *   php bin/migrate.php            apply pending migrations
- *   php bin/migrate.php --fresh    drop all tables first (local/testing only;
- *                                  asks for confirmation)
- */
-
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 use Vitaliq\Core\Config;

@@ -6,15 +6,8 @@ namespace Vitaliq\Auth;
 
 use Vitaliq\Core\App;
 
-/**
- * Granular permissions on top of roles. Each role has a default bundle
- * (below); administrators can grant or revoke single permissions per role
- * or per user in role_permissions / user_permissions (migration 0005).
- * Administrators always hold every permission.
- */
 final class Permissions
 {
-    /** permission => description */
     public const ALL = [
         'lab.samples' => 'Receive, scan and move samples through the lab',
         'lab.orders' => 'Create test orders and enter results',

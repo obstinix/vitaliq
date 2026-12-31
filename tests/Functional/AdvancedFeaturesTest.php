@@ -17,7 +17,6 @@ use Vitaliq\Tests\HttpTestCase;
 
 final class AdvancedFeaturesTest extends HttpTestCase
 {
-    /** A released lab order with one verified HB result. @return array{order:int,patient:int,user:int,item:int} */
     private function releasedOrder(string $value = '6.5'): array
     {
         $lab = $this->app->service(LaboratoryService::class);
@@ -47,7 +46,6 @@ final class AdvancedFeaturesTest extends HttpTestCase
 
         $seen = [];
         $svc->useProvider(new class ($seen) implements AssistantProvider {
-            /** @param list<mixed> $seen */
             public function __construct(public array &$seen)
             {
             }

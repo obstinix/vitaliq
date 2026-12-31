@@ -16,10 +16,6 @@ use Vitaliq\Services\ValidationFailed;
 use Vitaliq\Services\WorkflowException;
 use Vitaliq\Validation\Rules;
 
-/**
- * Signed-in patient area. Every query is scoped by the session user id;
- * request ids from the URL are only ever used together with it.
- */
 final class PatientController extends Controller
 {
     public function dashboard(Request $request): Response

@@ -6,17 +6,13 @@ namespace Vitaliq\Core;
 
 use RuntimeException;
 
-/**
- * Applies database/migrations/*.sql in filename order and records each one
- * in schema_migrations, so running it twice is safe.
- */
 final class Migrator
 {
     public function __construct(private readonly Database $db, private readonly string $directory)
     {
     }
 
-    /** @return list<string> filenames applied in this call */
+    /** @return list<string> */
     public function migrate(): array
     {
         $this->db->pdo()->exec(
@@ -44,10 +40,6 @@ final class Migrator
         return $applied;
     }
 
-    /**
-     * Drop every table in the configured database. Refuses to run unless the
-     * database name ends in "_test" or $allowNonTest is set explicitly.
-     */
     public function dropAll(bool $allowNonTest = false): void
     {
         $name = $this->db->databaseName();

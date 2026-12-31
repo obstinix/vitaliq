@@ -11,16 +11,11 @@ use Vitaliq\Support\Labels;
 use Vitaliq\Support\Sort;
 use Vitaliq\Validation\Validator;
 
-/**
- * Administrator management of user accounts. Password hashes are never
- * selected here; staff accounts receive a one-time set-password link.
- */
 final class UserAdminService
 {
     private const COLUMNS = 'u.id, u.role, u.full_name, u.email, u.mobile, u.is_active, u.last_login_at, u.created_at,
                              (u.password_hash IS NOT NULL) AS has_password';
 
-    /** Sort keys accepted from the address. "" is newest first. */
     public const SORTS = [
         '' => 'u.created_at DESC, u.id DESC',
         'name' => 'u.full_name {dir}, u.id', 'email' => 'u.email {dir}', 'role' => 'u.role {dir}, u.full_name', 'seen' => 'u.last_login_at {dir}, u.id',
@@ -74,7 +69,6 @@ final class UserAdminService
                 throw new WorkflowException('At least one active administrator is required.');
             }
         }
-        // Bumping session_version signs the user out everywhere on deactivation.
         $this->app->db->execute(
             'UPDATE users SET is_active = :a, session_version = session_version + :bump WHERE id = :id',
             ['a' => $active ? 1 : 0, 'bump' => $active ? 0 : 1, 'id' => $id]
@@ -83,13 +77,8 @@ final class UserAdminService
     }
 
     /**
-     * Create a staff account (admin, QA analyst or phlebotomist) and return
-     * a one-time set-password token. Phlebotomist accounts are linked to an
-     * existing phlebotomist record.
-     *
      * @param array<string,mixed> $input
      * @return array{id:int,token:string}
-     * @throws ValidationFailed
      */
     public function inviteStaff(array $input): array
     {
@@ -125,7 +114,6 @@ final class UserAdminService
         return ['id' => $id, 'token' => $this->app->service(PasswordTokens::class)->issue($id, 'invite')];
     }
 
-    /** New invitation link for a staff user who has not set a password yet. */
     public function reissueInvite(int $id): string
     {
         $user = $this->find($id);

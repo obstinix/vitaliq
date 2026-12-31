@@ -15,7 +15,6 @@ use Vitaliq\Support\PdfDocument;
 use Vitaliq\Support\Sort;
 use Vitaliq\Support\Stats;
 
-/** Public-health surveillance workspace (features 21-30) for officers and administrators. */
 final class SurveillanceController extends Controller
 {
     private function svc(): SurveillanceService
@@ -88,8 +87,6 @@ final class SurveillanceController extends Controller
         return $this->screen('quality', 'Data quality', $this->scope($request), ['q' => $this->svc()->quality()]);
     }
 
-    /* -------------------------------------------------------------- alerts */
-
     /**
      * @param array<string,string> $errors
      * @param array<string,mixed> $old
@@ -147,8 +144,6 @@ final class SurveillanceController extends Controller
         }
         return $this->redirect('/surveillance/alerts');
     }
-
-    /* ------------------------------------------------------------- imports */
 
     /**
      * @param array<string,string> $errors
@@ -214,8 +209,6 @@ final class SurveillanceController extends Controller
         return Response::download($csv, 'text/csv; charset=UTF-8', 'surveillance-import-template.csv');
     }
 
-    /* ------------------------------------------------------------- reports */
-
     public function reports(Request $request): Response
     {
         return $this->screen('reports', 'Reports', $this->scope($request));
@@ -270,7 +263,6 @@ final class SurveillanceController extends Controller
         foreach ($rows as $r) {
             $ci = Stats::wilson($r['positives'], $r['tests']);
             $name = $label($r);
-            // Neutralise spreadsheet formulas in text cells.
             if (preg_match('/^[=+\-@\t\r]/', $name)) {
                 $name = "'" . $name;
             }
