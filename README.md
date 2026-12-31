@@ -6,7 +6,9 @@
 
 Vitaliq connects patients, laboratories, public-health teams and administrators around one record. It is written in PHP and MariaDB. A person asks for a test, a phlebotomist collects the sample, a laboratory records and releases the result, and the patient follows each step.
 
-[Demo video (35 seconds)](https://github.com/obstinix/vitaliq/releases/download/v2.0.1/vitaliq-demo.mp4)
+**[Live showcase](https://obstinix.github.io/vitaliq/)** · [Demo video (35 seconds)](https://github.com/obstinix/vitaliq/releases/download/v2.0.1/vitaliq-demo.mp4)
+
+The showcase is a static copy of the homepage with sample data and a short tour of the four working areas. The full application needs PHP and MariaDB: see [Getting started](#getting-started).
 
 It has four working areas:
 
@@ -256,7 +258,7 @@ What was verified, and how, is in [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHE
 - **Limited clinical reference data.** The medicine interaction list is a small documented sample, not a licensed database. Laboratory reference ranges are editable defaults that each laboratory must verify.
 - **Translations are partial.** Hindi and Marathi cover the shell, navigation, patient overview, preferences and public header, and need a native-speaker review.
 - **FHIR is a read-only subset** and is not certified.
-- **Not hosted.** There is no public instance of the application, only a [static showcase](tools/showcase/README.md) of its homepage: the application needs a PHP host and a database, and static hosts such as Vercel or GitHub Pages cannot run it. Behind a proxy that ends HTTPS, set `SESSION_SECURE_COOKIE=true`. Statistics are platform data (synthetic in the demo) plus a dated WHO snapshot, not a live feed.
+- **Not hosted.** There is no public instance of the application, only a [static showcase](https://obstinix.github.io/vitaliq/) of its homepage ([how it is built](tools/showcase/README.md)): the application needs a PHP host and a database, and static hosts such as Vercel or GitHub Pages cannot run it. Behind a proxy that ends HTTPS, set `SESSION_SECURE_COOKIE=true`. Statistics are platform data (synthetic in the demo) plus a dated WHO snapshot, not a live feed.
 - **ASCII email addresses only.** Internationalised email addresses are rejected; this is documented in the rule tester.
 - Further known gaps are listed in [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md#known-limitations).
 
